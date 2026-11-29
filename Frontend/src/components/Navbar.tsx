@@ -189,7 +189,7 @@ export default function Navbar() {
         }`}
       >
 
-        <nav className="max-w-7xl mx-auto px-6 flex items-center justify-between h-20">
+        <nav className="max-w-7xl mx-auto px-6 flex items-center justify-between h-20 bg-transparent">
 
           {/* LOGO */}
 
@@ -210,7 +210,7 @@ export default function Navbar() {
             <div className="leading-none">
 
               <span className="font-display text-2xl font-bold text-ink-900 block">
-                Parvati Makhana 
+                Narayan Makhana 
               </span>
 
               <span className="text-[10px] tracking-[0.2em] text-primary-600 uppercase">

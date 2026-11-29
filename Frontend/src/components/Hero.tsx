@@ -1,176 +1,220 @@
-import { useEffect, useState } from 'react';
-import { Flame, Wheat, Leaf } from 'lucide-react';
-import { useScrollPosition } from '@/hooks/useScrollAnimations';
 
-const heroImages = [
-  {
-    src: 'https://images.pexels.com/photos/7051132/pexels-photo-7051132.jpeg?auto=compress&cs=tinysrgb&h=900&w=900',
-    alt: 'Premium roasted makhana in a rustic bowl',
+import { motion } from 'motion/react';
+import { Flame, Wheat, Leaf, ArrowDown } from 'lucide-react';
+
+const containerVariants = {
+  hidden: {},
+  visible: {
+    transition: {
+      staggerChildren: 0.2,
+    },
   },
-  {
-    src: 'https://images.pexels.com/photos/10111993/pexels-photo-10111993.jpeg?auto=compress&cs=tinysrgb&h=900&w=900',
-    alt: 'Assorted roasted nuts prepared for healthy snacking',
+};
+
+const fadeUp = {
+  hidden: {
+    opacity: 0,
+    y: 40,
   },
-  {
-    src: 'https://images.pexels.com/photos/8817793/pexels-photo-8817793.jpeg?auto=compress&cs=tinysrgb&h=900&w=900',
-    alt: 'A colorful selection of wholesome roasted snacks',
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.9,
+      ease: [0.22, 1, 0.36, 1] as const,
+    },
   },
-  {
-    src: 'https://images.pexels.com/photos/5472169/pexels-photo-5472169.jpeg?auto=compress&cs=tinysrgb&h=900&w=900',
-    alt: 'Premium mixed nuts in a serving bowl',
-  },
-] as const;
-const pondImage = 'https://images.pexels.com/photos/19224053/pexels-photo-19224053.jpeg?auto=compress&cs=tinysrgb&h=900&w=1200';
+};
 
 export default function Hero() {
-  const scrollY = useScrollPosition();
-  const [heroImageIndex, setHeroImageIndex] = useState(0);
-
-  useEffect(() => {
-    const interval = window.setInterval(() => {
-      setHeroImageIndex((current) => (current + 1) % heroImages.length);
-    }, 5000);
-
-    return () => window.clearInterval(interval);
-  }, []);
-
-  const heroImage = heroImages[heroImageIndex];
-
   return (
-    <section id="home" className="relative min-h-screen overflow-hidden bg-cream-50">
-      {/* Background gradient */}
-      <div className="absolute inset-0 bg-hero-radial" />
-      <div className="absolute inset-0 bg-gradient-to-b from-cream-100 via-cream-50 to-cream-50" />
-
-      {/* Decorative blurred circles */}
-      <div className="absolute top-20 -left-20 w-72 h-72 bg-primary-200/40 rounded-full blur-3xl animate-float-slow" />
-      <div className="absolute bottom-10 -right-10 w-96 h-96 bg-secondary-200/30 rounded-full blur-3xl animate-float-delayed" />
-
-      {/* Floating decorative elements */}
-      <div
-        className="absolute top-32 right-[15%] w-16 h-16 rounded-full bg-primary-300/20 blur-xl animate-float"
-        style={{ transform: `translateY(${scrollY * 0.3}px)` }}
-      />
-      <div
-        className="absolute bottom-40 left-[10%] w-20 h-20 rounded-full bg-secondary-300/20 blur-xl animate-float-delayed"
-        style={{ transform: `translateY(${scrollY * -0.2}px)` }}
-      />
-
-      <div className="relative max-w-7xl mx-auto px-6 pt-12 lg:pt-20 pb-16 grid lg:grid-cols-2 gap-12 items-center min-h-[90vh]">
-        {/* Left content */}
-        <div className="space-y-8 relative z-10">
-          <div className="inline-flex items-center gap-2 bg-primary-100 text-primary-700 px-4 py-2 rounded-full text-sm font-medium animate-fade-up">
-            <span className="w-2 h-2 bg-primary-500 rounded-full animate-pulse" />
-            Straight from the ponds of Mithila, Bihar
-          </div>
-
-          <h1 className="font-display text-5xl sm:text-6xl lg:text-7xl font-bold text-ink-900 leading-[1.1] text-balance animate-fade-up" style={{ animationDelay: '0.1s' }}>
-            Bihar\u2019s Finest
-            <br />
-            <span className="shimmer-text">Roasted Makhana</span>
-          </h1>
-
-          <p className="text-lg text-ink-600 max-w-lg leading-relaxed animate-fade-up" style={{ animationDelay: '0.2s' }}>
-            Premium fox nuts, <strong className="text-ink-800">baked not fried</strong> and packed
-            fresh in Darbhanga. Protein-rich, gluten-free and 100% natural \u2014 the superfood
-            snack from the heart of Mithila.
-          </p>
-
-          <div className="flex flex-wrap gap-4 animate-fade-up" style={{ animationDelay: '0.3s' }}>
-            <a
-              href="#products"
-              className="group relative inline-flex items-center gap-2 bg-gradient-to-r from-primary-500 to-primary-600 text-white font-semibold px-8 py-4 rounded-full overflow-hidden shadow-xl shadow-primary-500/30 hover:shadow-2xl hover:shadow-primary-500/40 hover:-translate-y-1 transition-all duration-300"
-            >
-              <span className="absolute inset-0 bg-gradient-to-r from-primary-600 to-primary-700 translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
-              <Flame className="w-5 h-5 relative z-10" />
-              <span className="relative z-10">Shop Makhana</span>
-            </a>
-            <a
-              href="#b2b"
-              className="inline-flex items-center gap-2 bg-white text-ink-800 font-semibold px-8 py-4 rounded-full border-2 border-ink-200 hover:border-primary-400 hover:text-primary-600 hover:-translate-y-1 transition-all duration-300"
-            >
-              Bulk / B2B Orders
-            </a>
-          </div>
-
-          {/* Mini badges */}
-          <div className="flex flex-wrap gap-6 pt-4 animate-fade-up" style={{ animationDelay: '0.4s' }}>
-            {[
-              { icon: Flame, label: 'Baked, not fried' },
-              { icon: Wheat, label: 'High protein' },
-              { icon: Leaf, label: 'Gluten free' },
-            ].map((item) => (
-              <div key={item.label} className="flex items-center gap-2 text-sm text-ink-600">
-                <span className="w-8 h-8 rounded-full bg-secondary-100 text-secondary-700 flex items-center justify-center">
-                  <item.icon className="w-4 h-4" />
-                </span>
-                {item.label}
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Right visual */}
-        <div className="relative animate-scale-in" style={{ animationDelay: '0.2s' }}>
-          {/* Main image circle */}
-          <div className="relative mx-auto w-full max-w-md aspect-square">
-            {/* Rotating ring */}
-            <div className="absolute inset-0 rounded-full border-2 border-dashed border-primary-300/40 animate-spin-slow" />
-            <div className="absolute inset-4 rounded-full border border-primary-200/50 animate-spin-reverse-slow" />
-
-            {/* Image */}
-            <div className="absolute inset-8 rounded-full overflow-hidden shadow-2xl shadow-primary-900/20 ring-4 ring-white">
-              <img
-                key={heroImage.src}
-                src={heroImage.src}
-                alt={heroImage.alt}
-                className="w-full h-full object-cover animate-fade-in animate-float"
-                style={{ transform: `scale(${1 + scrollY * 0.0003})` }}
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-primary-900/20 to-transparent" />
-            </div>
-
-            {/* Floating price tag */}
-            <div className="absolute top-4 -right-2 lg:right-0 bg-white rounded-2xl shadow-xl p-4 animate-float-delayed z-20">
-              <p className="text-xs text-ink-400 font-medium">Starting from</p>
-              <p className="text-2xl font-display font-bold text-primary-600">\u20b9249</p>
-              <p className="text-xs text-ink-400 line-through">\u20b9379</p>
-            </div>
-
-            {/* Floating rating badge */}
-            <div className="absolute bottom-8 -left-2 lg:left-0 bg-white rounded-2xl shadow-xl px-4 py-3 animate-float z-20">
-              <div className="flex items-center gap-2">
-                <div className="flex -space-x-2">
-                  {['bg-primary-400', 'bg-secondary-400', 'bg-accent-400'].map((c, i) => (
-                    <div key={i} className={`w-7 h-7 rounded-full ${c} border-2 border-white`} />
-                  ))}
-                </div>
-                <div>
-                  <div className="flex text-warning-400 text-xs">
-                    {'\u2605'.repeat(5)}
-                  </div>
-                  <p className="text-[10px] text-ink-500 font-medium">100,000+ happy customers</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Pond image accent */}
-          <div className="hidden lg:block absolute -bottom-6 -right-6 w-44 h-32 rounded-2xl overflow-hidden shadow-xl ring-4 ring-cream-50 animate-float-slow">
-            <img src={pondImage} alt="Lotus pond in Mithila" className="w-full h-full object-cover" />
-          </div>
-        </div>
-      </div>
-
-      {/* Wave divider */}
-      <div className="absolute bottom-0 left-0 right-0">
-        <svg viewBox="0 0 1440 120" className="w-full h-auto" preserveAspectRatio="none">
-          <path
-            d="M0,60 C240,100 480,20 720,50 C960,80 1200,40 1440,70 L1440,120 L0,120 Z"
-            fill="#fdfbf7"
+    <section
+      id="home"
+      className="relative min-h-screen w-full overflow-hidden flex items-center justify-center bg-black"
+    >
+      {/* BACKGROUND VIDEO */}
+      <div className="absolute inset-0 z-0">
+        <video
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          poster="/images/hero-poster.jpg"
+          className="absolute inset-0 w-full h-full object-cover"
+        >
+          <source
+            src="/videos/hero-makhana.mp4"
+            type="video/mp4"
           />
-        </svg>
+        </video>
       </div>
+
+      {/* DARK OVERLAY */}
+      <div className="absolute inset-0 z-[1] bg-black/45 pointer-events-none" />
+
+      {/* GRADIENT OVERLAY */}
+      <div className="absolute inset-0 z-[2] bg-gradient-to-b from-black/30 via-transparent to-black/60 pointer-events-none" />
+
+      {/* HERO CONTENT */}
+      <motion.div
+        variants={containerVariants}
+        initial="hidden"
+        animate="visible"
+        className="relative z-10 w-full max-w-5xl mx-auto px-6 pt-36 pb-28 text-center flex flex-col items-center"
+      >
+        {/* LOCATION BADGE */}
+        <motion.div
+          variants={fadeUp}
+          className="inline-flex items-center gap-3 rounded-full border border-white/30 bg-white/10 backdrop-blur-md px-5 py-2.5 text-white text-sm font-medium mb-8"
+        >
+          <motion.span
+            animate={{
+              scale: [1, 1.5, 1],
+              opacity: [1, 0.5, 1],
+            }}
+            transition={{
+              duration: 2,
+              repeat: Infinity,
+            }}
+            className="w-2 h-2 rounded-full bg-green-400"
+          />
+
+          Straight from the ponds of Mithila, Bihar
+        </motion.div>
+
+        {/* MAIN HEADING */}
+        <motion.h1
+          variants={fadeUp}
+          className="font-display text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold text-white leading-[1.1] tracking-tight"
+        >
+          Bihar’s Finest
+          <br />
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-200">
+            Roasted Makhana
+          </span>
+        </motion.h1>
+
+        {/* DESCRIPTION */}
+        <motion.p
+          variants={fadeUp}
+          className="mt-8 max-w-2xl text-base sm:text-lg md:text-xl text-white/85 leading-relaxed"
+        >
+          Premium fox nuts,{' '}
+          <strong className="text-white">
+            baked not fried
+          </strong>{' '}
+          and packed fresh in Darbhanga. Protein-rich,
+          gluten-free and 100% natural — the superfood
+          snack from the heart of Mithila.
+        </motion.p>
+
+        {/* CTA BUTTONS */}
+        <motion.div
+          variants={fadeUp}
+          className="flex flex-col sm:flex-row items-center justify-center gap-5 mt-10 w-full"
+        >
+          <motion.a
+            href="#products"
+            whileHover={{
+              scale: 1.07,
+              y: -5,
+            }}
+            whileTap={{
+              scale: 0.95,
+            }}
+            className="group relative overflow-hidden inline-flex items-center justify-center gap-3 rounded-full bg-primary-500 hover:bg-primary-600 text-white font-semibold px-9 py-4 shadow-xl shadow-primary-500/30 transition-colors duration-300"
+          >
+            <Flame className="w-5 h-5 relative z-10" />
+            <span className="relative z-10">
+              Shop Makhana
+            </span>
+          </motion.a>
+
+          <motion.a
+            href="#b2b"
+            whileHover={{
+              scale: 1.07,
+              y: -5,
+            }}
+            whileTap={{
+              scale: 0.95,
+            }}
+            className="inline-flex items-center justify-center rounded-full border border-white/60 bg-white/10 backdrop-blur-md text-white font-semibold px-9 py-4 hover:bg-white hover:text-black transition-all duration-300"
+          >
+            Bulk / B2B Orders
+          </motion.a>
+        </motion.div>
+
+        {/* PRODUCT FEATURES */}
+        <motion.div
+          variants={fadeUp}
+          className="flex flex-wrap justify-center gap-6 sm:gap-10 mt-12"
+        >
+          {[
+            {
+              icon: Flame,
+              label: 'Baked, not fried',
+            },
+            {
+              icon: Wheat,
+              label: 'High protein',
+            },
+            {
+              icon: Leaf,
+              label: 'Gluten free',
+            },
+          ].map((item) => (
+            <motion.div
+              key={item.label}
+              whileHover={{
+                y: -5,
+                scale: 1.05,
+              }}
+              className="flex items-center gap-2 text-white/90 text-sm sm:text-base"
+            >
+              <span className="w-9 h-9 rounded-full bg-white/15 backdrop-blur-md flex items-center justify-center">
+                <item.icon className="w-4 h-4 text-amber-300" />
+              </span>
+              {item.label}
+            </motion.div>
+          ))}
+        </motion.div>
+      </motion.div>
+
+      {/* SCROLL INDICATOR */}
+      <motion.a
+        href="#products"
+        initial={{
+          opacity: 0,
+          y: -10,
+        }}
+        animate={{
+          opacity: 1,
+          y: 0,
+        }}
+        transition={{
+          delay: 1.5,
+          duration: 0.8,
+        }}
+        className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 text-white/80"
+      >
+        <span className="text-xs tracking-[0.25em] uppercase">
+          Scroll to explore
+        </span>
+
+        <motion.div
+          animate={{
+            y: [0, 8, 0],
+          }}
+          transition={{
+            duration: 1.5,
+            repeat: Infinity,
+          }}
+        >
+          <ArrowDown className="w-5 h-5" />
+        </motion.div>
+      </motion.a>
     </section>
   );
 }
