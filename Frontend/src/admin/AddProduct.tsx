@@ -1,3 +1,4 @@
+
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -12,9 +13,9 @@ import {
   Boxes,
   Tag,
   FileText,
-  Link2,
   ShieldCheck,
   XCircle,
+  RefreshCw,
 } from "lucide-react";
 
 const API_URL = "https://farm2feast.onrender.com";
@@ -26,6 +27,12 @@ interface ProductForm {
   quantity: string;
   category: string;
   imageUrl: string;
+}
+
+interface Category {
+  id: number;
+  name: string;
+  createdAt: string;
 }
 
 const initialForm: ProductForm = {
@@ -44,22 +51,102 @@ export default function AddProduct() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState("");
 
+  // Category states
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loadingCategories, setLoadingCategories] = useState(false);
+  const [categoryError, setCategoryError] = useState("");
+
+  // Fetch categories from backend
+  const fetchCategories = async () => {
+    try {
+      setLoadingCategories(true);
+      setCategoryError("");
+
+      const token = sessionStorage.getItem("token");
+
+      if (!token) {
+        setCategoryError("Please sign in to load categories.");
+        return;
+      }
+
+      const response = await fetch(
+        `${API_URL}/api/user/categories`,
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      if (response.status === 401) {
+        sessionStorage.removeItem("token");
+        sessionStorage.removeItem("user");
+        navigate("/signin");
+        return;
+      }
+
+      if (!response.ok) {
+        throw new Error("Unable to load categories.");
+      }
+
+      const data: Category[] = await response.json();
+
+      setCategories(data);
+
+      // Clear selected category if it no longer exists
+      setForm((previous) => {
+        if (
+          previous.category &&
+          !data.some(
+            (category) => category.name === previous.category
+          )
+        ) {
+          return {
+            ...previous,
+            category: "",
+          };
+        }
+
+        return previous;
+      });
+    } catch (err) {
+      console.error("Fetch categories error:", err);
+
+      setCategoryError(
+        err instanceof Error
+          ? err.message
+          : "Something went wrong while loading categories."
+      );
+    } finally {
+      setLoadingCategories(false);
+    }
+  };
+
+  // Load categories when page opens
   useEffect(() => {
-  if (!imageFile) {
-    setImagePreview("");
-    return;
-  }
+    fetchCategories();
+  }, []);
 
-  const previewUrl = URL.createObjectURL(imageFile);
-  setImagePreview(previewUrl);
+  // Image preview
+  useEffect(() => {
+    if (!imageFile) {
+      setImagePreview("");
+      return;
+    }
 
-  return () => URL.revokeObjectURL(previewUrl);
-}, [imageFile]);
+    const previewUrl = URL.createObjectURL(imageFile);
+    setImagePreview(previewUrl);
 
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [imageFile]);
+
+  // Update form fields
   const updateField = (
     event: React.ChangeEvent<
       HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
@@ -76,34 +163,37 @@ export default function AddProduct() {
     setSuccess("");
   };
 
+  // Handle image selection
   const handleImageChange = (
-  event: React.ChangeEvent<HTMLInputElement>
-) => {
-  const file = event.target.files?.[0];
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = event.target.files?.[0];
 
-  if (!file) return;
+    if (!file) return;
 
-  if (!file.type.startsWith("image/")) {
-    setError("Please select a valid image file.");
-    event.target.value = "";
-    return;
-  }
+    if (!file.type.startsWith("image/")) {
+      setError("Please select a valid image file.");
+      event.target.value = "";
+      return;
+    }
 
-  if (file.size > 5 * 1024 * 1024) {
-    setError("Image size must be 5 MB or less.");
-    event.target.value = "";
-    return;
-  }
+    if (file.size > 5 * 1024 * 1024) {
+      setError("Image size must be 5 MB or less.");
+      event.target.value = "";
+      return;
+    }
 
-  setImageFile(file);
-  setError("");
-  setSuccess("");
-};
+    setImageFile(file);
+    setError("");
+    setSuccess("");
+  };
 
+  // Submit product
   const handleSubmit = async (
     event: React.FormEvent<HTMLFormElement>
   ) => {
     event.preventDefault();
+
     setError("");
     setSuccess("");
 
@@ -142,7 +232,17 @@ export default function AddProduct() {
     }
 
     if (!form.category.trim()) {
-      setError("Please select or enter a product category.");
+      setError("Please select a product category.");
+      return;
+    }
+
+    // Make sure selected category exists in the loaded list
+    const selectedCategory = categories.find(
+      (category) => category.name === form.category
+    );
+
+    if (!selectedCategory) {
+      setError("Please select a valid category from the list.");
       return;
     }
 
@@ -154,88 +254,95 @@ export default function AddProduct() {
           throw new Error("Invalid protocol");
         }
       } catch {
-        setError("Please enter a valid image URL beginning with http:// or https://.");
+        setError(
+          "Please enter a valid image URL beginning with http:// or https://."
+        );
         return;
       }
     }
 
+    const formData = new FormData();
 
-        const formData = new FormData();
+    formData.append("name", form.name.trim());
+    formData.append("description", form.description.trim());
+    formData.append("price", String(price));
+    formData.append("quantity", String(quantity));
+    formData.append("category", selectedCategory.name);
 
-        formData.append("name", form.name.trim());
-        formData.append("description", form.description.trim());
-        formData.append("price", String(price));
-        formData.append("quantity", String(quantity));
-        formData.append("category", form.category.trim());
+    if (imageFile) {
+      formData.append("image", imageFile);
+    }
 
-        // If you have added the image upload button:
-        if (imageFile) {
-        formData.append("image", imageFile);
+    try {
+      setSubmitting(true);
+
+      const response = await fetch(
+        `${API_URL}/api/admin/products`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          body: formData,
         }
+      );
+
+      const responseText = await response.text();
+
+      if (response.status === 401) {
+        sessionStorage.removeItem("token");
+        sessionStorage.removeItem("user");
+
+        throw new Error(
+          "Your session has expired. Please sign in again."
+        );
+      }
+
+      if (response.status === 403) {
+        throw new Error(
+          "Access denied. Only an administrator can add products."
+        );
+      }
+
+      if (!response.ok) {
+        let message = responseText;
 
         try {
-        setSubmitting(true);
+          const parsed = JSON.parse(responseText);
 
-        const response = await fetch(`${API_URL}/api/admin/products`, {
-            method: "POST",
-            headers: {
-            Authorization: `Bearer ${token}`,
-            },
-            body: formData,
-        });
-
-        const responseText = await response.text();
-
-        if (response.status === 401) {
-            sessionStorage.removeItem("token");
-            sessionStorage.removeItem("user");
-            throw new Error("Your session has expired. Please sign in again.");
+          message =
+            parsed.message ||
+            parsed.error ||
+            parsed.detail ||
+            responseText;
+        } catch {
+          // Keep plain-text backend message
         }
 
-        if (response.status === 403) {
-            throw new Error(
-            "Access denied. Only an administrator can add products."
-            );
-        }
-
-        if (!response.ok) {
-            let message = responseText;
-
-            try {
-            const parsed = JSON.parse(responseText);
-            message =
-                parsed.message ||
-                parsed.error ||
-                parsed.detail ||
-                responseText;
-            } catch {
-            // Keep the plain-text backend message.
-            }
-
-            throw new Error(
-            message || `Failed to add product (${response.status}).`
-            );
-        }
-
-        setSuccess("Product added successfully!");
-        setForm(initialForm);
-        setImageFile(null);
-
-        if (fileInputRef.current) {
-            fileInputRef.current.value = "";
-        }
-        } catch (err) {
-        console.error("Add product error:", err);
-
-        setError(
-            err instanceof Error
-            ? err.message
-            : "Something went wrong. Please try again."
+        throw new Error(
+          message || `Failed to add product (${response.status}).`
         );
-        } finally {
-        setSubmitting(false);
-        } };
-        
+      }
+
+      setSuccess("Product added successfully!");
+      setForm(initialForm);
+      setImageFile(null);
+
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    } catch (err) {
+      console.error("Add product error:", err);
+
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Something went wrong. Please try again."
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-[#f7f8f3] text-[#283525]">
@@ -259,7 +366,9 @@ export default function AddProduct() {
               <p className="text-lg font-black tracking-tight">
                 Farm2Feast
               </p>
-              <p className="text-xs text-gray-500">Admin workspace</p>
+              <p className="text-xs text-gray-500">
+                Admin workspace
+              </p>
             </div>
           </div>
 
@@ -292,8 +401,8 @@ export default function AddProduct() {
               </h1>
 
               <p className="mt-3 max-w-2xl text-sm leading-6 text-gray-500 sm:text-base">
-                Add products to your store, set pricing and stock, and
-                give customers a clear picture of what you offer.
+                Add products to your store, set pricing and stock,
+                and give customers a clear picture of what you offer.
               </p>
             </div>
 
@@ -316,10 +425,12 @@ export default function AddProduct() {
             {/* Form */}
             <div className="overflow-hidden rounded-[1.75rem] border border-[#e5e9df] bg-white shadow-sm">
               <div className="border-b border-[#edf0e9] px-5 py-6 sm:px-8">
-                <h2 className="text-xl font-bold">Product information</h2>
+                <h2 className="text-xl font-bold">
+                  Product information
+                </h2>
                 <p className="mt-1 text-sm text-gray-500">
-                  Enter the details that will be saved to your product
-                  catalogue.
+                  Enter the details that will be saved to your
+                  product catalogue.
                 </p>
               </div>
 
@@ -446,98 +557,144 @@ export default function AddProduct() {
                   </div>
                 </div>
 
-                {/* Category */}
+                {/* Dynamic Category dropdown */}
                 <div>
-                  <label
-                    htmlFor="category"
-                    className="mb-2 block text-sm font-bold"
-                  >
-                    Category <span className="text-red-500">*</span>
-                  </label>
+                  <div className="mb-2 flex items-center justify-between gap-3">
+                    <label
+                      htmlFor="category"
+                      className="block text-sm font-bold"
+                    >
+                      Category <span className="text-red-500">*</span>
+                    </label>
+
+                    <button
+                      type="button"
+                      onClick={fetchCategories}
+                      disabled={loadingCategories}
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#63824d] hover:text-[#344a29] disabled:opacity-50"
+                    >
+                      <RefreshCw
+                        size={13}
+                        className={
+                          loadingCategories ? "animate-spin" : ""
+                        }
+                      />
+                      Refresh categories
+                    </button>
+                  </div>
 
                   <div className="relative">
                     <Tag
                       size={18}
                       className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8b9b80]"
                     />
+
                     <select
                       id="category"
                       name="category"
                       value={form.category}
                       onChange={updateField}
                       required
-                      className="w-full appearance-none rounded-xl border border-[#e0e6da] bg-[#fdfefc] py-3.5 pl-11 pr-4 text-sm outline-none transition focus:border-[#83a36a] focus:ring-4 focus:ring-[#83a36a]/10"
+                      disabled={
+                        loadingCategories || categories.length === 0
+                      }
+                      className="w-full appearance-none rounded-xl border border-[#e0e6da] bg-[#fdfefc] py-3.5 pl-11 pr-4 text-sm outline-none transition focus:border-[#83a36a] focus:ring-4 focus:ring-[#83a36a]/10 disabled:cursor-not-allowed disabled:bg-gray-100"
                     >
-                      <option value="">Select a category</option>
-                      <option value="Makhana">Makhana</option>
-                      <option value="Snacks">Snacks</option>
-                      <option value="Healthy Snacks">Healthy Snacks</option>
-                      <option value="Gift Packs">Gift Packs</option>
-                      <option value="Other">Other</option>
+                      <option value="">
+                        {loadingCategories
+                          ? "Loading categories..."
+                          : categories.length === 0
+                            ? "No categories available"
+                            : "Select a category"}
+                      </option>
+
+                      {categories.map((category) => (
+                        <option
+                          key={category.id}
+                          value={category.name}
+                        >
+                          {category.name}
+                        </option>
+                      ))}
                     </select>
                   </div>
 
+                  {categoryError && (
+                    <p className="mt-2 text-xs text-red-600">
+                      {categoryError}
+                    </p>
+                  )}
+
+                  {!loadingCategories &&
+                    !categoryError &&
+                    categories.length === 0 && (
+                      <p className="mt-2 text-xs text-gray-500">
+                        No categories found. Add a category from
+                        Category Management and refresh this list.
+                      </p>
+                    )}
+
                   <p className="mt-2 text-xs leading-5 text-gray-400">
-                    Use category names that match your shop's category
-                    filters.
+                    Categories are loaded directly from your database.
                   </p>
                 </div>
 
-
                 {/* Product image upload */}
                 <div>
-                <label className="mb-2 block text-sm font-bold">
+                  <label className="mb-2 block text-sm font-bold">
                     Product image
-                </label>
+                  </label>
 
-                <input
+                  <input
                     ref={fileInputRef}
                     type="file"
                     accept="image/*"
                     onChange={handleImageChange}
                     className="hidden"
-                />
+                  />
 
-                <div className="rounded-xl border-2 border-dashed border-[#dfe6d8] bg-[#fdfefc] p-6 text-center">
+                  <div className="rounded-xl border-2 border-dashed border-[#dfe6d8] bg-[#fdfefc] p-6 text-center">
                     <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#edf3e7] text-[#63824d]">
-                    <ImagePlus size={28} />
+                      <ImagePlus size={28} />
                     </div>
 
                     <p className="mt-3 text-sm font-bold">
-                    {imageFile ? imageFile.name : "Choose a product image"}
+                      {imageFile
+                        ? imageFile.name
+                        : "Choose a product image"}
                     </p>
 
                     <p className="mt-1 text-xs text-gray-500">
-                    PNG, JPG, WEBP or other supported image formats · Max 5 MB
+                      PNG, JPG, WEBP or other supported image
+                      formats · Max 5 MB
                     </p>
 
                     <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#587b43] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#466633]"
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#587b43] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#466633]"
                     >
-                    <ImagePlus size={17} />
-                    {imageFile ? "Change image" : "Upload image"}
+                      <ImagePlus size={17} />
+                      {imageFile ? "Change image" : "Upload image"}
                     </button>
 
                     {imageFile && (
-                    <button
+                      <button
                         type="button"
                         onClick={() => {
-                        setImageFile(null);
-                        if (fileInputRef.current) {
+                          setImageFile(null);
+
+                          if (fileInputRef.current) {
                             fileInputRef.current.value = "";
-                        }
+                          }
                         }}
                         className="ml-3 mt-4 rounded-xl border border-[#dfe5d8] px-4 py-3 text-sm font-semibold text-gray-600 hover:bg-gray-50"
-                    >
+                      >
                         Remove
-                    </button>
+                      </button>
                     )}
+                  </div>
                 </div>
-                </div>
-
-
 
                 {/* Messages */}
                 {error && (
@@ -580,7 +737,11 @@ export default function AddProduct() {
 
                   <button
                     type="submit"
-                    disabled={submitting}
+                    disabled={
+                      submitting ||
+                      loadingCategories ||
+                      categories.length === 0
+                    }
                     className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#587b43] px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#587b43]/15 transition hover:bg-[#466633] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {submitting ? (
@@ -614,25 +775,22 @@ export default function AddProduct() {
                 </div>
 
                 <div className="p-5">
-
-                    <div className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl bg-[#f0f3eb]">
+                  <div className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl bg-[#f0f3eb]">
                     {imagePreview ? (
-                        <img
+                      <img
                         src={imagePreview}
                         alt={form.name || "Product preview"}
                         className="h-full w-full object-cover"
-                        />
+                      />
                     ) : (
-                        <div className="flex flex-col items-center gap-3 text-[#8ba17b]">
+                      <div className="flex flex-col items-center gap-3 text-[#8ba17b]">
                         <ImagePlus size={42} strokeWidth={1.5} />
                         <span className="text-xs font-medium">
-                            Product image preview
+                          Product image preview
                         </span>
-                        </div>
+                      </div>
                     )}
-                    </div>
-
-
+                  </div>
 
                   <div className="mt-5">
                     <span className="inline-flex rounded-full bg-[#edf3e7] px-3 py-1 text-xs font-bold text-[#63824d]">
@@ -650,14 +808,19 @@ export default function AddProduct() {
 
                     <div className="mt-5 flex items-center justify-between border-t border-[#edf0e9] pt-4">
                       <div>
-                        <p className="text-xs text-gray-500">Selling price</p>
+                        <p className="text-xs text-gray-500">
+                          Selling price
+                        </p>
                         <p className="mt-1 text-2xl font-black text-[#587b43]">
                           ₹
                           {form.price && Number(form.price) > 0
-                            ? Number(form.price).toLocaleString("en-IN", {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2,
-                              })
+                            ? Number(form.price).toLocaleString(
+                                "en-IN",
+                                {
+                                  minimumFractionDigits: 2,
+                                  maximumFractionDigits: 2,
+                                }
+                              )
                             : "0.00"}
                         </p>
                       </div>

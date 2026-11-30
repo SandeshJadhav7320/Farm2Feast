@@ -150,14 +150,14 @@ const CategoryManagement: React.FC = () => {
           <input
             type="text"
             value={categoryName}
-            onChange={(e) =>
-              setCategoryName(e.target.value)
-            }
+            onChange={(e) => setCategoryName(e.target.value)}
             placeholder="Enter category name"
             maxLength={100}
-            className="w-full border rounded-lg p-3 mb-4"
-          />
-
+            autoComplete="off"
+            className="w-full border border-gray-300 rounded-lg p-3 mb-4
+                        bg-white text-gray-900 placeholder-gray-400
+                        focus:outline-none focus:ring-2 focus:ring-green-500"
+            />
           <button
             type="submit"
             disabled={loading}
