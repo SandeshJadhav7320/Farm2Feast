@@ -1,72 +1,127 @@
+
 import { useState, useEffect, useCallback } from 'react';
 import { Star, Quote, ChevronLeft, ChevronRight } from 'lucide-react';
 import { testimonials } from '@/data/products';
-import { useReveal } from '@/hooks/useScrollAnimations';
 
 export default function Testimonials() {
   const [current, setCurrent] = useState(0);
-  const { ref, inView } = useReveal<HTMLDivElement>();
 
-  const next = useCallback(() => setCurrent((p) => (p + 1) % testimonials.length), []);
-  const prev = useCallback(() => setCurrent((p) => (p - 1 + testimonials.length) % testimonials.length), []);
+  const next = useCallback(() => {
+    if (testimonials.length === 0) return;
+    setCurrent((p) => (p + 1) % testimonials.length);
+  }, []);
+
+  const prev = useCallback(() => {
+    if (testimonials.length === 0) return;
+    setCurrent((p) => (p - 1 + testimonials.length) % testimonials.length);
+  }, []);
 
   useEffect(() => {
+    if (testimonials.length <= 1) return;
+
     const timer = setInterval(next, 5000);
     return () => clearInterval(timer);
   }, [next]);
 
-  return (
-    <section id="testimonials" className="py-24 bg-ink-900 relative overflow-hidden">
-      {/* Decorative */}
-      <div className="absolute top-0 left-1/4 w-96 h-96 bg-primary-500/10 rounded-full blur-3xl" />
-      <div className="absolute bottom-0 right-1/4 w-80 h-80 bg-secondary-500/10 rounded-full blur-3xl" />
+  if (!testimonials || testimonials.length === 0) {
+    return (
+      <section
+        id="testimonials"
+        className="relative overflow-hidden bg-[#030906] py-24 text-white"
+      >
+        <div className="mx-auto max-w-5xl px-6 text-center">
+          <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-emerald-400">
+            Customer Love
+          </p>
+          <h2 className="font-display text-4xl font-bold text-white lg:text-5xl">
+            What Our Customers Say
+          </h2>
+        </div>
+      </section>
+    );
+  }
 
-      <div className="relative max-w-5xl mx-auto px-6">
-        <div
-          ref={ref}
-          className={`reveal ${inView ? 'in-view' : ''} text-center mb-12 space-y-3`}
-        >
-          <span className="inline-block text-sm font-semibold tracking-[0.2em] uppercase text-primary-400">
+  return (
+    <section
+      id="testimonials"
+      className="relative overflow-hidden bg-[#030906] py-24 text-white"
+    >
+      {/* Background glows */}
+      <div className="pointer-events-none absolute left-1/4 top-0 h-96 w-96 rounded-full bg-emerald-500/10 blur-[120px]" />
+      <div className="pointer-events-none absolute bottom-0 right-1/4 h-80 w-80 rounded-full bg-amber-400/5 blur-[120px]" />
+
+      <div className="relative mx-auto max-w-5xl px-6">
+
+        {/* Section heading */}
+        <div className="mb-12 space-y-3 text-center">
+          <span className="inline-block text-sm font-semibold uppercase tracking-[0.2em] text-emerald-400">
             Customer Love
           </span>
-          <h2 className="font-display text-4xl lg:text-5xl font-bold text-cream-50">
+
+          <h2 className="font-display text-4xl font-bold text-white lg:text-5xl">
             What Our Customers Say
           </h2>
         </div>
 
         {/* Carousel */}
         <div className="relative">
-          <div className="overflow-hidden">
+
+          {/* Testimonial slides */}
+          <div className="overflow-hidden rounded-3xl">
             <div
-              className="flex transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
-              style={{ transform: `translateX(-${current * 100}%)` }}
+              className="flex transition-transform duration-700 ease-in-out"
+              style={{
+                transform: `translateX(-${current * 100}%)`,
+              }}
             >
               {testimonials.map((t) => (
-                <div key={t.id} className="w-full flex-shrink-0 px-4">
-                  <div className="bg-gradient-to-br from-ink-800 to-ink-900 rounded-3xl p-8 lg:p-10 border border-ink-700 relative">
-                    <Quote className="absolute top-6 right-6 w-16 h-16 text-primary-500/10" />
+                <div
+                  key={t.id}
+                  className="w-full flex-shrink-0 px-2 sm:px-4"
+                >
+                  <div className="relative min-h-[280px] rounded-3xl border border-emerald-500/20 bg-gradient-to-br from-[#0b1b11] to-[#050b07] p-6 shadow-2xl shadow-black/30 sm:p-8 lg:p-10">
 
-                    <div className="flex text-warning-400 mb-4">
+                    {/* Quote icon */}
+                    <Quote className="absolute right-6 top-6 h-14 w-14 text-emerald-400/10 sm:h-16 sm:w-16" />
+
+                    {/* Star rating */}
+                    <div className="relative z-10 mb-5 flex gap-1 text-amber-400">
                       {Array.from({ length: t.rating }).map((_, i) => (
-                        <Star key={i} className="w-5 h-5 fill-current" />
+                        <Star
+                          key={i}
+                          className="h-5 w-5 fill-current"
+                        />
                       ))}
                     </div>
 
-                    <p className="text-cream-100 text-lg lg:text-xl leading-relaxed font-light mb-6 relative z-10">
-                      \u201c{t.text}\u201d
+                    {/* Review text */}
+                    <p className="relative z-10 mb-8 text-base font-light leading-relaxed text-gray-200 sm:text-lg lg:text-xl">
+                      “{t.text}”
                     </p>
 
-                    <div className="flex items-center gap-4 pt-4 border-t border-ink-700">
-                      <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white font-display font-bold text-lg">
+                    {/* Customer information */}
+                    <div className="flex items-center gap-3 border-t border-emerald-500/15 pt-5 sm:gap-4">
+
+                      <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-400 to-emerald-700 font-display text-lg font-bold text-white shadow-lg shadow-emerald-950/30 sm:h-12 sm:w-12">
                         {t.name.charAt(0)}
                       </div>
-                      <div>
-                        <p className="font-semibold text-cream-50">{t.name}</p>
-                        <p className="text-sm text-ink-300">{t.location}</p>
+
+                      <div className="min-w-0">
+                        <p className="font-semibold text-white">
+                          {t.name}
+                        </p>
+                        <p className="text-sm text-gray-400">
+                          {t.location}
+                        </p>
                       </div>
-                      <div className="ml-auto text-right hidden sm:block">
-                        <p className="text-xs text-ink-400">Purchased</p>
-                        <p className="text-sm text-primary-400 font-medium">{t.product}</p>
+
+                      <div className="ml-auto hidden text-right sm:block">
+                        <p className="text-xs text-gray-500">
+                          Purchased
+                        </p>
+                        <p className="text-sm font-medium text-emerald-400">
+                          {t.product}
+                        </p>
                       </div>
                     </div>
                   </div>
@@ -75,30 +130,37 @@ export default function Testimonials() {
             </div>
           </div>
 
-          {/* Controls */}
+          {/* Previous button */}
           <button
+            type="button"
             onClick={prev}
-            className="absolute top-1/2 -translate-y-1/2 -left-2 lg:-left-6 w-11 h-11 rounded-full bg-ink-800 text-cream-100 flex items-center justify-center hover:bg-primary-500 transition-colors border border-ink-700"
-            aria-label="Previous"
+            className="absolute -left-2 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-emerald-500/20 bg-[#0b1b11] text-white shadow-lg transition-all duration-300 hover:border-emerald-400 hover:bg-emerald-600 sm:-left-3 sm:h-11 sm:w-11 lg:-left-6"
+            aria-label="Previous testimonial"
           >
-            <ChevronLeft className="w-5 h-5" />
-          </button>
-          <button
-            onClick={next}
-            className="absolute top-1/2 -translate-y-1/2 -right-2 lg:-right-6 w-11 h-11 rounded-full bg-ink-800 text-cream-100 flex items-center justify-center hover:bg-primary-500 transition-colors border border-ink-700"
-            aria-label="Next"
-          >
-            <ChevronRight className="w-5 h-5" />
+            <ChevronLeft className="h-5 w-5" />
           </button>
 
-          {/* Dots */}
-          <div className="flex justify-center gap-2 mt-8">
+          {/* Next button */}
+          <button
+            type="button"
+            onClick={next}
+            className="absolute -right-2 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-emerald-500/20 bg-[#0b1b11] text-white shadow-lg transition-all duration-300 hover:border-emerald-400 hover:bg-emerald-600 sm:-right-3 sm:h-11 sm:w-11 lg:-right-6"
+            aria-label="Next testimonial"
+          >
+            <ChevronRight className="h-5 w-5" />
+          </button>
+
+          {/* Navigation dots */}
+          <div className="mt-8 flex justify-center gap-2">
             {testimonials.map((_, i) => (
               <button
                 key={i}
+                type="button"
                 onClick={() => setCurrent(i)}
                 className={`h-2 rounded-full transition-all duration-300 ${
-                  i === current ? 'w-8 bg-primary-500' : 'w-2 bg-ink-600 hover:bg-ink-500'
+                  i === current
+                    ? 'w-8 bg-emerald-400'
+                    : 'w-2 bg-gray-700 hover:bg-gray-500'
                 }`}
                 aria-label={`Go to testimonial ${i + 1}`}
               />

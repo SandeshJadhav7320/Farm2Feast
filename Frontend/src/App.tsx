@@ -32,14 +32,25 @@ import OrdersManagement from "@/admin/OrdersManagement";
 
 // Customer AI Assistant
 import AIChatAssistant from "./ai-assistant/components/AIChatAssistant";
+import SmoothScroll from "@/components/3d/SmoothScroll";
 
 // Home page
+
 function Home() {
   return (
-    <div className="min-h-screen bg-cream-50 overflow-x-hidden">
+    <div className="min-h-screen overflow-x-hidden bg-[#030906] text-white">
       <Navbar />
 
-      <main>
+      <main
+        className="relative isolate bg-[#030906] text-white"
+        style={{
+          background: `
+            radial-gradient(ellipse at 15% 15%, rgba(10,90,48,0.18), transparent 40%),
+            radial-gradient(ellipse at 85% 45%, rgba(15,75,45,0.16), transparent 42%),
+            linear-gradient(180deg, #030906 0%, #07130c 50%, #030906 100%)
+          `,
+        }}
+      >
         <Hero />
         <Stats />
         <Marquee />
@@ -51,12 +62,11 @@ function Home() {
       </main>
 
       <Footer />
-
-      {/* Customer AI Assistant on Home page */}
       <AIChatAssistant />
     </div>
   );
 }
+
 
 // Layout for customer pages
 function PublicLayout({
@@ -82,6 +92,7 @@ function PublicLayout({
 export default function App() {
   return (
     <BrowserRouter>
+      <SmoothScroll />
       <ScrollToTop />
 
       <Routes>

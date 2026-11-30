@@ -54,3 +54,49 @@
 ::-webkit-scrollbar-thumb:hover {
   background: linear-gradient(180deg, #de6808, #b84a08);
 }
+
+
+
+/* Global dark cinematic homepage */
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: #030906;
+  color: #ffffff;
+}
+
+/* Gold text */
+.gold-text {
+  background: linear-gradient(
+    110deg,
+    #b8862b,
+    #ffe6a0,
+    #d6a13b
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Dark glass cards */
+.dark-glass {
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  backdrop-filter: blur(18px);
+}
+
+/* Emerald glow */
+.emerald-glow {
+  box-shadow: 0 0 40px rgba(16, 185, 129, 0.12);
+}
+
+/* Section spacing */
+.home-section {
+  position: relative;
+  background: #030906;
+  color: white;
+}
+

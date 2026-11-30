@@ -1,117 +1,148 @@
-import { Flame, Wheat, Leaf, ShieldCheck, Sparkles, HeartPulse } from 'lucide-react';
-import { useReveal } from '@/hooks/useScrollAnimations';
+
+import {
+  Flame,
+  Wheat,
+  Leaf,
+  ShieldCheck,
+  Sparkles,
+  HeartPulse,
+} from 'lucide-react';
+
+import Reveal from '@/components/Reveal';
 
 const features = [
   {
     icon: Flame,
     title: 'Baked, Not Fried',
-    description: 'Slow-baked at controlled temperatures to preserve nutrients. Zero oil, zero guilt \u2014 just pure crunch.',
-    color: 'from-primary-400 to-primary-600',
-    bg: 'bg-primary-50',
+    description:
+      'Slow-baked at controlled temperatures to preserve nutrients. Zero oil, zero guilt — just pure crunch.',
+    color: 'from-emerald-400 to-emerald-600',
   },
   {
     icon: Wheat,
     title: 'High in Protein',
-    description: 'Makhana is naturally rich in protein and calcium. A superfood snack that fuels your body right.',
-    color: 'from-secondary-400 to-secondary-600',
-    bg: 'bg-secondary-50',
+    description:
+      'Makhana is naturally rich in protein and calcium. A superfood snack that fuels your body right.',
+    color: 'from-amber-400 to-yellow-600',
   },
   {
     icon: Leaf,
     title: 'Naturally Gluten-Free',
-    description: '100% gluten-free and vegan. Safe for everyone, perfect for fasting days and clean eating.',
-    color: 'from-accent-400 to-accent-600',
-    bg: 'bg-accent-50',
+    description:
+      '100% gluten-free and vegan. Safe for everyone, perfect for fasting days and clean eating.',
+    color: 'from-green-400 to-emerald-600',
   },
   {
     icon: ShieldCheck,
     title: 'No Artificial Colours',
-    description: 'No preservatives, no artificial flavours, no shortcuts. Just real ingredients from nature.',
-    color: 'from-ink-600 to-ink-800',
-    bg: 'bg-ink-50',
+    description:
+      'No preservatives, no artificial flavours, no shortcuts. Just real ingredients from nature.',
+    color: 'from-teal-400 to-emerald-700',
   },
   {
     icon: Sparkles,
     title: 'Packed Fresh in Darbhanga',
-    description: 'Sourced and packed at our facility in the heart of Mithila. From pond to pack, we control every step.',
-    color: 'from-primary-500 to-accent-500',
-    bg: 'bg-cream-100',
+    description:
+      'Sourced and packed at our facility in the heart of Mithila. From pond to pack, we control every step.',
+    color: 'from-amber-400 to-emerald-500',
   },
   {
     icon: HeartPulse,
     title: 'Perfect for Healthy Living',
-    description: 'Low in calories, high in fibre. Recommended by nutritionists for weight management and heart health.',
-    color: 'from-secondary-500 to-primary-500',
-    bg: 'bg-secondary-50',
+    description:
+      'Low in calories, high in fibre. Recommended by nutritionists for weight management and heart health.',
+    color: 'from-emerald-500 to-teal-400',
   },
 ];
 
-function FeatureCard({ icon: Icon, title, description, color, bg, delay }: {
+function FeatureCard({
+  icon: Icon,
+  title,
+  description,
+  color,
+  delay,
+}: {
   icon: typeof Flame;
   title: string;
   description: string;
   color: string;
-  bg: string;
   delay: number;
 }) {
-  const { ref, inView } = useReveal<HTMLDivElement>();
-
   return (
-    <div
-      ref={ref}
-      className={`reveal ${inView ? 'in-view' : ''} group relative bg-white rounded-3xl p-7 border border-cream-200 hover:shadow-2xl hover:shadow-ink-900/5 hover:-translate-y-2 transition-all duration-500 overflow-hidden`}
-      style={{ animationDelay: `${delay}s` }}
-    >
-      {/* Hover gradient bg */}
-      <div className={`absolute inset-0 ${bg} opacity-0 group-hover:opacity-100 transition-opacity duration-500`} />
+    <Reveal delay={delay}>
+      <div className="group relative overflow-hidden rounded-3xl border border-emerald-500/15 bg-gradient-to-br from-[#0b1b11] to-[#050b07] p-7 transition-all duration-500 hover:-translate-y-2 hover:border-emerald-400/40 hover:shadow-2xl hover:shadow-emerald-950/30">
 
-      <div className="relative">
-        <div className={`inline-flex w-14 h-14 rounded-2xl bg-gradient-to-br ${color} text-white items-center justify-center mb-5 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-500 shadow-lg`}>
-          <Icon className="w-7 h-7" />
+        {/* Hover glow */}
+        <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/[0.07] via-transparent to-amber-400/[0.04] opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+
+        <div className="relative">
+          {/* Icon */}
+          <div
+            className={`mb-5 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br ${color} text-white shadow-lg shadow-black/20 transition-transform duration-500 group-hover:scale-110 group-hover:rotate-6`}
+          >
+            <Icon className="h-7 w-7" />
+          </div>
+
+          {/* Title */}
+          <h3 className="mb-2 font-display text-xl font-bold text-white transition-colors duration-300 group-hover:text-emerald-300">
+            {title}
+          </h3>
+
+          {/* Description */}
+          <p className="text-sm leading-relaxed text-gray-400">
+            {description}
+          </p>
         </div>
-        <h3 className="font-display text-xl font-bold text-ink-900 mb-2 group-hover:text-ink-900">
-          {title}
-        </h3>
-        <p className="text-sm text-ink-500 leading-relaxed group-hover:text-ink-600">
-          {description}
-        </p>
-      </div>
 
-      {/* Corner accent */}
-      <div className={`absolute -top-8 -right-8 w-24 h-24 rounded-full bg-gradient-to-br ${color} opacity-5 group-hover:opacity-10 group-hover:scale-150 transition-all duration-700`} />
-    </div>
+        {/* Corner accent */}
+        <div
+          className={`absolute -right-8 -top-8 h-24 w-24 rounded-full bg-gradient-to-br ${color} opacity-[0.06] transition-all duration-700 group-hover:scale-150 group-hover:opacity-[0.14]`}
+        />
+      </div>
+    </Reveal>
   );
 }
 
 export default function Features() {
-  const { ref, inView } = useReveal<HTMLDivElement>();
-
   return (
-    <section id="features" className="py-24 bg-white relative overflow-hidden">
+    <section
+      id="features"
+      className="relative overflow-hidden bg-[#030906] py-24 text-white"
+    >
       {/* Decorative pattern */}
-      <div className="absolute inset-0 opacity-[0.03]" style={{
-        backgroundImage: 'radial-gradient(circle, #ee8512 1px, transparent 1px)',
-        backgroundSize: '32px 32px',
-      }} />
+      <div
+        className="pointer-events-none absolute inset-0 opacity-[0.035]"
+        style={{
+          backgroundImage:
+            'radial-gradient(circle, #10b981 1px, transparent 1px)',
+          backgroundSize: '32px 32px',
+        }}
+      />
 
-      <div className="relative max-w-7xl mx-auto px-6">
-        <div
-          ref={ref}
-          className={`reveal ${inView ? 'in-view' : ''} text-center mb-14 space-y-3`}
-        >
-          <span className="inline-block text-sm font-semibold tracking-[0.2em] uppercase text-primary-600">
-            Why Choose ShheFood
-          </span>
-          <h2 className="font-display text-4xl lg:text-5xl font-bold text-ink-900">
-            Superfood Snacking, Done Right
-          </h2>
-          <p className="text-ink-500 max-w-xl mx-auto">
-            We don\u2019t just sell makhana \u2014 we\u2019re on a mission to bring the cleanest,
-            healthiest snack from Mithila to the rest of India.
-          </p>
-        </div>
+      {/* Background glows */}
+      <div className="pointer-events-none absolute -left-40 top-20 h-96 w-96 rounded-full bg-emerald-500/[0.07] blur-[120px]" />
+      <div className="pointer-events-none absolute -bottom-40 -right-40 h-96 w-96 rounded-full bg-amber-400/[0.05] blur-[120px]" />
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="relative mx-auto max-w-7xl px-6">
+        <Reveal>
+          <div className="mb-14 space-y-3 text-center">
+            <span className="inline-block text-sm font-semibold uppercase tracking-[0.2em] text-emerald-400">
+              Why Choose ShheFood
+            </span>
+
+            <h2 className="font-display text-4xl font-bold text-white lg:text-5xl">
+              Superfood Snacking, Done Right
+            </h2>
+
+            <p className="mx-auto max-w-xl text-gray-400">
+              We don’t just sell makhana — we’re on a mission to bring the cleanest,
+              healthiest snack from Mithila to the rest of India.
+            </p>
+          </div>
+        </Reveal>
+
+        {/* Feature cards */}
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {features.map((f, i) => (
             <FeatureCard key={f.title} {...f} delay={i * 0.08} />
           ))}

@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import {
   Menu,
@@ -33,10 +34,7 @@ export default function Navbar() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  /* =========================
-     CHECK LOGIN STATUS
-  ========================= */
-
+  // Check login status
   useEffect(() => {
     const checkLogin = () => {
       const token = sessionStorage.getItem("token");
@@ -45,7 +43,6 @@ export default function Navbar() {
 
     checkLogin();
 
-    // Listen for login/logout changes
     window.addEventListener("auth-change", checkLogin);
 
     return () => {
@@ -53,14 +50,13 @@ export default function Navbar() {
     };
   }, []);
 
-  /* =========================
-     SCROLL
-  ========================= */
-
+  // Scroll detection
   useEffect(() => {
     const handler = () => {
       setScrolled(window.scrollY > 40);
     };
+
+    handler();
 
     window.addEventListener("scroll", handler, {
       passive: true,
@@ -71,10 +67,7 @@ export default function Navbar() {
     };
   }, []);
 
-  /* =========================
-     SECTION NAVIGATION
-  ========================= */
-
+  // Section navigation
   const handleSectionClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
     href: string
@@ -82,13 +75,11 @@ export default function Navbar() {
     e.preventDefault();
     setOpen(false);
 
-    // Products → Shop
     if (href === "/shop") {
       navigate("/shop");
       return;
     }
 
-    // Section links on Home
     if (location.pathname === "/") {
       const element = document.querySelector(href);
 
@@ -102,14 +93,10 @@ export default function Navbar() {
       return;
     }
 
-    // From another page → Home section
     navigate(`/${href}`);
   };
 
-  /* =========================
-     LOGOUT
-  ========================= */
-
+  // Logout
   const handleLogout = () => {
     sessionStorage.removeItem("token");
     sessionStorage.removeItem("user");
@@ -117,7 +104,6 @@ export default function Navbar() {
     setIsLoggedIn(false);
     setOpen(false);
 
-    // Tell other components that authentication changed
     window.dispatchEvent(new Event("auth-change"));
 
     navigate("/");
@@ -125,48 +111,44 @@ export default function Navbar() {
 
   return (
     <>
-      {/* =========================
-          TOP BAR
-      ========================= */}
+      {/* TOP INFORMATION BAR */}
+      <div className="relative z-[60] hidden border-b border-white/5 bg-[#030906] py-2 text-xs text-gray-400 lg:block">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-6">
 
-      <div className="hidden lg:block bg-ink-900 text-cream-100 text-xs py-2">
-        <div className="max-w-7xl mx-auto px-6 flex justify-between items-center">
-
-          <p className="font-light tracking-wide">
-            Straight from the ponds of Mithila, Bihar
+          <p className="font-light tracking-wider">
+            ✦ Straight from the ponds of Mithila, Bihar
           </p>
 
           <div className="flex items-center gap-6">
 
             <a
               href="tel:+917479656531"
-              className="flex items-center gap-1.5 hover:text-primary-400 transition-colors"
+              className="flex items-center gap-2 transition-colors hover:text-yellow-400"
             >
-              <Phone className="w-3.5 h-3.5" />
+              <Phone className="h-3.5 w-3.5 text-emerald-400" />
               +91 7479 656531
             </a>
 
             <a
               href="#b2b"
-              className="hover:text-primary-400 transition-colors"
+              onClick={(e) => handleSectionClick(e, "#b2b")}
+              className="transition-colors hover:text-yellow-400"
             >
               Bulk / B2B Orders
             </a>
 
-            {/* LOGIN / LOGOUT */}
-
             {isLoggedIn ? (
               <button
                 onClick={handleLogout}
-                className="flex items-center gap-1.5 hover:text-red-400 transition-colors"
+                className="flex items-center gap-2 transition-colors hover:text-red-400"
               >
-                <LogOut className="w-3.5 h-3.5" />
+                <LogOut className="h-3.5 w-3.5" />
                 Logout
               </button>
             ) : (
               <Link
                 to="/signin"
-                className="hover:text-primary-400 transition-colors"
+                className="transition-colors hover:text-yellow-400"
               >
                 Login
               </Link>
@@ -176,163 +158,136 @@ export default function Navbar() {
         </div>
       </div>
 
-
-      {/* =========================
-          MAIN NAV
-      ========================= */}
-
+      {/* MAIN NAVBAR */}
       <header
-        className={`sticky top-0 z-50 transition-all duration-500 ${
-          scrolled
-            ? "bg-cream-50/95 backdrop-blur-md shadow-lg shadow-ink-900/5"
-            : "bg-transparent"
-        }`}
-      >
+          className={`sticky top-0 z-50 border-b transition-all duration-300 ${
+            scrolled
+              ? "border-emerald-400/10 bg-[#030906]/95 shadow-lg"
+              : "border-transparent bg-[#030906]"
+          }`}
+        >
 
-        <nav className="max-w-7xl mx-auto px-6 flex items-center justify-between h-20 bg-transparent">
+        <nav className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6">
 
           {/* LOGO */}
-
           <Link
             to="/"
-            className="flex items-center gap-2 group"
+            className="group flex items-center gap-3"
           >
-            <div className="relative w-11 h-11 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center shadow-lg shadow-primary-500/30 group-hover:scale-110 transition-transform duration-300">
+            <div className="relative flex h-12 w-12 items-center justify-center rounded-full border border-yellow-400/30 bg-gradient-to-br from-emerald-700 to-[#071b0e] shadow-[0_0_25px_rgba(16,185,129,0.15)] transition-all duration-500 group-hover:scale-110 group-hover:shadow-[0_0_30px_rgba(214,161,59,0.25)]">
 
-              <span className="font-display font-bold text-white text-lg">
+              <span className="font-display text-lg font-bold text-yellow-300">
                 F2F
               </span>
 
-              <div className="absolute inset-0 rounded-full border-2 border-primary-300/50 animate-pulse-ring" />
-
+              <div className="absolute inset-0 rounded-full border border-yellow-400/20 animate-pulse" />
             </div>
 
             <div className="leading-none">
-
-              <span className="font-display text-2xl font-bold text-ink-900 block">
-                Narayan Makhana 
+              <span className="block font-display text-xl font-bold tracking-wide text-white transition-colors group-hover:text-yellow-300 sm:text-2xl">
+                Narayan Makhana
               </span>
 
-              <span className="text-[10px] tracking-[0.2em] text-primary-600 uppercase">
-                Makhana
+              <span className="mt-1 block text-[9px] uppercase tracking-[0.35em] text-emerald-400">
+                Premium Mithila Makhana
               </span>
-
             </div>
           </Link>
 
-
-          {/* DESKTOP LINKS */}
-
-          <ul className="hidden lg:flex items-center gap-1">
+          {/* DESKTOP NAV LINKS */}
+          <ul className="hidden items-center gap-1 lg:flex">
 
             {navLinks.map((link) => (
               <li key={link.href}>
-
                 <a
                   href={link.href}
                   onClick={(e) =>
                     handleSectionClick(e, link.href)
                   }
-                  className="relative px-4 py-2 text-sm font-medium text-ink-700 hover:text-primary-600 transition-colors group"
+                  className="group relative rounded-full px-4 py-3 text-sm font-medium text-gray-300 transition-all duration-300 hover:text-yellow-300"
                 >
-
                   {link.label}
 
-                  <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-primary-500 rounded-full group-hover:w-3/4 transition-all duration-300" />
-
+                  <span className="absolute bottom-1 left-1/2 h-[2px] w-0 -translate-x-1/2 rounded-full bg-gradient-to-r from-emerald-400 to-yellow-400 transition-all duration-300 group-hover:w-1/2" />
                 </a>
-
               </li>
             ))}
 
           </ul>
 
-
-          {/* CTA */}
-
-          <div className="hidden lg:flex items-center gap-3">
+          {/* RIGHT ACTIONS */}
+          <div className="hidden items-center gap-3 lg:flex">
 
             {/* CART */}
-
             <Link
               to="/cart"
-              className="relative flex h-11 w-11 items-center justify-center rounded-full border border-cream-300 bg-white text-ink-800 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-primary-400 hover:bg-primary-50 hover:text-primary-600 hover:shadow-md"
               aria-label="View cart"
+              className="group flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-white/5 text-gray-300 backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-emerald-400/50 hover:bg-emerald-500/10 hover:text-emerald-300"
             >
-              <ShoppingBag className="w-5 h-5" />
+              <ShoppingBag className="h-5 w-5" />
             </Link>
 
+            {/* MY ORDERS */}
             {isLoggedIn && (
               <Link
                 to="/my-orders"
-                className="inline-flex items-center gap-2 rounded-full border border-primary-200 bg-white px-4 py-3 text-sm font-semibold text-ink-900 shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary-400 hover:bg-primary-50 hover:text-primary-700"
+                className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-3 text-sm font-medium text-gray-300 transition-all hover:border-emerald-400/50 hover:text-emerald-300"
               >
                 <Package className="h-4 w-4" />
                 My Orders
               </Link>
             )}
 
-
-            {/* USER / LOGIN */}
-
+            {/* LOGIN / LOGOUT */}
             {isLoggedIn ? (
               <button
                 onClick={handleLogout}
-                className="relative inline-flex items-center gap-2 bg-ink-900 text-white font-semibold text-sm px-6 py-3 rounded-full shadow-lg hover:bg-ink-800 hover:-translate-y-0.5 transition-all duration-300"
+                className="flex items-center gap-2 rounded-full border border-red-400/20 bg-red-500/10 px-6 py-3 text-sm font-semibold text-red-300 transition-all hover:bg-red-500/20"
               >
-                <LogOut className="w-4 h-4" />
+                <LogOut className="h-4 w-4" />
                 Logout
               </button>
             ) : (
               <Link
                 to="/shop"
-                className="relative inline-flex items-center gap-2 bg-gradient-to-r from-primary-500 to-primary-600 text-white font-semibold text-sm px-6 py-3 rounded-full overflow-hidden group shadow-lg shadow-primary-500/30 hover:shadow-xl hover:shadow-primary-500/40 hover:-translate-y-0.5 transition-all duration-300"
+                className="group relative inline-flex items-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-[#b8862b] via-[#f4d37e] to-[#c18a28] px-6 py-3 text-sm font-bold text-[#101008] shadow-[0_0_25px_rgba(214,161,59,0.15)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_0_35px_rgba(214,161,59,0.35)]"
               >
-
-                <span className="absolute inset-0 bg-gradient-to-r from-primary-600 to-primary-700 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-
-                <ShoppingBag className="w-4 h-4 relative z-10" />
+                <ShoppingBag className="relative z-10 h-4 w-4" />
 
                 <span className="relative z-10">
                   Shop Now
                 </span>
-
               </Link>
             )}
 
           </div>
 
-
-          {/* MOBILE TOGGLE */}
-
+          {/* MOBILE MENU BUTTON */}
           <button
-            className="lg:hidden p-2 text-ink-800"
+            className="rounded-full border border-white/10 bg-white/5 p-2.5 text-white transition-colors hover:border-emerald-400/40 hover:text-emerald-300 lg:hidden"
             onClick={() => setOpen(!open)}
             aria-label="Toggle menu"
+            aria-expanded={open}
           >
             {open ? (
-              <X className="w-6 h-6" />
+              <X className="h-6 w-6" />
             ) : (
-              <Menu className="w-6 h-6" />
+              <Menu className="h-6 w-6" />
             )}
           </button>
 
         </nav>
 
-
-        {/* =========================
-            MOBILE MENU
-        ========================= */}
-
+        {/* MOBILE MENU */}
         <div
-          className={`lg:hidden overflow-hidden transition-all duration-500 ${
+          className={`overflow-hidden transition-all duration-500 lg:hidden ${
             open
-              ? "max-h-screen opacity-100"
+              ? "max-h-[650px] border-t border-white/10 opacity-100"
               : "max-h-0 opacity-0"
           }`}
         >
 
-          <div className="bg-cream-50 border-t border-cream-200 px-6 py-4 space-y-1">
+          <div className="space-y-1 border-b border-white/10 bg-[#06110b]/95 px-6 py-5 backdrop-blur-2xl">
 
             {navLinks.map((link) => (
               <a
@@ -341,61 +296,57 @@ export default function Navbar() {
                 onClick={(e) =>
                   handleSectionClick(e, link.href)
                 }
-                className="flex items-center justify-between py-3 px-4 rounded-xl text-ink-700 font-medium hover:bg-primary-50 hover:text-primary-700 transition-colors"
+                className="flex items-center justify-between rounded-xl px-4 py-3 font-medium text-gray-300 transition-all hover:bg-emerald-500/10 hover:text-yellow-300"
               >
                 {link.label}
 
-                <ChevronDown className="w-4 h-4 -rotate-90" />
+                <ChevronDown className="h-4 w-4 -rotate-90 text-emerald-400" />
               </a>
             ))}
 
-
-            {/* MOBILE LOGIN / LOGOUT */}
-
-            {isLoggedIn ? (
-              <button
-                onClick={handleLogout}
-                className="w-full flex items-center justify-center gap-2 bg-ink-900 text-white font-semibold px-6 py-3 rounded-full mt-3"
-              >
-                <LogOut className="w-4 h-4" />
-                Logout
-              </button>
-            ) : (
-              <Link
-                to="/signin"
-                onClick={() => setOpen(false)}
-                className="flex items-center justify-center gap-2 border border-primary-500 text-primary-600 font-semibold px-6 py-3 rounded-full mt-3"
-              >
-                <User className="w-4 h-4" />
-                Login
-              </Link>
-            )}
-
+            {/* MOBILE ORDERS */}
             {isLoggedIn && (
               <Link
                 to="/my-orders"
                 onClick={() => setOpen(false)}
-                className="flex items-center gap-2 rounded-xl px-4 py-3 font-medium text-ink-700 transition-colors hover:bg-primary-50 hover:text-primary-700"
+                className="flex items-center gap-3 rounded-xl px-4 py-3 text-gray-300 transition-colors hover:bg-emerald-500/10 hover:text-emerald-300"
               >
                 <Package className="h-5 w-5" />
                 My Orders
               </Link>
             )}
 
+            {/* MOBILE LOGIN / LOGOUT */}
+            {isLoggedIn ? (
+              <button
+                onClick={handleLogout}
+                className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-red-400/20 bg-red-500/10 px-6 py-3 font-semibold text-red-300"
+              >
+                <LogOut className="h-4 w-4" />
+                Logout
+              </button>
+            ) : (
+              <Link
+                to="/signin"
+                onClick={() => setOpen(false)}
+                className="mt-3 flex items-center justify-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-6 py-3 font-semibold text-emerald-300"
+              >
+                <User className="h-4 w-4" />
+                Login
+              </Link>
+            )}
 
             {/* MOBILE SHOP */}
-
             <Link
               to="/shop"
               onClick={() => setOpen(false)}
-              className="flex items-center justify-center gap-2 bg-gradient-to-r from-primary-500 to-primary-600 text-white font-semibold px-6 py-3 rounded-full mt-3"
+              className="mt-3 flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#b8862b] via-[#f4d37e] to-[#c18a28] px-6 py-3 font-bold text-[#101008]"
             >
-              <ShoppingBag className="w-4 h-4" />
+              <ShoppingBag className="h-4 w-4" />
               Shop Now
             </Link>
 
           </div>
-
         </div>
 
       </header>

@@ -1,5 +1,6 @@
+
+import { useEffect, useState } from 'react';
 import { Users, Package, Leaf, Award } from 'lucide-react';
-import { useReveal, useCountUp } from '@/hooks/useScrollAnimations';
 
 const stats = [
   { icon: Users, value: 100000, suffix: '+', label: 'Happy Customers' },
@@ -8,42 +9,124 @@ const stats = [
   { icon: Award, value: 15, suffix: '+', label: 'Years of Trust' },
 ];
 
-function StatCard({ icon: Icon, value, suffix, label, delay }: {
+function StatCard({
+  icon: Icon,
+  value,
+  suffix,
+  label,
+  delay,
+}: {
   icon: typeof Users;
   value: number;
   suffix: string;
   label: string;
   delay: number;
 }) {
-  const { ref, inView } = useReveal<HTMLDivElement>();
-  const count = useCountUp(value, inView);
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    let frameId: number;
+    let startTime: number | null = null;
+    const duration = 1800;
+
+    const animate = (timestamp: number) => {
+      if (startTime === null) startTime = timestamp;
+
+      const progress = Math.min(
+        (timestamp - startTime) / duration,
+        1
+      );
+
+      const easedProgress = 1 - Math.pow(1 - progress, 3);
+
+      setCount(Math.floor(value * easedProgress));
+
+      if (progress < 1) {
+        frameId = requestAnimationFrame(animate);
+      }
+    };
+
+    const timeoutId = window.setTimeout(() => {
+      frameId = requestAnimationFrame(animate);
+    }, delay * 1000);
+
+    return () => {
+      window.clearTimeout(timeoutId);
+      cancelAnimationFrame(frameId);
+    };
+  }, [value, delay]);
 
   return (
-    <div
-      ref={ref}
-      className={`reveal ${inView ? 'in-view' : ''} text-center group`}
-      style={{ animationDelay: `${delay}s` }}
-    >
-      <div className="inline-flex w-14 h-14 rounded-2xl bg-gradient-to-br from-primary-100 to-primary-200 text-primary-700 items-center justify-center mb-3 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300">
-        <Icon className="w-6 h-6" />
+    <div className="group relative z-10 text-center">
+
+      {/* Icon */}
+      <div
+        className="
+          mx-auto mb-4 flex h-14 w-14 items-center justify-center
+          rounded-2xl
+          border border-emerald-400/20
+          bg-gradient-to-br from-emerald-500/20 to-amber-500/10
+          text-emerald-300
+          transition-all duration-300
+          group-hover:scale-110
+          group-hover:rotate-6
+          group-hover:shadow-[0_0_25px_rgba(16,185,129,0.25)]
+        "
+      >
+        <Icon className="h-6 w-6" />
       </div>
-      <p className="font-display text-4xl font-bold text-ink-900">
-        {count.toLocaleString('en-IN')}{suffix}
+
+      {/* Number */}
+      <p className="font-display text-3xl font-bold tracking-tight text-white md:text-4xl">
+        {count.toLocaleString('en-IN')}
+        <span className="text-amber-400">{suffix}</span>
       </p>
-      <p className="text-sm text-ink-500 font-medium mt-1">{label}</p>
+
+      {/* Label */}
+      <p className="mt-2 text-sm font-medium text-gray-400 transition-colors group-hover:text-emerald-200">
+        {label}
+      </p>
     </div>
   );
 }
 
 export default function Stats() {
   return (
-    <section className="relative -mt-8 z-10 bg-cream-50 py-12">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="bg-white rounded-3xl shadow-xl shadow-ink-900/5 p-8 lg:p-12 border border-cream-200">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
-            {stats.map((stat, i) => (
-              <StatCard key={stat.label} {...stat} delay={i * 0.1} />
+    <section className="relative z-10 -mt-8 w-full bg-transparent py-12">
+
+      <div className="mx-auto w-full max-w-7xl px-6">
+
+        <div
+          className="
+            relative overflow-hidden rounded-3xl
+            border border-emerald-500/20
+            bg-[#07130d]/95
+            p-8
+            shadow-[0_0_60px_rgba(16,185,129,0.08)]
+            backdrop-blur-xl
+            lg:p-12
+          "
+        >
+
+          {/* Emerald background glow */}
+          <div className="pointer-events-none absolute -left-20 -top-24 h-64 w-64 rounded-full bg-emerald-500/10 blur-[90px]" />
+
+          <div className="pointer-events-none absolute -bottom-24 -right-20 h-64 w-64 rounded-full bg-emerald-700/10 blur-[90px]" />
+
+          {/* Gold accent */}
+          <div className="absolute left-1/4 right-1/4 top-0 h-px bg-gradient-to-r from-transparent via-amber-400/60 to-transparent" />
+
+          {/* Stats grid */}
+          <div className="relative grid grid-cols-2 gap-8 lg:grid-cols-4">
+
+            {stats.map((stat, index) => (
+              <StatCard
+                key={stat.label}
+                {...stat}
+                delay={index * 0.15}
+              />
             ))}
+
           </div>
         </div>
       </div>

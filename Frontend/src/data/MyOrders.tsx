@@ -14,6 +14,8 @@ import {
   CalendarDays,
   CheckCircle2,
   Clock,
+  ArrowUpRight,
+  Sparkles,
 } from "lucide-react";
 
 const API_URL = "https://farm2feast.onrender.com";
@@ -41,13 +43,20 @@ type Order = {
 };
 
 const statusStyles: Record<string, string> = {
-  PENDING_PAYMENT: "bg-amber-50 text-amber-700 border-amber-200",
-  PLACED: "bg-blue-50 text-blue-700 border-blue-200",
-  CONFIRMED: "bg-indigo-50 text-indigo-700 border-indigo-200",
-  PROCESSING: "bg-purple-50 text-purple-700 border-purple-200",
-  SHIPPED: "bg-orange-50 text-orange-700 border-orange-200",
-  DELIVERED: "bg-green-50 text-green-700 border-green-200",
-  CANCELLED: "bg-red-50 text-red-700 border-red-200",
+  PENDING_PAYMENT:
+    "bg-amber-400/10 text-amber-300 border-amber-400/20",
+  PLACED:
+    "bg-sky-400/10 text-sky-300 border-sky-400/20",
+  CONFIRMED:
+    "bg-indigo-400/10 text-indigo-300 border-indigo-400/20",
+  PROCESSING:
+    "bg-purple-400/10 text-purple-300 border-purple-400/20",
+  SHIPPED:
+    "bg-orange-400/10 text-orange-300 border-orange-400/20",
+  DELIVERED:
+    "bg-emerald-400/10 text-emerald-300 border-emerald-400/20",
+  CANCELLED:
+    "bg-red-400/10 text-red-300 border-red-400/20",
 };
 
 function formatStatus(status: string) {
@@ -182,23 +191,13 @@ export default function MyOrders() {
   }
 
   return (
-    <section className="orders-compact min-h-screen bg-[#f7f8f1] px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-      <style>{`
-        @keyframes orderCardEnter {
-          from {
-            opacity: 0;
-            transform: translateY(14px) scale(.985);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-          }
-        }
+    <main className="orders-page relative min-h-screen overflow-hidden bg-[#030906] px-4 py-10 text-white sm:px-6 lg:px-8">
 
-        @keyframes orderContentEnter {
+      <style>{`
+        @keyframes orderFadeUp {
           from {
             opacity: 0;
-            transform: translateY(5px);
+            transform: translateY(28px);
           }
           to {
             opacity: 1;
@@ -206,104 +205,236 @@ export default function MyOrders() {
           }
         }
 
-        .compact-order-card {
-          animation: orderCardEnter .45s ease-out both;
-          transition: border-color .25s ease, box-shadow .25s ease,
-            transform .25s ease;
+        @keyframes orderFadeIn {
+          from {
+            opacity: 0;
+          }
+          to {
+            opacity: 1;
+          }
         }
 
-        .compact-order-card:hover {
-          border-color: #c4d8b9;
-          box-shadow: 0 12px 28px rgba(38, 72, 32, .08);
+        @keyframes orderGlow {
+          0%, 100% {
+            opacity: .35;
+            transform: scale(1);
+          }
+          50% {
+            opacity: .65;
+            transform: scale(1.08);
+          }
+        }
+
+        @keyframes orderShimmer {
+          from {
+            background-position: 200% 0;
+          }
+          to {
+            background-position: -200% 0;
+          }
+        }
+
+        .order-enter {
+          animation: orderFadeUp .65s cubic-bezier(.16, 1, .3, 1) both;
+        }
+
+        .order-card-enter {
+          animation: orderFadeUp .55s cubic-bezier(.16, 1, .3, 1) both;
+        }
+
+        .order-details-enter {
+          animation: orderFadeIn .35s ease-out both;
+        }
+
+        .order-glow {
+          animation: orderGlow 7s ease-in-out infinite;
+        }
+
+        .order-shimmer {
+          background: linear-gradient(
+            100deg,
+            rgba(255,255,255,.025) 20%,
+            rgba(255,255,255,.08) 40%,
+            rgba(255,255,255,.025) 60%
+          );
+          background-size: 200% 100%;
+          animation: orderShimmer 2s linear infinite;
+        }
+
+        .order-card {
+          transition:
+            border-color .3s ease,
+            background .3s ease,
+            box-shadow .3s ease,
+            transform .3s ease;
+        }
+
+        .order-card:hover {
+          border-color: rgba(52, 211, 153, .32);
+          background-color: rgba(10, 30, 19, .96);
+          box-shadow: 0 18px 45px rgba(0, 0, 0, .22);
+          transform: translateY(-3px);
+        }
+
+        .order-product-image {
+          transition: transform .45s cubic-bezier(.16, 1, .3, 1);
+        }
+
+        .order-product:hover .order-product-image {
+          transform: scale(1.09);
+        }
+
+        .order-button {
+          transition: all .25s ease;
+        }
+
+        .order-button:hover {
           transform: translateY(-2px);
         }
 
-        .compact-order-details {
-          animation: orderContentEnter .3s ease-out both;
-        }
-
-        .compact-order-image {
-          transition: transform .3s ease;
-        }
-
-        .compact-order-product:hover .compact-order-image {
-          transform: scale(1.06);
-        }
-
         @media (prefers-reduced-motion: reduce) {
-          .orders-compact *,
-          .orders-compact *::before,
-          .orders-compact *::after {
+          .orders-page *,
+          .orders-page *::before,
+          .orders-page *::after {
             animation: none !important;
             transition: none !important;
           }
         }
       `}</style>
 
-      <div className="mx-auto max-w-4xl">
+      {/* Background decoration */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="order-glow absolute -right-40 -top-40 h-[520px] w-[520px] rounded-full bg-emerald-500/10 blur-[120px]" />
+        <div className="absolute -left-40 top-[45%] h-[420px] w-[420px] rounded-full bg-amber-500/[0.06] blur-[120px]" />
+
+        {/* Subtle architectural grid */}
+        <div
+          className="absolute inset-0 opacity-[0.035]"
+          style={{
+            backgroundImage:
+              "linear-gradient(rgba(255,255,255,.25) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.25) 1px, transparent 1px)",
+            backgroundSize: "72px 72px",
+          }}
+        />
+
+        <div className="absolute left-0 top-0 h-px w-full bg-gradient-to-r from-transparent via-emerald-400/30 to-transparent" />
+      </div>
+
+      <div className="relative mx-auto max-w-5xl">
+
         {/* Header */}
-        <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
-          <div className="animate-[orderContentEnter_.5s_ease-out_both]">
-            <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-green-700">
-              <Leaf className="h-4 w-4" />
-              Farm2Feast
-            </div>
+        <header className="order-enter mb-10">
 
-            <h1 className="text-3xl font-extrabold tracking-tight text-ink-900 sm:text-4xl">
-              My Orders
-            </h1>
+          <div className="mb-8 flex items-center justify-between gap-4">
+            <a
+              href="/"
+              className="group inline-flex items-center gap-2.5"
+            >
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-300 transition group-hover:bg-emerald-400/20">
+                <Leaf className="h-5 w-5" />
+              </div>
 
-            <p className="mt-2 text-sm text-ink-600">
-              Your purchases, neatly organized in one place.
-            </p>
+              <div>
+                <p className="text-sm font-bold tracking-wide text-white">
+                  Farm2Feast
+                </p>
+                <p className="text-[9px] font-semibold uppercase tracking-[0.3em] text-emerald-400">
+                  Makhana
+                </p>
+              </div>
+            </a>
+
+            <button
+              onClick={() => void fetchOrders()}
+              disabled={loading}
+              className="order-button inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-xs font-semibold text-gray-300 backdrop-blur-md hover:border-emerald-400/30 hover:bg-emerald-400/10 hover:text-emerald-300 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
+            >
+              <RefreshCw
+                className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
+              />
+              Refresh orders
+            </button>
           </div>
 
-          <button
-            onClick={() => void fetchOrders()}
-            disabled={loading}
-            className="inline-flex items-center gap-2 rounded-xl border border-cream-300 bg-white px-4 py-2.5 text-sm font-semibold text-ink-800 shadow-sm transition hover:border-primary-400 hover:bg-green-50 disabled:opacity-50"
-          >
-            <RefreshCw
-              className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
-            />
-            Refresh
-          </button>
-        </div>
+          <div className="grid gap-6 border-b border-white/10 pb-8 sm:grid-cols-[1fr_auto] sm:items-end">
+
+            <div>
+              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/[0.07] px-3 py-1.5">
+                <Sparkles className="h-3.5 w-3.5 text-emerald-300" />
+                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-300">
+                  Your Farm2Feast journey
+                </span>
+              </div>
+
+              <h1 className="font-display text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl">
+                My <span className="text-emerald-400">Orders.</span>
+              </h1>
+
+              <p className="mt-3 max-w-lg text-sm leading-6 text-gray-400 sm:text-base">
+                Every order has a story. Keep track of your favourite
+                makhana, from our kitchen to your doorstep.
+              </p>
+            </div>
+
+            <div className="hidden text-right sm:block">
+              <p className="text-xs font-medium uppercase tracking-[0.2em] text-gray-500">
+                Your collection
+              </p>
+              <p className="mt-1 font-display text-4xl font-bold text-amber-300">
+                {orders.length.toString().padStart(2, "0")}
+              </p>
+              <p className="text-xs text-gray-500">
+                {orders.length === 1 ? "Order placed" : "Orders placed"}
+              </p>
+            </div>
+          </div>
+        </header>
 
         {/* Loading */}
         {loading && (
-          <div className="space-y-3">
+          <div className="space-y-4">
             {[1, 2, 3].map((item) => (
               <div
                 key={item}
-                className="animate-pulse rounded-2xl border border-cream-200 bg-white p-4"
+                className="order-shimmer rounded-2xl border border-white/10 bg-[#0a160f] p-5"
               >
-                <div className="flex items-center gap-3">
-                  <div className="h-12 w-12 rounded-xl bg-cream-200" />
-                  <div className="flex-1 space-y-2">
-                    <div className="h-3 w-28 rounded bg-cream-200" />
-                    <div className="h-3 w-40 rounded bg-cream-100" />
+                <div className="flex items-center gap-4">
+                  <div className="h-14 w-14 rounded-xl bg-white/10" />
+                  <div className="flex-1 space-y-3">
+                    <div className="h-3 w-28 rounded bg-white/10" />
+                    <div className="h-3 w-40 rounded bg-white/[0.06]" />
                   </div>
-                  <div className="h-6 w-20 rounded-full bg-cream-200" />
+                  <div className="h-6 w-20 rounded-full bg-white/10" />
                 </div>
               </div>
             ))}
 
-            <p className="py-2 text-center text-sm text-ink-500">
-              Loading your orders...
+            <p className="animate-pulse py-3 text-center text-sm text-gray-500">
+              Preparing your order details...
             </p>
           </div>
         )}
 
         {/* Error */}
         {!loading && error && (
-          <div className="rounded-2xl border border-red-200 bg-white p-6 text-center shadow-sm">
-            <p className="text-sm text-red-700">{error}</p>
+          <div className="order-enter rounded-3xl border border-red-400/20 bg-red-400/[0.06] p-8 text-center">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-red-400/20 bg-red-400/10 text-red-300">
+              <Package className="h-7 w-7" />
+            </div>
+
+            <h2 className="text-lg font-bold text-white">
+              We couldn't load your orders
+            </h2>
+
+            <p className="mt-2 text-sm text-red-200/80">
+              {error}
+            </p>
 
             <button
               onClick={() => void fetchOrders()}
-              className="mt-4 rounded-xl bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-700"
+              className="order-button mt-6 inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-bold text-[#031008] hover:bg-emerald-400"
             >
+              <RefreshCw className="h-4 w-4" />
               Try again
             </button>
           </div>
@@ -311,62 +442,86 @@ export default function MyOrders() {
 
         {/* Empty state */}
         {!loading && !error && orders.length === 0 && (
-          <div className="rounded-2xl border border-cream-200 bg-white px-6 py-12 text-center shadow-sm">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-green-50 text-primary-600">
-              <Package className="h-7 w-7" />
+          <div className="order-enter relative overflow-hidden rounded-3xl border border-white/10 bg-[#09170f] px-6 py-16 text-center">
+
+            <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-emerald-500/10 blur-[80px]" />
+            <div className="pointer-events-none absolute -bottom-20 -left-16 h-64 w-64 rounded-full bg-amber-400/[0.06] blur-[80px]" />
+
+            <div className="relative mx-auto flex h-20 w-20 items-center justify-center rounded-3xl border border-emerald-400/20 bg-emerald-400/[0.08] text-emerald-300">
+              <ShoppingBag className="h-9 w-9" />
             </div>
 
-            <h2 className="mt-4 text-lg font-bold text-ink-900">
-              No orders yet
+            <h2 className="relative mt-6 font-display text-2xl font-bold text-white">
+              Your journey starts here
             </h2>
 
-            <p className="mt-2 text-sm text-ink-600">
+            <p className="relative mx-auto mt-3 max-w-sm text-sm leading-6 text-gray-400">
               Your orders will appear here after your first purchase.
+              Discover delicious, naturally grown Mithila makhana.
             </p>
 
             <a
               href="/shop"
-              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-700"
+              className="order-button relative mt-7 inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-[#031008] shadow-lg shadow-emerald-950/30 hover:bg-emerald-400"
             >
               <ShoppingBag className="h-4 w-4" />
               Explore products
+              <ArrowUpRight className="h-4 w-4" />
             </a>
           </div>
         )}
 
-        {/* Compact order cards */}
+        {/* Order cards */}
         {!loading && !error && orders.length > 0 && (
-          <div className="space-y-3">
+          <div className="space-y-4">
+
+            <div className="mb-5 flex items-center justify-between">
+              <div>
+                <h2 className="text-sm font-bold uppercase tracking-[0.15em] text-gray-300">
+                  Order history
+                </h2>
+                <p className="mt-1 text-xs text-gray-500">
+                  Select an order to see its details
+                </p>
+              </div>
+
+              <span className="rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-gray-400">
+                {orders.length} {orders.length === 1 ? "Order" : "Orders"}
+              </span>
+            </div>
+
             {orders.map((order, index) => {
               const expanded = expandedOrders.includes(order.id);
 
               return (
                 <article
                   key={order.id}
-                  className="compact-order-card overflow-hidden rounded-2xl border border-cream-200 bg-white shadow-sm"
-                  style={{ animationDelay: `${index * 70}ms` }}
+                  className="order-card order-card-enter overflow-hidden rounded-2xl border border-white/10 bg-[#09170f]/90 shadow-lg shadow-black/10 backdrop-blur-xl"
+                  style={{ animationDelay: `${index * 90}ms` }}
                 >
-                  {/* Small card summary */}
+                  {/* Order summary */}
                   <button
                     type="button"
                     onClick={() => toggleOrder(order.id)}
                     aria-expanded={expanded}
-                    className="flex w-full items-center gap-3 p-3.5 text-left sm:gap-4 sm:p-4"
+                    className="flex w-full items-center gap-3 p-4 text-left sm:gap-5 sm:p-5"
                   >
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-green-50 text-primary-700 ring-1 ring-green-100 transition duration-300 hover:bg-green-100 sm:h-14 sm:w-14">
+                    <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.08] text-emerald-300 sm:h-14 sm:w-14">
                       <Package className="h-6 w-6" />
+
+                      <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-[#09170f] bg-amber-300" />
                     </div>
 
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="text-sm font-bold text-ink-900 sm:text-base">
+                        <h3 className="text-sm font-bold text-white sm:text-base">
                           Order #{order.id}
-                        </h2>
+                        </h3>
 
                         <span
-                          className={`inline-flex items-center gap-1 rounded-full border px-2 py-1 text-[10px] font-bold sm:text-xs ${
+                          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold sm:text-xs ${
                             statusStyles[order.status] ??
-                            "border-gray-200 bg-gray-50 text-gray-700"
+                            "border-white/10 bg-white/5 text-gray-300"
                           }`}
                         >
                           <StatusIcon status={order.status} />
@@ -374,75 +529,81 @@ export default function MyOrders() {
                         </span>
                       </div>
 
-                      <p className="mt-1 flex items-center gap-1.5 text-xs text-ink-500 sm:text-sm">
-                        <CalendarDays className="h-3.5 w-3.5 shrink-0" />
+                      <p className="mt-2 flex items-center gap-1.5 text-xs text-gray-500 sm:text-sm">
+                        <CalendarDays className="h-3.5 w-3.5 text-emerald-400/70" />
                         {formatDate(order.createdAt)}
                       </p>
 
-                      <p className="mt-1 text-xs text-ink-600">
+                      <p className="mt-1 text-xs text-gray-500">
                         {order.items.length}{" "}
                         {order.items.length === 1 ? "item" : "items"}
                       </p>
                     </div>
 
                     <div className="shrink-0 text-right">
-                      <p className="text-[10px] font-medium uppercase tracking-wide text-ink-500 sm:text-xs">
-                        Total
+                      <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-gray-500 sm:text-[10px]">
+                        Order total
                       </p>
-                      <p className="mt-1 text-sm font-extrabold text-primary-700 sm:text-base">
+
+                      <p className="mt-1 text-sm font-extrabold text-amber-300 sm:text-lg">
                         {formatPrice(order.totalAmount)}
                       </p>
 
-                      <div className="mt-1 flex justify-end text-ink-500">
+                      <div className="mt-2 flex justify-end text-gray-500">
                         {expanded ? (
-                          <ChevronUp className="h-4 w-4" />
+                          <ChevronUp className="h-4 w-4 text-emerald-400" />
                         ) : (
-                          <ChevronDown className="h-4 w-4" />
+                          <ChevronDown className="h-4 w-4 transition-transform" />
                         )}
                       </div>
                     </div>
                   </button>
 
-                  {/* Expandable card details */}
+                  {/* Expanded details */}
                   {expanded && (
-                    <div className="compact-order-details border-t border-cream-200 bg-[#fdfdf9] p-3.5 sm:p-4">
-                      {/* Items */}
-                      <div className="mb-4">
-                        <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-ink-600">
-                          Products
-                        </h3>
+                    <div className="order-details-enter border-t border-white/10 bg-[#050d08]/70 p-4 sm:p-6">
 
-                        <div className="space-y-2">
+                      {/* Products */}
+                      <div className="mb-6">
+                        <div className="mb-3 flex items-center gap-2">
+                          <div className="h-5 w-1 rounded-full bg-emerald-400" />
+                          <h4 className="text-xs font-bold uppercase tracking-[0.18em] text-gray-300">
+                            Products in this order
+                          </h4>
+                        </div>
+
+                        <div className="space-y-3">
                           {order.items.map((item, itemIndex) => (
                             <div
                               key={`${order.id}-${item.productId}-${itemIndex}`}
-                              className="compact-order-product flex items-center gap-3 rounded-xl border border-cream-200 bg-white p-2.5 transition hover:border-green-200"
+                              className="order-product flex items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.025] p-3 transition hover:border-emerald-400/20 hover:bg-white/[0.04]"
                             >
                               {item.imageUrl ? (
-                                <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-cream-50">
+                                <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-[#0b1b11]">
                                   <img
                                     src={item.imageUrl}
                                     alt={item.productName}
                                     loading="lazy"
-                                    className="compact-order-image h-full w-full object-cover"
+                                    className="order-product-image h-full w-full object-cover"
                                   />
                                 </div>
                               ) : (
-                                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-green-50 text-primary-600">
-                                  <Package className="h-5 w-5" />
+                                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-emerald-400/10 bg-emerald-400/[0.07] text-emerald-300">
+                                  <Package className="h-6 w-6" />
                                 </div>
                               )}
 
                               <div className="min-w-0 flex-1">
-                                <p className="truncate text-sm font-semibold text-ink-900">
+                                <p className="truncate text-sm font-semibold text-white">
                                   {item.productName}
                                 </p>
-                                <p className="mt-1 text-xs text-ink-500">
+
+                                <p className="mt-1 text-xs text-gray-500">
                                   {item.quantity} × {formatPrice(item.unitPrice)}
                                 </p>
                               </div>
 
-                              <p className="shrink-0 text-sm font-bold text-ink-900">
+                              <p className="shrink-0 text-sm font-bold text-emerald-300">
                                 {formatPrice(item.subtotal)}
                               </p>
                             </div>
@@ -450,90 +611,95 @@ export default function MyOrders() {
                         </div>
                       </div>
 
-                      {/* Address and payment details */}
-                      <div className="grid gap-2 sm:grid-cols-2">
-                        <div className="flex items-start gap-2.5 rounded-xl border border-cream-200 bg-white p-3">
-                          <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary-600" />
+                      {/* Address and payment */}
+                      <div className="grid gap-3 sm:grid-cols-2">
 
-                          <div className="min-w-0">
-                            <p className="text-xs font-bold text-ink-900">
+                        <div className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-4">
+                          <div className="mb-3 flex items-center gap-2">
+                            <MapPin className="h-4 w-4 text-emerald-400" />
+                            <h4 className="text-xs font-bold uppercase tracking-wider text-gray-300">
                               Delivery address
-                            </p>
-                            <p className="mt-1 break-words text-xs leading-5 text-ink-600">
-                              {order.deliveryAddress}
-                            </p>
+                            </h4>
                           </div>
+
+                          <p className="break-words text-xs leading-6 text-gray-400">
+                            {order.deliveryAddress}
+                          </p>
                         </div>
 
-                        <div className="flex items-start gap-2.5 rounded-xl border border-cream-200 bg-white p-3">
-                          <CreditCard className="mt-0.5 h-4 w-4 shrink-0 text-primary-600" />
-
-                          <div className="min-w-0">
-                            <p className="text-xs font-bold text-ink-900">
+                        <div className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-4">
+                          <div className="mb-3 flex items-center gap-2">
+                            <CreditCard className="h-4 w-4 text-emerald-400" />
+                            <h4 className="text-xs font-bold uppercase tracking-wider text-gray-300">
                               Payment details
-                            </p>
-                            <p className="mt-1 break-words text-xs leading-5 text-ink-600">
-                              {order.paymentMethod}
-                            </p>
-                            <p className="mt-1 text-xs font-semibold text-ink-700">
-                              {formatStatus(order.paymentStatus)}
-                            </p>
+                            </h4>
                           </div>
+
+                          <p className="text-xs leading-6 text-gray-400">
+                            {order.paymentMethod}
+                          </p>
+
+                          <p className="mt-1 text-xs font-semibold text-emerald-300">
+                            {formatStatus(order.paymentStatus)}
+                          </p>
                         </div>
                       </div>
 
-                      {/* Shipping details */}
+                      {/* Shipping and tracking */}
                       {(order.deliveryCompany || order.trackingNumber) && (
-                        <div className="mt-2 rounded-xl border border-blue-100 bg-blue-50/70 p-3">
+                        <div className="mt-3 rounded-xl border border-sky-400/15 bg-sky-400/[0.04] p-4">
+
                           <div className="flex items-center gap-2">
-                            <Truck className="h-4 w-4 text-blue-700" />
-                            <h3 className="text-xs font-bold text-ink-900">
+                            <Truck className="h-4 w-4 text-sky-300" />
+                            <h4 className="text-xs font-bold uppercase tracking-wider text-sky-200">
                               Shipping & tracking
-                            </h3>
+                            </h4>
                           </div>
 
-                          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                          <div className="mt-4 grid gap-4 sm:grid-cols-2">
                             <div>
-                              <p className="text-[10px] font-semibold uppercase tracking-wide text-ink-500">
+                              <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-500">
                                 Delivery company
                               </p>
-                              <p className="mt-1 break-words text-xs font-semibold text-ink-900">
+
+                              <p className="mt-1 break-words text-xs font-semibold text-white">
                                 {order.deliveryCompany || "Not assigned yet"}
                               </p>
                             </div>
 
                             <div>
-                              <p className="text-[10px] font-semibold uppercase tracking-wide text-ink-500">
+                              <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-500">
                                 Tracking number
                               </p>
-                              <p className="mt-1 break-all text-xs font-semibold text-ink-900">
+
+                              <p className="mt-1 break-all text-xs font-semibold text-white">
                                 {order.trackingNumber || "Not available yet"}
                               </p>
                             </div>
                           </div>
 
                           {order.trackingNumber && (
-                            <div className="mt-3">
+                            <div className="mt-4">
                               {getTrackingUrl(order.deliveryCompany) ? (
                                 <a
                                   href={getTrackingUrl(order.deliveryCompany)!}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   onClick={(event) => event.stopPropagation()}
-                                  className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-3.5 py-2 text-xs font-bold text-white transition hover:-translate-y-0.5 hover:bg-blue-800"
+                                  className="order-button inline-flex items-center gap-2 rounded-lg bg-sky-400 px-4 py-2.5 text-xs font-bold text-[#041019] hover:bg-sky-300"
                                 >
                                   <Truck className="h-4 w-4" />
                                   Track product
                                   <ExternalLink className="h-3.5 w-3.5" />
                                 </a>
                               ) : (
-                                <p className="text-xs leading-5 text-ink-600">
+                                <p className="text-xs leading-5 text-gray-400">
                                   Online tracking is not configured for this
                                   delivery company.
                                 </p>
                               )}
 
-                              <p className="mt-2 text-[10px] leading-4 text-ink-500">
+                              <p className="mt-2 text-[10px] leading-4 text-gray-500">
                                 The courier website may ask you to enter the
                                 tracking number above.
                               </p>
@@ -542,12 +708,13 @@ export default function MyOrders() {
                         </div>
                       )}
 
-                      {/* Total */}
-                      <div className="mt-3 flex items-center justify-between rounded-xl border border-green-100 bg-green-50/80 px-3.5 py-3">
-                        <span className="text-xs font-semibold text-ink-700">
+                      {/* Order total */}
+                      <div className="mt-4 flex items-center justify-between rounded-xl border border-amber-300/15 bg-amber-300/[0.05] px-4 py-4">
+                        <span className="text-xs font-semibold uppercase tracking-wider text-gray-300">
                           Order total
                         </span>
-                        <span className="text-base font-extrabold text-primary-700">
+
+                        <span className="font-display text-lg font-bold text-amber-300">
                           {formatPrice(order.totalAmount)}
                         </span>
                       </div>
@@ -559,12 +726,22 @@ export default function MyOrders() {
           </div>
         )}
 
+        {/* Footer note */}
         {!loading && !error && orders.length > 0 && (
-          <p className="mt-5 text-center text-xs text-ink-500">
-            Select any order card to view its full details.
-          </p>
+          <div className="order-enter mt-8 flex items-center justify-center gap-2 text-center">
+            <Leaf className="h-3.5 w-3.5 text-emerald-500" />
+            <p className="text-xs text-gray-500">
+              Select any order card to view its full details.
+            </p>
+          </div>
         )}
+
+        <footer className="mt-14 border-t border-white/[0.07] pt-6 text-center">
+          <p className="text-[10px] font-medium uppercase tracking-[0.25em] text-gray-600">
+            Fresh from Mithila · Made with care
+          </p>
+        </footer>
       </div>
-    </section>
+    </main>
   );
 }
