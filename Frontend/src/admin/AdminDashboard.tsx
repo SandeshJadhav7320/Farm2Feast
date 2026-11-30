@@ -29,6 +29,7 @@ import type { ReactNode } from "react";
 
 import { getJwtPayload, logout } from "@/utils/auth";
 import AdminAIChatAssistant from "../ai-assistant/components/AdminAIChatAssistant";
+import CategoryManagement from "./CategoryManagement";
 
 interface RevenuePoint {
   date: string;
@@ -695,6 +696,7 @@ export default function AdminDashboard() {
           </div>
         </div>
       </main>
+      <CategoryManagement />
      <AdminAIChatAssistant />
     </div>
     
