@@ -23,13 +23,13 @@ import {
   ChevronRight,
   Menu,
   X,
+  Tags,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 
 import { getJwtPayload, logout } from "@/utils/auth";
 import AdminAIChatAssistant from "../ai-assistant/components/AdminAIChatAssistant";
-import CategoryManagement from "./CategoryManagement";
 
 interface RevenuePoint {
   date: string;
@@ -322,6 +322,24 @@ export default function AdminDashboard() {
             onClick={() => {
               setSidebarOpen(false);
               navigate("/admin/products");
+            }}
+          />
+
+          <AdminNavItem
+            icon={<ShoppingCart size={19} />}
+            label="Orders"
+            onClick={() => {
+              setSidebarOpen(false);
+              navigate("/admin/orders");
+            }}
+          />
+
+          <AdminNavItem
+            icon={<Tags size={19} />}
+            label="Add Category"
+            onClick={() => {
+              setSidebarOpen(false);
+              navigate("/admin/categories");
             }}
           />
 
@@ -669,6 +687,28 @@ export default function AdminDashboard() {
                     <ChevronRight size={18} className="text-gray-400" />
                   </Link>
 
+                  <Link
+                      to="/admin/categories"
+                      className="flex items-center justify-between rounded-xl border border-gray-100 p-4 transition hover:border-green-200 hover:bg-green-50"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gray-100 text-gray-700">
+                          <Tags size={19} />
+                        </div>
+
+                        <div>
+                          <p className="text-sm font-bold text-gray-900">
+                            Add Category
+                          </p>
+                          <p className="text-xs text-gray-500">
+                            Create and manage product categories
+                          </p>
+                        </div>
+                      </div>
+
+                      <ChevronRight size={18} className="text-gray-400" />
+                    </Link>
+
                 <Link
                   to="/"
                   className="flex items-center justify-between rounded-xl border border-green-200 bg-green-50 p-4 transition hover:bg-green-100"
@@ -696,7 +736,6 @@ export default function AdminDashboard() {
           </div>
         </div>
       </main>
-      <CategoryManagement />
      <AdminAIChatAssistant />
     </div>
     
