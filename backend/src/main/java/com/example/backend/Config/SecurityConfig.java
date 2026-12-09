@@ -129,22 +129,29 @@ public class SecurityConfig {
 
             .csrf(csrf -> csrf.disable())
 
+                        
             .authorizeHttpRequests(auth -> auth
 
                 // Allow browser preflight requests
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
+                // PUBLIC: Customers can submit feedback
                 .requestMatchers(HttpMethod.POST, "/api/feedback").permitAll()
 
-                // Only ADMIN can view feedback
-                .requestMatchers(HttpMethod.GET, "/api/feedback/**").hasRole("ADMIN")
+                // PUBLIC: Anyone can see admin-approved feedback
+                .requestMatchers(HttpMethod.GET, "/api/feedback/published").permitAll()
 
-                // Only admin can delete feedback
+                // ADMIN ONLY: View all feedback
+                .requestMatchers(HttpMethod.GET, "/api/feedback").hasRole("ADMIN")
+
+                // ADMIN ONLY: Delete feedback
                 .requestMatchers(HttpMethod.DELETE, "/api/feedback/**").hasRole("ADMIN")
 
-                .requestMatchers(HttpMethod.GET, "/api/feedback/published").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/feedback").hasRole("ADMIN")
+                // ADMIN ONLY: Approve or hide feedback
                 .requestMatchers(HttpMethod.PATCH, "/api/feedback/**").hasRole("ADMIN")
+
+                // ADMIN ONLY: Other feedback GET requests
+                .requestMatchers(HttpMethod.GET, "/api/feedback/**").hasRole("ADMIN")
 
                 // Public APIs
                 .requestMatchers(
@@ -153,7 +160,7 @@ public class SecurityConfig {
                     "/api/users/**"
                 ).permitAll()
 
-                // Public premium products for homepage
+                // Public premium products
                 .requestMatchers(
                     HttpMethod.GET,
                     "/api/premium-products",
@@ -161,8 +168,7 @@ public class SecurityConfig {
                 ).permitAll()
 
                 // Admin APIs
-                .requestMatchers("/api/admin/**")
-                    .hasRole("ADMIN")
+                .requestMatchers("/api/admin/**").hasRole("ADMIN")
 
                 // User APIs
                 .requestMatchers("/api/user/**")
@@ -170,6 +176,7 @@ public class SecurityConfig {
 
                 .anyRequest().authenticated()
             )
+
 
             .oauth2ResourceServer(oauth2 ->
                 oauth2.jwt(jwt ->
