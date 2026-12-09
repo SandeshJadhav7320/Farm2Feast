@@ -97,14 +97,14 @@ function TypewriterText({
 const stats = [
   {
     icon: Users,
-    value: 100000,
+    value: 1000,
     suffix: "+",
     label: "Happy Customers",
     description: "Growing family of makhana lovers",
   },
   {
     icon: Package,
-    value: 31,
+    value: 50,
     suffix: "+",
     label: "Products",
     description: "Delicious varieties to explore",
@@ -118,7 +118,7 @@ const stats = [
   },
   {
     icon: Award,
-    value: 15,
+    value: 2,
     suffix: "+",
     label: "Years of Trust",
     description: "Quality and tradition together",

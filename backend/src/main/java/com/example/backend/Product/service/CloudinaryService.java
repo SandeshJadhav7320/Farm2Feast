@@ -25,34 +25,39 @@ public class CloudinaryService {
         this.cloudinary = cloudinary;
     }
 
-    public String uploadImage(MultipartFile file) {
+    
+        public String uploadImage(MultipartFile file) {
+        return uploadImageWithDetails(file).imageUrl();
+        }
+
+        public CloudinaryUploadResult uploadImageWithDetails(MultipartFile file) {
 
         validateImage(file);
 
         try {
+                String publicId = "farm2feast/premium-products/" + UUID.randomUUID();
 
-            String publicId =
-                    "farm2feast/products/" + UUID.randomUUID();
+                Map<String, Object> uploadResult =
+                        cloudinary.uploader().upload(
+                                file.getBytes(),
+                                ObjectUtils.asMap(
+                                        "public_id", publicId,
+                                        "resource_type", "image"
+                                )
+                        );
 
-            Map<String, Object> uploadResult =
-                    cloudinary.uploader().upload(
-                            file.getBytes(),
-                            ObjectUtils.asMap(
-                                    "public_id", publicId,
-                                    "resource_type", "image"
-                            )
-                    );
+                String imageUrl = uploadResult.get("secure_url").toString();
 
-            return uploadResult.get("secure_url").toString();
+                return new CloudinaryUploadResult(imageUrl, publicId);
 
         } catch (IOException exception) {
-
-            throw new RuntimeException(
-                    "Failed to upload image to Cloudinary",
-                    exception
-            );
+                throw new RuntimeException(
+                        "Failed to upload image to Cloudinary",
+                        exception
+                );
         }
-    }
+        }
+
 
     private void validateImage(MultipartFile file) {
 

@@ -13,13 +13,6 @@ import {
 } from "lucide-react";
 
 const footerLinks = {
-  Shop: [
-    "All Products",
-    "Makhana",
-    "Cookies",
-    "Combo Packs",
-    "Best Sellers",
-  ],
   Company: [
     "Our Story",
     "About Mithila",
@@ -27,6 +20,15 @@ const footerLinks = {
     "Blog",
     "Careers",
   ],
+
+  Shop: [
+    "All Products",
+    "Makhana",
+    "Cookies",
+    "Combo Packs",
+    "Best Sellers",
+  ],
+
   Support: [
     "Track Order",
     "Shipping Policy",
@@ -133,30 +135,39 @@ export default function Footer() {
           <div className="space-y-4 text-sm text-[#526b59]">
 
             <a
-              href="tel:+917479656531"
+              href="tel:+8405093617"
               className="group flex items-center gap-3 transition-colors hover:text-[#244b32]"
             >
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#527a52] shadow-sm transition-colors group-hover:bg-[#315b40] group-hover:text-white">
                 <Phone size={16} />
               </span>
-              +91 7479 656531
+              +8405093617
             </a>
 
             <a
-              href="mailto:care@shhefood.com"
+              href="mailto:info@narayanmakhana.com"
               className="group flex items-center gap-3 transition-colors hover:text-[#244b32]"
             >
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#527a52] shadow-sm transition-colors group-hover:bg-[#315b40] group-hover:text-white">
                 <Mail size={16} />
               </span>
-              care@shhefood.com
+              info@narayanmakhana.com
+            </a>
+            <a
+              href="mailto:narayanmakhana@gmail.com"
+              className="group flex items-center gap-3 transition-colors hover:text-[#244b32]"
+            >
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#527a52] shadow-sm transition-colors group-hover:bg-[#315b40] group-hover:text-white">
+                <Mail size={16} />
+              </span>
+              narayanmakhana@gmail.com
             </a>
 
             <p className="flex items-center gap-3">
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#527a52] shadow-sm">
                 <MapPin size={16} />
               </span>
-              Darbhanga, Bihar 846001, India
+              Purnea, Bihar, 854301, India
             </p>
 
           </div>
@@ -176,17 +187,18 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Shop links */}
-        <div className="lg:pl-3">
+
+            {/* Company links */}
+        <div>
           <h4 className="mb-6 font-display text-base font-bold text-[#173b2b]">
-            Shop
+            Company
           </h4>
 
           <ul className="space-y-4">
-            {footerLinks.Shop.map((link) => (
+            {footerLinks.Company.map((link) => (
               <li key={link}>
                 <a
-                  href="#products"
+                  href="#"
                   className="group flex items-center gap-2 text-sm text-[#687c6c] transition-all duration-300 hover:translate-x-1 hover:text-[#315b40]"
                 >
                   <ArrowRight
@@ -200,17 +212,18 @@ export default function Footer() {
           </ul>
         </div>
 
-        {/* Company links */}
-        <div>
+
+        {/* Shop links */}
+        <div className="lg:pl-3">
           <h4 className="mb-6 font-display text-base font-bold text-[#173b2b]">
-            Company
+            Shop
           </h4>
 
           <ul className="space-y-4">
-            {footerLinks.Company.map((link) => (
+            {footerLinks.Shop.map((link) => (
               <li key={link}>
                 <a
-                  href="#"
+                  href="#products"
                   className="group flex items-center gap-2 text-sm text-[#687c6c] transition-all duration-300 hover:translate-x-1 hover:text-[#315b40]"
                 >
                   <ArrowRight
