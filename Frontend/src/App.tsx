@@ -37,6 +37,7 @@ import CategoryManagement from "./admin/CategoryManagement";
 import AddPremiumMakhana from "@/admin/AddPremiumMakhana";
 import ManagePremiumMakhana from "@/admin/ManagePremiumMakhana";
 import AdminFeedback from "./admin/AdminFeedback";
+import WholesaleEnquiries from "./admin/WholesaleEnquiries";
 
 // Home page
 
@@ -188,6 +189,11 @@ export default function App() {
           <Route
             path="/admin/feedback"
             element={<AdminFeedback />}
+          />
+
+          <Route
+            path="/admin/wholesale-enquiries"
+            element={<WholesaleEnquiries />}
           />
         </Route>
 

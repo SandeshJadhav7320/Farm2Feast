@@ -372,6 +372,16 @@ export default function AdminDashboard() {
             }}
           />
 
+          <AdminNavItem
+            icon={<MessageSquare size={19} />}
+            label="Wholesale Enquiries"
+            onClick={() => {
+              setSidebarOpen(false);
+              navigate("/admin/wholesale-enquiries");
+            }}
+          />
+
+
           <div className="my-5 border-t border-gray-200" />
 
           {/* Visit Store */}

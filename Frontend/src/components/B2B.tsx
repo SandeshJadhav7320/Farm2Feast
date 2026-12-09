@@ -43,6 +43,8 @@ export default function B2B() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const shouldReduceMotion = useReducedMotion();
 
+  const API_BASE_URL = "https://farm2feast.onrender.com";
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData((previous) => ({
       ...previous,
@@ -50,32 +52,63 @@ export default function B2B() {
     }));
   };
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
 
-    if (isSubmitting) return;
+  
 
-    setIsSubmitting(true);
+const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  e.preventDefault();
 
-    try {
-      // TODO: Connect your Spring Boot API here.
-      // Example:
-      // await fetch("/api/wholesale/enquiries", {
-      //   method: "POST",
-      //   headers: { "Content-Type": "application/json" },
-      //   body: JSON.stringify(formData),
-      // });
+  if (isSubmitting) return;
 
-      console.log("Wholesale enquiry:", formData);
+  setIsSubmitting(true);
 
-      // Demo-only confirmation. Replace this with API success handling.
-      setSubmitted(true);
-    } catch (error) {
-      console.error("Wholesale enquiry failed:", error);
-    } finally {
-      setIsSubmitting(false);
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/api/wholesale/enquiries`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          businessName: formData.businessName.trim(),
+          phone: formData.phone.trim(),
+          quantity: Number(formData.quantity),
+          email: formData.email.trim(),
+        }),
+      }
+    );
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => null);
+
+      console.error("Backend error:", errorData);
+
+      throw new Error(
+        errorData?.message ||
+        `Unable to submit your enquiry. Server returned ${response.status}.`
+      );
     }
-  };
+
+    setSubmitted(true);
+    setFormData(initialFormData);
+
+  } catch (error) {
+    console.error("Wholesale enquiry failed:", error);
+
+    alert(
+      error instanceof Error
+        ? error.message
+        : "Something went wrong. Please try again."
+    );
+
+  } finally {
+    setIsSubmitting(false);
+  }
+};
+
+
 
   const inputClass =
     "w-full rounded-xl border border-[#dce5d3] bg-[#f8f9f4] px-4 py-3.5 text-sm text-[#294b32] outline-none transition-all placeholder:text-[#a1aa9b] focus:border-[#78966c] focus:bg-white focus:ring-4 focus:ring-[#78966c]/10";
@@ -231,8 +264,9 @@ export default function B2B() {
                   </h4>
 
                   <p className="mt-3 text-sm leading-7 text-[#71806e]">
-                    This is a frontend demo confirmation. Connect your Spring
-                    Boot API to save and process wholesale enquiries.
+                    Thank you for contacting Narayan Makhana!
+                    Your enquiry has been received successfully.
+                    Our team will contact you soon.
                   </p>
 
                   <button
@@ -300,7 +334,7 @@ export default function B2B() {
                         id="quantity"
                         name="quantity"
                         type="number"
-                        min="50"
+                        min="1"
                         step="1"
                         value={formData.quantity}
                         onChange={handleChange}
@@ -342,9 +376,10 @@ export default function B2B() {
                     <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
                   </motion.button>
 
-                  <p className="text-center text-xs leading-5 text-[#9aa293]">
-                    Your business details will be used to respond to your
-                    enquiry.
+                  <p className="mt-3 text-sm leading-7 text-[#71806e]">
+                    Thank you for contacting Narayan Makhana!
+                    Your enquiry has been received successfully.
+                    Our team will contact you soon.
                   </p>
                 </form>
               )}
@@ -360,13 +395,11 @@ export default function B2B() {
                 </a>
 
                 <a
-                  href="mailto:info@narayanmakhana.com
-"
+                  href="mailto:info@narayanmakhana.com"
                   className="flex items-center gap-2 text-sm font-medium text-[#71806e] transition-colors hover:text-[#315d3c]"
                 >
                   <Mail className="h-4 w-4 text-[#648d5a]" />
                   info@narayanmakhana.com
-
                 </a>
               </div>
             </motion.div>
