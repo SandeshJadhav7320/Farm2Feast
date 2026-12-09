@@ -142,6 +142,10 @@ public class SecurityConfig {
                 // Only admin can delete feedback
                 .requestMatchers(HttpMethod.DELETE, "/api/feedback/**").hasRole("ADMIN")
 
+                .requestMatchers(HttpMethod.GET, "/api/feedback/published").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/feedback").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PATCH, "/api/feedback/**").hasRole("ADMIN")
+
                 // Public APIs
                 .requestMatchers(
                     "/api/auth/**",

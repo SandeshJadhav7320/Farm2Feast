@@ -9,5 +9,6 @@ public record FeedbackResponse(
         String productName,
         String message,
         Integer rating,
-        LocalDateTime createdAt
+        LocalDateTime createdAt,
+        boolean showToUsers
 ) {}

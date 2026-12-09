@@ -24,6 +24,9 @@ public class Feedback {
     @Column(nullable = false)
     private Integer rating;
 
+    @Column(nullable = false)
+    private boolean showToUsers = false;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -62,6 +65,14 @@ public class Feedback {
 
     public Integer getRating() {
         return rating;
+    }
+
+    public boolean isShowToUsers() {
+        return showToUsers;
+    }
+
+    public void setShowToUsers(boolean showToUsers) {
+        this.showToUsers = showToUsers;
     }
 
     public void setRating(Integer rating) {

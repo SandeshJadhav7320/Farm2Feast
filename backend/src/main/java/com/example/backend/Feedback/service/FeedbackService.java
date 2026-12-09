@@ -68,7 +68,8 @@ public class FeedbackService {
                 feedback.getProductName(),
                 feedback.getMessage(),
                 feedback.getRating(),
-                feedback.getCreatedAt()
+                feedback.getCreatedAt(),
+                feedback.isShowToUsers()
         );
     }
 
@@ -82,5 +83,25 @@ public class FeedbackService {
 
         feedbackRepository.delete(feedback);
     }
+
+    // Get only feedback approved by admin
+public List<FeedbackResponse> getPublishedFeedback() {
+    return feedbackRepository
+            .findAllByShowToUsersTrueOrderByCreatedAtDesc()
+            .stream()
+            .map(this::mapToResponse)
+            .toList();
+}
+
+// Admin approves or hides feedback
+public FeedbackResponse updateFeedbackVisibility(Long id, boolean showToUsers) {
+    Feedback feedback = feedbackRepository.findById(id)
+            .orElseThrow(() ->
+                    new RuntimeException("Feedback not found: " + id));
+
+    feedback.setShowToUsers(showToUsers);
+
+    return mapToResponse(feedbackRepository.save(feedback));
+}
 
 }

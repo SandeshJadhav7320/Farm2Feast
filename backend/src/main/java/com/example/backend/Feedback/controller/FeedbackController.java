@@ -67,4 +67,22 @@ public class FeedbackController {
         return ResponseEntity.noContent().build();
     }
 
+    // Public: show only admin-approved feedback
+    @GetMapping("/published")
+    public ResponseEntity<List<FeedbackResponse>> getPublishedFeedback() {
+        return ResponseEntity.ok(feedbackService.getPublishedFeedback());
+    }
+
+    // Admin: approve or hide a feedback
+    @PatchMapping("/{id}/visibility")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<FeedbackResponse> updateFeedbackVisibility(
+            @PathVariable Long id,
+            @RequestParam boolean showToUsers
+    ) {
+        return ResponseEntity.ok(
+                feedbackService.updateFeedbackVisibility(id, showToUsers)
+        );
+    }
+
 }
