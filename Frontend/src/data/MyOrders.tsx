@@ -16,6 +16,7 @@ import {
   Clock,
   ArrowUpRight,
   Sparkles,
+  ShieldCheck,
 } from "lucide-react";
 
 const API_URL = "https://farm2feast.onrender.com";
@@ -43,20 +44,13 @@ type Order = {
 };
 
 const statusStyles: Record<string, string> = {
-  PENDING_PAYMENT:
-    "bg-amber-400/10 text-amber-300 border-amber-400/20",
-  PLACED:
-    "bg-sky-400/10 text-sky-300 border-sky-400/20",
-  CONFIRMED:
-    "bg-indigo-400/10 text-indigo-300 border-indigo-400/20",
-  PROCESSING:
-    "bg-purple-400/10 text-purple-300 border-purple-400/20",
-  SHIPPED:
-    "bg-orange-400/10 text-orange-300 border-orange-400/20",
-  DELIVERED:
-    "bg-emerald-400/10 text-emerald-300 border-emerald-400/20",
-  CANCELLED:
-    "bg-red-400/10 text-red-300 border-red-400/20",
+  PENDING_PAYMENT: "bg-amber-100 text-amber-800 border-amber-200",
+  PLACED: "bg-sky-100 text-sky-800 border-sky-200",
+  CONFIRMED: "bg-indigo-100 text-indigo-800 border-indigo-200",
+  PROCESSING: "bg-purple-100 text-purple-800 border-purple-200",
+  SHIPPED: "bg-orange-100 text-orange-800 border-orange-200",
+  DELIVERED: "bg-emerald-100 text-emerald-800 border-emerald-200",
+  CANCELLED: "bg-red-100 text-red-800 border-red-200",
 };
 
 function formatStatus(status: string) {
@@ -191,154 +185,225 @@ export default function MyOrders() {
   }
 
   return (
-    <main className="orders-page relative min-h-screen overflow-hidden bg-[#030906] px-4 py-10 text-white sm:px-6 lg:px-8">
+    <main className="orders-page relative min-h-screen overflow-hidden bg-[#f7f8ef] px-4 py-8 text-[#193b29] sm:px-6 sm:py-10 lg:px-8">
 
       <style>{`
-        @keyframes orderFadeUp {
+        @keyframes pageReveal {
           from {
             opacity: 0;
-            transform: translateY(28px);
+            transform: translateY(35px);
+            filter: blur(5px);
           }
           to {
             opacity: 1;
             transform: translateY(0);
+            filter: blur(0);
           }
         }
 
-        @keyframes orderFadeIn {
-          from {
+        @keyframes cardReveal {
+          0% {
             opacity: 0;
+            transform: translateY(45px) scale(.96);
           }
-          to {
+          70% {
             opacity: 1;
+            transform: translateY(-5px) scale(1.01);
+          }
+          100% {
+            opacity: 1;
+            transform: translateY(0) scale(1);
           }
         }
 
-        @keyframes orderGlow {
+        @keyframes floatSlow {
+          0%, 100% {
+            transform: translate3d(0, 0, 0);
+          }
+          50% {
+            transform: translate3d(18px, -24px, 0);
+          }
+        }
+
+        @keyframes floatReverse {
+          0%, 100% {
+            transform: translate3d(0, 0, 0);
+          }
+          50% {
+            transform: translate3d(-20px, 22px, 0);
+          }
+        }
+
+        @keyframes softPulse {
           0%, 100% {
             opacity: .35;
             transform: scale(1);
           }
           50% {
             opacity: .65;
-            transform: scale(1.08);
+            transform: scale(1.12);
           }
         }
 
-        @keyframes orderShimmer {
-          from {
-            background-position: 200% 0;
+        @keyframes shimmer {
+          from { background-position: 200% 0; }
+          to { background-position: -200% 0; }
+        }
+
+        @keyframes leafDrift {
+          0%, 100% {
+            transform: rotate(-12deg) translateY(0);
           }
-          to {
-            background-position: -200% 0;
+          50% {
+            transform: rotate(12deg) translateY(-13px);
           }
         }
 
-        .order-enter {
-          animation: orderFadeUp .65s cubic-bezier(.16, 1, .3, 1) both;
+        @keyframes lineGrow {
+          from { transform: scaleX(0); }
+          to { transform: scaleX(1); }
         }
 
-        .order-card-enter {
-          animation: orderFadeUp .55s cubic-bezier(.16, 1, .3, 1) both;
+        .page-reveal {
+          animation: pageReveal .8s cubic-bezier(.16, 1, .3, 1) both;
         }
 
-        .order-details-enter {
-          animation: orderFadeIn .35s ease-out both;
+        .card-reveal {
+          opacity: 0;
+          animation: cardReveal .75s cubic-bezier(.16, 1, .3, 1) both;
         }
 
-        .order-glow {
-          animation: orderGlow 7s ease-in-out infinite;
+        .float-slow {
+          animation: floatSlow 9s ease-in-out infinite;
         }
 
-        .order-shimmer {
+        .float-reverse {
+          animation: floatReverse 11s ease-in-out infinite;
+        }
+
+        .soft-pulse {
+          animation: softPulse 7s ease-in-out infinite;
+        }
+
+        .leaf-drift {
+          animation: leafDrift 6s ease-in-out infinite;
+        }
+
+        .shimmer {
           background: linear-gradient(
             100deg,
-            rgba(255,255,255,.025) 20%,
-            rgba(255,255,255,.08) 40%,
-            rgba(255,255,255,.025) 60%
+            rgba(255,255,255,.45) 20%,
+            rgba(255,255,255,.9) 40%,
+            rgba(255,255,255,.45) 60%
           );
           background-size: 200% 100%;
-          animation: orderShimmer 2s linear infinite;
+          animation: shimmer 1.8s linear infinite;
         }
 
         .order-card {
           transition:
+            transform .4s cubic-bezier(.16, 1, .3, 1),
+            box-shadow .4s ease,
             border-color .3s ease,
-            background .3s ease,
-            box-shadow .3s ease,
-            transform .3s ease;
+            background .3s ease;
         }
 
         .order-card:hover {
-          border-color: rgba(52, 211, 153, .32);
-          background-color: rgba(10, 30, 19, .96);
-          box-shadow: 0 18px 45px rgba(0, 0, 0, .22);
-          transform: translateY(-3px);
+          transform: translateY(-5px);
+          border-color: rgba(22, 101, 52, .24);
+          box-shadow: 0 22px 45px rgba(35, 75, 43, .11);
+          background: rgba(255, 255, 255, .98);
         }
 
-        .order-product-image {
-          transition: transform .45s cubic-bezier(.16, 1, .3, 1);
+        .order-icon {
+          transition: transform .4s cubic-bezier(.16, 1, .3, 1);
         }
 
-        .order-product:hover .order-product-image {
-          transform: scale(1.09);
+        .order-card:hover .order-icon {
+          transform: rotate(-8deg) scale(1.08);
         }
 
         .order-button {
-          transition: all .25s ease;
+          transition:
+            transform .25s ease,
+            box-shadow .25s ease,
+            background .25s ease;
         }
 
         .order-button:hover {
-          transform: translateY(-2px);
+          transform: translateY(-3px);
+          box-shadow: 0 10px 24px rgba(22, 101, 52, .16);
+        }
+
+        .product-image {
+          transition: transform .5s cubic-bezier(.16, 1, .3, 1);
+        }
+
+        .order-product:hover .product-image {
+          transform: scale(1.1);
+        }
+
+        .detail-panel {
+          animation: pageReveal .4s cubic-bezier(.16, 1, .3, 1) both;
+        }
+
+        .heading-line {
+          transform-origin: left;
+          animation: lineGrow .9s .3s cubic-bezier(.16, 1, .3, 1) both;
         }
 
         @media (prefers-reduced-motion: reduce) {
           .orders-page *,
           .orders-page *::before,
           .orders-page *::after {
-            animation: none !important;
-            transition: none !important;
+            animation-duration: .01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: .01ms !important;
+            scroll-behavior: auto !important;
           }
         }
       `}</style>
 
-      {/* Background decoration */}
+      {/* Fresh animated background */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="order-glow absolute -right-40 -top-40 h-[520px] w-[520px] rounded-full bg-emerald-500/10 blur-[120px]" />
-        <div className="absolute -left-40 top-[45%] h-[420px] w-[420px] rounded-full bg-amber-500/[0.06] blur-[120px]" />
 
-        {/* Subtle architectural grid */}
-        <div
-          className="absolute inset-0 opacity-[0.035]"
+        <div className="soft-pulse absolute -right-40 -top-40 h-[540px] w-[540px] rounded-full bg-emerald-300/30 blur-[110px]" />
+
+        <div className="float-slow absolute -left-40 top-[35%] h-[430px] w-[430px] rounded-full bg-lime-200/40 blur-[100px]" />
+
+        <div className="float-reverse absolute -bottom-40 right-[12%] h-[430px] w-[430px] rounded-full bg-amber-200/35 blur-[110px]" />
+
+        <div className="absolute inset-0 opacity-[0.18]"
           style={{
             backgroundImage:
-              "linear-gradient(rgba(255,255,255,.25) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.25) 1px, transparent 1px)",
-            backgroundSize: "72px 72px",
+              "radial-gradient(rgba(22,101,52,.22) .8px, transparent .8px)",
+            backgroundSize: "24px 24px",
           }}
         />
 
-        <div className="absolute left-0 top-0 h-px w-full bg-gradient-to-r from-transparent via-emerald-400/30 to-transparent" />
+        <Leaf className="leaf-drift absolute right-[12%] top-[24%] h-12 w-12 rotate-12 text-emerald-700/[0.06]" />
+        <Leaf className="leaf-drift absolute bottom-[20%] left-[8%] h-16 w-16 -rotate-12 text-emerald-700/[0.06]" />
+
+        <div className="absolute left-0 top-0 h-1 w-full bg-gradient-to-r from-transparent via-emerald-600/30 to-transparent" />
       </div>
 
-      <div className="relative mx-auto max-w-5xl">
+      <div className="page-reveal relative mx-auto max-w-5xl">
 
         {/* Header */}
-        <header className="order-enter mb-10">
+        <header className="mb-10">
 
-          <div className="mb-8 flex items-center justify-between gap-4">
-            <a
-              href="/"
-              className="group inline-flex items-center gap-2.5"
-            >
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-300 transition group-hover:bg-emerald-400/20">
+          <div className="mb-9 flex items-center justify-between gap-4">
+
+            <a href="/" className="group inline-flex items-center gap-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-emerald-700/10 bg-white/80 text-emerald-700 shadow-sm transition duration-300 group-hover:-rotate-6 group-hover:scale-110 group-hover:shadow-md">
                 <Leaf className="h-5 w-5" />
               </div>
 
               <div>
-                <p className="text-sm font-bold tracking-wide text-white">
+                <p className="text-base font-extrabold tracking-wide text-[#193b29]">
                   Farm2Feast
                 </p>
-                <p className="text-[9px] font-semibold uppercase tracking-[0.3em] text-emerald-400">
+                <p className="text-[9px] font-bold uppercase tracking-[0.3em] text-emerald-700">
                   Makhana
                 </p>
               </div>
@@ -347,7 +412,7 @@ export default function MyOrders() {
             <button
               onClick={() => void fetchOrders()}
               disabled={loading}
-              className="order-button inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-xs font-semibold text-gray-300 backdrop-blur-md hover:border-emerald-400/30 hover:bg-emerald-400/10 hover:text-emerald-300 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
+              className="order-button inline-flex items-center gap-2 rounded-xl border border-emerald-900/10 bg-white/80 px-4 py-2.5 text-xs font-bold text-[#31513b] shadow-sm backdrop-blur-md hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
             >
               <RefreshCw
                 className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
@@ -356,34 +421,51 @@ export default function MyOrders() {
             </button>
           </div>
 
-          <div className="grid gap-6 border-b border-white/10 pb-8 sm:grid-cols-[1fr_auto] sm:items-end">
+          <div className="relative grid gap-7 overflow-hidden rounded-[2rem] border border-emerald-900/[0.07] bg-white/65 p-6 shadow-[0_18px_55px_rgba(45,75,42,0.07)] backdrop-blur-xl sm:grid-cols-[1fr_auto] sm:items-end sm:p-9">
 
-            <div>
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/[0.07] px-3 py-1.5">
-                <Sparkles className="h-3.5 w-3.5 text-emerald-300" />
-                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-300">
+            <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-emerald-300/20 blur-[70px]" />
+
+            <div className="relative">
+              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-emerald-700/15 bg-emerald-50 px-3.5 py-2">
+                <Sparkles className="h-3.5 w-3.5 text-emerald-700" />
+                <span className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-emerald-800">
                   Your Farm2Feast journey
                 </span>
               </div>
 
-              <h1 className="font-display text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl">
-                My <span className="text-emerald-400">Orders.</span>
+              <h1 className="font-display text-4xl font-extrabold tracking-tight text-[#193b29] sm:text-5xl lg:text-6xl">
+                My <span className="text-emerald-700">Orders.</span>
               </h1>
 
-              <p className="mt-3 max-w-lg text-sm leading-6 text-gray-400 sm:text-base">
+              <div className="heading-line mt-3 h-1 w-24 rounded-full bg-gradient-to-r from-emerald-600 to-amber-400" />
+
+              <p className="mt-5 max-w-lg text-sm leading-7 text-[#647466] sm:text-base">
                 Every order has a story. Keep track of your favourite
                 makhana, from our kitchen to your doorstep.
               </p>
+
+              <div className="mt-5 flex flex-wrap items-center gap-4 text-xs font-semibold text-emerald-800/75">
+                <span className="inline-flex items-center gap-1.5">
+                  <ShieldCheck className="h-4 w-4" />
+                  Secure ordering
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Leaf className="h-4 w-4" />
+                  Naturally delicious
+                </span>
+              </div>
             </div>
 
-            <div className="hidden text-right sm:block">
-              <p className="text-xs font-medium uppercase tracking-[0.2em] text-gray-500">
+            <div className="relative hidden min-w-[125px] rounded-2xl border border-amber-200/70 bg-gradient-to-br from-amber-50 to-white p-5 text-center shadow-sm sm:block">
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-amber-800/70">
                 Your collection
               </p>
-              <p className="mt-1 font-display text-4xl font-bold text-amber-300">
+
+              <p className="mt-2 font-display text-4xl font-extrabold text-amber-600">
                 {orders.length.toString().padStart(2, "0")}
               </p>
-              <p className="text-xs text-gray-500">
+
+              <p className="mt-1 text-xs font-medium text-[#718071]">
                 {orders.length === 1 ? "Order placed" : "Orders placed"}
               </p>
             </div>
@@ -396,20 +478,20 @@ export default function MyOrders() {
             {[1, 2, 3].map((item) => (
               <div
                 key={item}
-                className="order-shimmer rounded-2xl border border-white/10 bg-[#0a160f] p-5"
+                className="shimmer rounded-2xl border border-emerald-900/10 bg-white p-5 shadow-sm"
               >
                 <div className="flex items-center gap-4">
-                  <div className="h-14 w-14 rounded-xl bg-white/10" />
+                  <div className="h-14 w-14 rounded-xl bg-emerald-100" />
                   <div className="flex-1 space-y-3">
-                    <div className="h-3 w-28 rounded bg-white/10" />
-                    <div className="h-3 w-40 rounded bg-white/[0.06]" />
+                    <div className="h-3 w-28 rounded bg-emerald-100" />
+                    <div className="h-3 w-40 rounded bg-emerald-50" />
                   </div>
-                  <div className="h-6 w-20 rounded-full bg-white/10" />
+                  <div className="h-6 w-20 rounded-full bg-emerald-100" />
                 </div>
               </div>
             ))}
 
-            <p className="animate-pulse py-3 text-center text-sm text-gray-500">
+            <p className="animate-pulse py-3 text-center text-sm font-medium text-emerald-800/60">
               Preparing your order details...
             </p>
           </div>
@@ -417,22 +499,22 @@ export default function MyOrders() {
 
         {/* Error */}
         {!loading && error && (
-          <div className="order-enter rounded-3xl border border-red-400/20 bg-red-400/[0.06] p-8 text-center">
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-red-400/20 bg-red-400/10 text-red-300">
+          <div className="page-reveal rounded-3xl border border-red-200 bg-white/90 p-8 text-center shadow-lg shadow-red-900/5">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-red-200 bg-red-50 text-red-600">
               <Package className="h-7 w-7" />
             </div>
 
-            <h2 className="text-lg font-bold text-white">
+            <h2 className="text-lg font-extrabold text-[#193b29]">
               We couldn't load your orders
             </h2>
 
-            <p className="mt-2 text-sm text-red-200/80">
+            <p className="mt-2 text-sm text-red-600/80">
               {error}
             </p>
 
             <button
               onClick={() => void fetchOrders()}
-              className="order-button mt-6 inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-bold text-[#031008] hover:bg-emerald-400"
+              className="order-button mt-6 inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-600"
             >
               <RefreshCw className="h-4 w-4" />
               Try again
@@ -442,27 +524,27 @@ export default function MyOrders() {
 
         {/* Empty state */}
         {!loading && !error && orders.length === 0 && (
-          <div className="order-enter relative overflow-hidden rounded-3xl border border-white/10 bg-[#09170f] px-6 py-16 text-center">
+          <div className="page-reveal relative overflow-hidden rounded-[2rem] border border-emerald-900/10 bg-white/75 px-6 py-16 text-center shadow-[0_18px_55px_rgba(45,75,42,0.07)] backdrop-blur-xl">
 
-            <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-emerald-500/10 blur-[80px]" />
-            <div className="pointer-events-none absolute -bottom-20 -left-16 h-64 w-64 rounded-full bg-amber-400/[0.06] blur-[80px]" />
+            <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-emerald-200/50 blur-[80px]" />
+            <div className="pointer-events-none absolute -bottom-20 -left-16 h-64 w-64 rounded-full bg-amber-200/50 blur-[80px]" />
 
-            <div className="relative mx-auto flex h-20 w-20 items-center justify-center rounded-3xl border border-emerald-400/20 bg-emerald-400/[0.08] text-emerald-300">
+            <div className="relative mx-auto flex h-20 w-20 items-center justify-center rounded-3xl border border-emerald-200 bg-emerald-50 text-emerald-700 shadow-sm transition duration-500 hover:rotate-6 hover:scale-110">
               <ShoppingBag className="h-9 w-9" />
             </div>
 
-            <h2 className="relative mt-6 font-display text-2xl font-bold text-white">
+            <h2 className="relative mt-6 font-display text-2xl font-extrabold text-[#193b29]">
               Your journey starts here
             </h2>
 
-            <p className="relative mx-auto mt-3 max-w-sm text-sm leading-6 text-gray-400">
+            <p className="relative mx-auto mt-3 max-w-sm text-sm leading-7 text-[#718071]">
               Your orders will appear here after your first purchase.
               Discover delicious, naturally grown Mithila makhana.
             </p>
 
             <a
               href="/shop"
-              className="order-button relative mt-7 inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-[#031008] shadow-lg shadow-emerald-950/30 hover:bg-emerald-400"
+              className="order-button relative mt-7 inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-900/10 hover:bg-emerald-600"
             >
               <ShoppingBag className="h-4 w-4" />
               Explore products
@@ -477,15 +559,15 @@ export default function MyOrders() {
 
             <div className="mb-5 flex items-center justify-between">
               <div>
-                <h2 className="text-sm font-bold uppercase tracking-[0.15em] text-gray-300">
+                <h2 className="text-sm font-extrabold uppercase tracking-[0.15em] text-[#31513b]">
                   Order history
                 </h2>
-                <p className="mt-1 text-xs text-gray-500">
+                <p className="mt-1 text-xs text-[#849184]">
                   Select an order to see its details
                 </p>
               </div>
 
-              <span className="rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-gray-400">
+              <span className="rounded-lg border border-emerald-900/10 bg-white/80 px-3 py-1.5 text-xs font-bold text-emerald-800 shadow-sm">
                 {orders.length} {orders.length === 1 ? "Order" : "Orders"}
               </span>
             </div>
@@ -496,8 +578,8 @@ export default function MyOrders() {
               return (
                 <article
                   key={order.id}
-                  className="order-card order-card-enter overflow-hidden rounded-2xl border border-white/10 bg-[#09170f]/90 shadow-lg shadow-black/10 backdrop-blur-xl"
-                  style={{ animationDelay: `${index * 90}ms` }}
+                  className="order-card card-reveal overflow-hidden rounded-2xl border border-emerald-950/[0.09] bg-white/85 shadow-[0_8px_25px_rgba(45,75,42,0.05)] backdrop-blur-xl"
+                  style={{ animationDelay: `${index * 110}ms` }}
                 >
                   {/* Order summary */}
                   <button
@@ -506,22 +588,21 @@ export default function MyOrders() {
                     aria-expanded={expanded}
                     className="flex w-full items-center gap-3 p-4 text-left sm:gap-5 sm:p-5"
                   >
-                    <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.08] text-emerald-300 sm:h-14 sm:w-14">
+                    <div className="order-icon relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-emerald-200 bg-emerald-50 text-emerald-700 sm:h-14 sm:w-14">
                       <Package className="h-6 w-6" />
-
-                      <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-[#09170f] bg-amber-300" />
+                      <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-white bg-amber-400" />
                     </div>
 
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-sm font-bold text-white sm:text-base">
+                        <h3 className="text-sm font-extrabold text-[#193b29] sm:text-base">
                           Order #{order.id}
                         </h3>
 
                         <span
                           className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold sm:text-xs ${
                             statusStyles[order.status] ??
-                            "border-white/10 bg-white/5 text-gray-300"
+                            "border-gray-200 bg-gray-100 text-gray-700"
                           }`}
                         >
                           <StatusIcon status={order.status} />
@@ -529,29 +610,29 @@ export default function MyOrders() {
                         </span>
                       </div>
 
-                      <p className="mt-2 flex items-center gap-1.5 text-xs text-gray-500 sm:text-sm">
-                        <CalendarDays className="h-3.5 w-3.5 text-emerald-400/70" />
+                      <p className="mt-2 flex items-center gap-1.5 text-xs text-[#849184] sm:text-sm">
+                        <CalendarDays className="h-3.5 w-3.5 text-emerald-700/70" />
                         {formatDate(order.createdAt)}
                       </p>
 
-                      <p className="mt-1 text-xs text-gray-500">
+                      <p className="mt-1 text-xs text-[#9aa49a]">
                         {order.items.length}{" "}
                         {order.items.length === 1 ? "item" : "items"}
                       </p>
                     </div>
 
                     <div className="shrink-0 text-right">
-                      <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-gray-500 sm:text-[10px]">
+                      <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#9aa49a] sm:text-[10px]">
                         Order total
                       </p>
 
-                      <p className="mt-1 text-sm font-extrabold text-amber-300 sm:text-lg">
+                      <p className="mt-1 text-sm font-extrabold text-amber-700 sm:text-lg">
                         {formatPrice(order.totalAmount)}
                       </p>
 
-                      <div className="mt-2 flex justify-end text-gray-500">
+                      <div className="mt-2 flex justify-end text-[#849184]">
                         {expanded ? (
-                          <ChevronUp className="h-4 w-4 text-emerald-400" />
+                          <ChevronUp className="h-4 w-4 text-emerald-700" />
                         ) : (
                           <ChevronDown className="h-4 w-4 transition-transform" />
                         )}
@@ -561,13 +642,13 @@ export default function MyOrders() {
 
                   {/* Expanded details */}
                   {expanded && (
-                    <div className="order-details-enter border-t border-white/10 bg-[#050d08]/70 p-4 sm:p-6">
+                    <div className="detail-panel border-t border-emerald-900/10 bg-[#f8faf5] p-4 sm:p-6">
 
                       {/* Products */}
                       <div className="mb-6">
                         <div className="mb-3 flex items-center gap-2">
-                          <div className="h-5 w-1 rounded-full bg-emerald-400" />
-                          <h4 className="text-xs font-bold uppercase tracking-[0.18em] text-gray-300">
+                          <div className="h-5 w-1 rounded-full bg-emerald-600" />
+                          <h4 className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#31513b]">
                             Products in this order
                           </h4>
                         </div>
@@ -576,34 +657,34 @@ export default function MyOrders() {
                           {order.items.map((item, itemIndex) => (
                             <div
                               key={`${order.id}-${item.productId}-${itemIndex}`}
-                              className="order-product flex items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.025] p-3 transition hover:border-emerald-400/20 hover:bg-white/[0.04]"
+                              className="order-product flex items-center gap-3 rounded-xl border border-emerald-900/[0.07] bg-white p-3 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-md"
                             >
                               {item.imageUrl ? (
-                                <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-[#0b1b11]">
+                                <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-emerald-900/10 bg-emerald-50">
                                   <img
                                     src={item.imageUrl}
                                     alt={item.productName}
                                     loading="lazy"
-                                    className="order-product-image h-full w-full object-cover"
+                                    className="product-image h-full w-full object-cover"
                                   />
                                 </div>
                               ) : (
-                                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-emerald-400/10 bg-emerald-400/[0.07] text-emerald-300">
+                                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-emerald-100 bg-emerald-50 text-emerald-700">
                                   <Package className="h-6 w-6" />
                                 </div>
                               )}
 
                               <div className="min-w-0 flex-1">
-                                <p className="truncate text-sm font-semibold text-white">
+                                <p className="truncate text-sm font-bold text-[#193b29]">
                                   {item.productName}
                                 </p>
 
-                                <p className="mt-1 text-xs text-gray-500">
+                                <p className="mt-1 text-xs text-[#849184]">
                                   {item.quantity} × {formatPrice(item.unitPrice)}
                                 </p>
                               </div>
 
-                              <p className="shrink-0 text-sm font-bold text-emerald-300">
+                              <p className="shrink-0 text-sm font-extrabold text-emerald-800">
                                 {formatPrice(item.subtotal)}
                               </p>
                             </div>
@@ -614,32 +695,32 @@ export default function MyOrders() {
                       {/* Address and payment */}
                       <div className="grid gap-3 sm:grid-cols-2">
 
-                        <div className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-4">
+                        <div className="rounded-xl border border-emerald-900/[0.08] bg-white p-4 shadow-sm transition duration-300 hover:shadow-md">
                           <div className="mb-3 flex items-center gap-2">
-                            <MapPin className="h-4 w-4 text-emerald-400" />
-                            <h4 className="text-xs font-bold uppercase tracking-wider text-gray-300">
+                            <MapPin className="h-4 w-4 text-emerald-700" />
+                            <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#31513b]">
                               Delivery address
                             </h4>
                           </div>
 
-                          <p className="break-words text-xs leading-6 text-gray-400">
+                          <p className="break-words text-xs leading-6 text-[#718071]">
                             {order.deliveryAddress}
                           </p>
                         </div>
 
-                        <div className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-4">
+                        <div className="rounded-xl border border-emerald-900/[0.08] bg-white p-4 shadow-sm transition duration-300 hover:shadow-md">
                           <div className="mb-3 flex items-center gap-2">
-                            <CreditCard className="h-4 w-4 text-emerald-400" />
-                            <h4 className="text-xs font-bold uppercase tracking-wider text-gray-300">
+                            <CreditCard className="h-4 w-4 text-emerald-700" />
+                            <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#31513b]">
                               Payment details
                             </h4>
                           </div>
 
-                          <p className="text-xs leading-6 text-gray-400">
+                          <p className="text-xs leading-6 text-[#718071]">
                             {order.paymentMethod}
                           </p>
 
-                          <p className="mt-1 text-xs font-semibold text-emerald-300">
+                          <p className="mt-1 text-xs font-bold text-emerald-700">
                             {formatStatus(order.paymentStatus)}
                           </p>
                         </div>
@@ -647,32 +728,32 @@ export default function MyOrders() {
 
                       {/* Shipping and tracking */}
                       {(order.deliveryCompany || order.trackingNumber) && (
-                        <div className="mt-3 rounded-xl border border-sky-400/15 bg-sky-400/[0.04] p-4">
+                        <div className="mt-3 rounded-xl border border-sky-200 bg-sky-50/80 p-4">
 
                           <div className="flex items-center gap-2">
-                            <Truck className="h-4 w-4 text-sky-300" />
-                            <h4 className="text-xs font-bold uppercase tracking-wider text-sky-200">
+                            <Truck className="h-4 w-4 text-sky-700" />
+                            <h4 className="text-xs font-extrabold uppercase tracking-wider text-sky-900">
                               Shipping & tracking
                             </h4>
                           </div>
 
                           <div className="mt-4 grid gap-4 sm:grid-cols-2">
                             <div>
-                              <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-500">
+                              <p className="text-[10px] font-bold uppercase tracking-wider text-sky-700/60">
                                 Delivery company
                               </p>
 
-                              <p className="mt-1 break-words text-xs font-semibold text-white">
+                              <p className="mt-1 break-words text-xs font-bold text-[#193b29]">
                                 {order.deliveryCompany || "Not assigned yet"}
                               </p>
                             </div>
 
                             <div>
-                              <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-500">
+                              <p className="text-[10px] font-bold uppercase tracking-wider text-sky-700/60">
                                 Tracking number
                               </p>
 
-                              <p className="mt-1 break-all text-xs font-semibold text-white">
+                              <p className="mt-1 break-all text-xs font-bold text-[#193b29]">
                                 {order.trackingNumber || "Not available yet"}
                               </p>
                             </div>
@@ -686,20 +767,20 @@ export default function MyOrders() {
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   onClick={(event) => event.stopPropagation()}
-                                  className="order-button inline-flex items-center gap-2 rounded-lg bg-sky-400 px-4 py-2.5 text-xs font-bold text-[#041019] hover:bg-sky-300"
+                                  className="order-button inline-flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-xs font-bold text-white hover:bg-sky-600"
                                 >
                                   <Truck className="h-4 w-4" />
                                   Track product
                                   <ExternalLink className="h-3.5 w-3.5" />
                                 </a>
                               ) : (
-                                <p className="text-xs leading-5 text-gray-400">
+                                <p className="text-xs leading-5 text-[#718071]">
                                   Online tracking is not configured for this
                                   delivery company.
                                 </p>
                               )}
 
-                              <p className="mt-2 text-[10px] leading-4 text-gray-500">
+                              <p className="mt-2 text-[10px] leading-4 text-[#849184]">
                                 The courier website may ask you to enter the
                                 tracking number above.
                               </p>
@@ -709,12 +790,12 @@ export default function MyOrders() {
                       )}
 
                       {/* Order total */}
-                      <div className="mt-4 flex items-center justify-between rounded-xl border border-amber-300/15 bg-amber-300/[0.05] px-4 py-4">
-                        <span className="text-xs font-semibold uppercase tracking-wider text-gray-300">
+                      <div className="mt-4 flex items-center justify-between rounded-xl border border-amber-200 bg-gradient-to-r from-amber-50 to-white px-4 py-4 shadow-sm">
+                        <span className="text-xs font-bold uppercase tracking-wider text-[#647466]">
                           Order total
                         </span>
 
-                        <span className="font-display text-lg font-bold text-amber-300">
+                        <span className="font-display text-lg font-extrabold text-amber-700">
                           {formatPrice(order.totalAmount)}
                         </span>
                       </div>
@@ -728,16 +809,16 @@ export default function MyOrders() {
 
         {/* Footer note */}
         {!loading && !error && orders.length > 0 && (
-          <div className="order-enter mt-8 flex items-center justify-center gap-2 text-center">
-            <Leaf className="h-3.5 w-3.5 text-emerald-500" />
-            <p className="text-xs text-gray-500">
+          <div className="page-reveal mt-8 flex items-center justify-center gap-2 text-center">
+            <Leaf className="h-3.5 w-3.5 text-emerald-700" />
+            <p className="text-xs font-medium text-[#849184]">
               Select any order card to view its full details.
             </p>
           </div>
         )}
 
-        <footer className="mt-14 border-t border-white/[0.07] pt-6 text-center">
-          <p className="text-[10px] font-medium uppercase tracking-[0.25em] text-gray-600">
+        <footer className="mt-14 border-t border-emerald-900/10 pt-6 text-center">
+          <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#9aa49a]">
             Fresh from Mithila · Made with care
           </p>
         </footer>

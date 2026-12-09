@@ -21,7 +21,19 @@ import {
   CheckCircle2,
 } from "lucide-react";
 
-type Category = string;
+interface ApiCategory {
+  id: number;
+  name: string;
+  createdAt?: string;
+}
+
+interface ApiSubCategory {
+  id: number;
+  name: string;
+  categoryId: number;
+  categoryName: string;
+  createdAt?: string;
+}
 
 interface ApiProduct {
   id: number;
@@ -30,6 +42,8 @@ interface ApiProduct {
   price: number;
   quantity: number;
   category: string;
+  subCategory?: string | null;
+  subCategoryId?: number | null;
   imageUrl: string;
   createdAt?: string;
   updatedAt?: string;
@@ -39,6 +53,8 @@ interface Product {
   id: number;
   name: string;
   category: string;
+  subCategory?: string;
+  subCategoryId?: number;
   description: string;
   price: number;
   rating: number;
@@ -67,8 +83,18 @@ const Shop: React.FC = () => {
   const navigate = useNavigate();
 
   const [products, setProducts] = useState<Product[]>([]);
-  const [selectedCategory, setSelectedCategory] =
-    useState<Category>("All");
+
+  // Dynamic category and subcategory states
+  const [adminCategories, setAdminCategories] = useState<ApiCategory[]>([]);
+  const [subCategories, setSubCategories] = useState<ApiSubCategory[]>([]);
+  const [selectedCategoryId, setSelectedCategoryId] =
+    useState<number | null>(null);
+  const [selectedSubCategoryId, setSelectedSubCategoryId] =
+    useState<number | null>(null);
+  const [categoryLoading, setCategoryLoading] = useState(true);
+  const [subCategoryLoading, setSubCategoryLoading] = useState(false);
+  const [categoryError, setCategoryError] = useState("");
+
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState("featured");
 
@@ -85,8 +111,10 @@ const Shop: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Fetch products from the existing backend API.
+  // Fetch products
   useEffect(() => {
+    const controller = new AbortController();
+
     const fetchProducts = async () => {
       try {
         setLoading(true);
@@ -105,6 +133,7 @@ const Shop: React.FC = () => {
             Authorization: `Bearer ${token}`,
             "Content-Type": "application/json",
           },
+          signal: controller.signal,
         });
 
         if (response.status === 401) {
@@ -129,13 +158,20 @@ const Shop: React.FC = () => {
 
         const productList: ApiProduct[] = Array.isArray(data)
           ? data
-          : data.content ?? [];
+          : Array.isArray(data.content)
+            ? data.content
+            : [];
 
         const formattedProducts: Product[] = productList.map(
           (product) => ({
             id: product.id,
             name: product.name,
             category: product.category || "Other",
+            subCategory: product.subCategory || undefined,
+            subCategoryId:
+              product.subCategoryId != null
+                ? Number(product.subCategoryId)
+                : undefined,
             description: product.description || "",
             price: Number(product.price),
             image: product.imageUrl || "",
@@ -149,35 +185,184 @@ const Shop: React.FC = () => {
 
         setProducts(formattedProducts);
       } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") return;
+
         console.error("Product fetch error:", err);
         setError(
           err instanceof Error ? err.message : "Unable to load products."
         );
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     };
 
     void fetchProducts();
+
+    return () => controller.abort();
   }, []);
 
-  // Categories.
-  const categories = useMemo(() => {
-    const uniqueCategories = Array.from(
-      new Set(products.map((product) => product.category))
+  // Fetch categories created by admin
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const fetchCategories = async () => {
+      try {
+        setCategoryLoading(true);
+        setCategoryError("");
+
+        const token = sessionStorage.getItem("token");
+
+        if (!token) return;
+
+        const response = await fetch(`${API_URL}/api/user/categories`, {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          signal: controller.signal,
+        });
+
+        if (response.status === 401) {
+          sessionStorage.removeItem("token");
+          sessionStorage.removeItem("user");
+          throw new Error("Your session has expired. Please sign in again.");
+        }
+
+        if (!response.ok) {
+          throw new Error(
+            `Failed to fetch categories (${response.status}).`
+          );
+        }
+
+        const data = await response.json();
+
+        setAdminCategories(Array.isArray(data) ? data : []);
+      } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") return;
+
+        console.error("Category fetch error:", err);
+        setCategoryError(
+          err instanceof Error ? err.message : "Unable to load categories."
+        );
+      } finally {
+        if (!controller.signal.aborted) {
+          setCategoryLoading(false);
+        }
+      }
+    };
+
+    void fetchCategories();
+
+    return () => controller.abort();
+  }, []);
+
+  // Fetch subcategories whenever the selected category changes
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const fetchSubCategories = async () => {
+      setSubCategories([]);
+      setSelectedSubCategoryId(null);
+
+      if (selectedCategoryId === null) {
+        setSubCategoryLoading(false);
+        return;
+      }
+
+      try {
+        setSubCategoryLoading(true);
+
+        const token = sessionStorage.getItem("token");
+
+        if (!token) return;
+
+        const response = await fetch(
+          `${API_URL}/api/user/categories/${selectedCategoryId}/subcategories`,
+          {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+            signal: controller.signal,
+          }
+        );
+
+        if (response.status === 401) {
+          sessionStorage.removeItem("token");
+          sessionStorage.removeItem("user");
+          throw new Error("Your session has expired. Please sign in again.");
+        }
+
+        if (!response.ok) {
+          throw new Error(
+            `Failed to fetch subcategories (${response.status}).`
+          );
+        }
+
+        const data = await response.json();
+
+        if (!controller.signal.aborted) {
+          setSubCategories(Array.isArray(data) ? data : []);
+        }
+      } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") return;
+
+        console.error("Subcategory fetch error:", err);
+      } finally {
+        if (!controller.signal.aborted) {
+          setSubCategoryLoading(false);
+        }
+      }
+    };
+
+    void fetchSubCategories();
+
+    return () => controller.abort();
+  }, [selectedCategoryId]);
+
+  // Selected category name
+  const selectedCategoryName = useMemo(() => {
+    if (selectedCategoryId === null) return "All";
+
+    return (
+      adminCategories.find(
+        (category) => category.id === selectedCategoryId
+      )?.name || ""
     );
+  }, [adminCategories, selectedCategoryId]);
 
-    return ["All", ...uniqueCategories];
-  }, [products]);
-
-  // Search, category filtering and sorting.
+  // Search, category filtering, subcategory filtering and sorting
   const filteredProducts = useMemo(() => {
     let result = [...products];
 
-    if (selectedCategory !== "All") {
+    if (selectedCategoryId !== null) {
       result = result.filter(
-        (product) => product.category === selectedCategory
+        (product) =>
+          product.category.toLowerCase() ===
+          selectedCategoryName.toLowerCase()
       );
+    }
+
+    if (selectedSubCategoryId !== null) {
+      const selectedSubCategory = subCategories.find(
+        (subcategory) => subcategory.id === selectedSubCategoryId
+      );
+
+      result = result.filter((product) => {
+        if (product.subCategoryId != null) {
+          return product.subCategoryId === selectedSubCategoryId;
+        }
+
+        return (
+          !!selectedSubCategory &&
+          product.subCategory?.toLowerCase() ===
+            selectedSubCategory.name.toLowerCase()
+        );
+      });
     }
 
     if (search.trim()) {
@@ -187,7 +372,8 @@ const Shop: React.FC = () => {
         (product) =>
           product.name.toLowerCase().includes(query) ||
           product.description.toLowerCase().includes(query) ||
-          product.category.toLowerCase().includes(query)
+          product.category.toLowerCase().includes(query) ||
+          (product.subCategory || "").toLowerCase().includes(query)
       );
     }
 
@@ -221,9 +407,24 @@ const Shop: React.FC = () => {
     }
 
     return result;
-  }, [products, selectedCategory, search, sort]);
+  }, [
+    products,
+    selectedCategoryId,
+    selectedCategoryName,
+    selectedSubCategoryId,
+    subCategories,
+    search,
+    sort,
+  ]);
 
-  // Open add-to-cart quantity modal.
+  // Reset filters
+  const clearFilters = () => {
+    setSearch("");
+    setSelectedCategoryId(null);
+    setSelectedSubCategoryId(null);
+  };
+
+  // Open add-to-cart quantity modal
   const openCartChecklist = (product: Product) => {
     if (product.stock <= 0) return;
 
@@ -245,7 +446,7 @@ const Shop: React.FC = () => {
     setSelectedQuantity((quantity) => Math.max(1, quantity - 1));
   };
 
-  // Add item to the backend cart API.
+  // Add item to backend cart
   const confirmAddToCart = async () => {
     if (!selectedProduct) return;
 
@@ -328,7 +529,7 @@ const Shop: React.FC = () => {
     }
   };
 
-  // Buy Now: save one item and open checkout.
+  // Buy Now
   const buyNow = (product: Product) => {
     if (product.stock <= 0) return;
 
@@ -350,7 +551,7 @@ const Shop: React.FC = () => {
     navigate("/checkout");
   };
 
-  // Local cart quantity controls.
+  // Local cart quantity controls
   const increaseQuantity = (id: number) => {
     setCart((currentCart) =>
       currentCart.map((item) =>
@@ -389,7 +590,7 @@ const Shop: React.FC = () => {
     0
   );
 
-  // Checkout all items currently in the local cart.
+  // Checkout all items
   const checkoutCart = () => {
     if (cart.length === 0) return;
 
@@ -414,14 +615,8 @@ const Shop: React.FC = () => {
     <div className="shop-page min-h-screen overflow-hidden bg-[#faf9f5] text-[#24301f]">
       <style>{`
         @keyframes shopFadeUp {
-          from {
-            opacity: 0;
-            transform: translateY(24px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
+          from { opacity: 0; transform: translateY(24px); }
+          to { opacity: 1; transform: translateY(0); }
         }
 
         @keyframes shopFadeIn {
@@ -432,11 +627,6 @@ const Shop: React.FC = () => {
         @keyframes shopFloat {
           0%, 100% { transform: translateY(0) rotate(0deg); }
           50% { transform: translateY(-12px) rotate(4deg); }
-        }
-
-        @keyframes shopPulse {
-          0%, 100% { transform: scale(1); }
-          50% { transform: scale(1.06); }
         }
 
         @keyframes shopPop {
@@ -700,7 +890,7 @@ const Shop: React.FC = () => {
           </div>
         </div>
 
-        {/* Category pills */}
+        {/* Dynamic category filters */}
         {!loading && !error && products.length > 0 && (
           <div className="mb-8">
             <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[.15em] text-[#8a9182]">
@@ -708,27 +898,135 @@ const Shop: React.FC = () => {
               Browse by category
             </div>
 
-            <div className="flex gap-2 overflow-x-auto pb-3">
-              {categories.map((category) => {
-                const active = selectedCategory === category;
+            {categoryLoading ? (
+              <div className="flex gap-2">
+                {[1, 2, 3].map((item) => (
+                  <div
+                    key={item}
+                    className="h-11 w-28 animate-pulse rounded-full bg-[#e9eee3]"
+                  />
+                ))}
+              </div>
+            ) : adminCategories.length > 0 ? (
+              <div className="flex gap-2 overflow-x-auto pb-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedCategoryId(null);
+                    setSelectedSubCategoryId(null);
+                  }}
+                  aria-pressed={selectedCategoryId === null}
+                  className={`shrink-0 rounded-full border px-5 py-3 text-sm font-semibold transition-all duration-300 ${
+                    selectedCategoryId === null
+                      ? "scale-[1.02] border-[#7b965c] bg-[#7b965c] text-white shadow-lg shadow-[#7b965c]/20"
+                      : "border-[#e4e8de] bg-white text-[#65705e] hover:-translate-y-0.5 hover:border-[#b8c9a6] hover:bg-[#edf2e9]"
+                  }`}
+                >
+                  All products
+                </button>
 
-                return (
-                  <button
-                    key={category}
-                    type="button"
-                    onClick={() => setSelectedCategory(category)}
-                    aria-pressed={active}
-                    className={`shrink-0 rounded-full border px-5 py-3 text-sm font-semibold transition-all duration-300 ${
-                      active
-                        ? "scale-[1.02] border-[#7b965c] bg-[#7b965c] text-white shadow-lg shadow-[#7b965c]/20"
-                        : "border-[#e4e8de] bg-white text-[#65705e] hover:-translate-y-0.5 hover:border-[#b8c9a6] hover:bg-[#edf2e9]"
-                    }`}
-                  >
-                    {category === "All" ? "All products" : category}
-                  </button>
-                );
-              })}
-            </div>
+                {adminCategories.map((category) => {
+                  const active = selectedCategoryId === category.id;
+
+                  return (
+                    <button
+                      key={category.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedCategoryId(category.id);
+                        setSelectedSubCategoryId(null);
+                      }}
+                      aria-pressed={active}
+                      className={`shrink-0 rounded-full border px-5 py-3 text-sm font-semibold transition-all duration-300 ${
+                        active
+                          ? "scale-[1.02] border-[#7b965c] bg-[#7b965c] text-white shadow-lg shadow-[#7b965c]/20"
+                          : "border-[#e4e8de] bg-white text-[#65705e] hover:-translate-y-0.5 hover:border-[#b8c9a6] hover:bg-[#edf2e9]"
+                      }`}
+                    >
+                      {category.name}
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="text-sm text-[#8a9182]">
+                {categoryError || "No categories available yet."}
+              </p>
+            )}
+
+            {/* Dynamic subcategory filters */}
+            {selectedCategoryId !== null && (
+              <div className="mt-3 rounded-2xl border border-[#e7eadf] bg-[#f5f7f1] p-4">
+                <div className="mb-3 flex items-center justify-between gap-3">
+                  <p className="text-xs font-bold uppercase tracking-[.14em] text-[#7b8178]">
+                    {selectedCategoryName} subcategories
+                  </p>
+
+                  {selectedSubCategoryId !== null && (
+                    <button
+                      type="button"
+                      onClick={() => setSelectedSubCategoryId(null)}
+                      className="text-xs font-semibold text-[#6e8951] underline underline-offset-4"
+                    >
+                      Clear subcategory
+                    </button>
+                  )}
+                </div>
+
+                {subCategoryLoading ? (
+                  <div className="flex gap-2">
+                    {[1, 2, 3].map((item) => (
+                      <div
+                        key={item}
+                        className="h-9 w-24 animate-pulse rounded-full bg-[#e3e9dc]"
+                      />
+                    ))}
+                  </div>
+                ) : subCategories.length > 0 ? (
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedSubCategoryId(null)}
+                      aria-pressed={selectedSubCategoryId === null}
+                      className={`rounded-full border px-4 py-2 text-xs font-semibold transition ${
+                        selectedSubCategoryId === null
+                          ? "border-[#657d4d] bg-[#657d4d] text-white"
+                          : "border-[#dce4d2] bg-white text-[#657d4d] hover:border-[#7b965c]"
+                      }`}
+                    >
+                      All subcategories
+                    </button>
+
+                    {subCategories.map((subcategory) => {
+                      const active =
+                        selectedSubCategoryId === subcategory.id;
+
+                      return (
+                        <button
+                          key={subcategory.id}
+                          type="button"
+                          onClick={() =>
+                            setSelectedSubCategoryId(subcategory.id)
+                          }
+                          aria-pressed={active}
+                          className={`rounded-full border px-4 py-2 text-xs font-semibold transition ${
+                            active
+                              ? "border-[#657d4d] bg-[#657d4d] text-white"
+                              : "border-[#dce4d2] bg-white text-[#657d4d] hover:border-[#7b965c]"
+                          }`}
+                        >
+                          {subcategory.name}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="text-sm text-[#8a9182]">
+                    No subcategories available in this category.
+                  </p>
+                )}
+              </div>
+            )}
           </div>
         )}
 
@@ -822,13 +1120,12 @@ const Shop: React.FC = () => {
                 {filteredProducts.length === 1 ? "product" : "products"}
               </p>
 
-              {(search || selectedCategory !== "All") && (
+              {(search ||
+                selectedCategoryId !== null ||
+                selectedSubCategoryId !== null) && (
                 <button
                   type="button"
-                  onClick={() => {
-                    setSearch("");
-                    setSelectedCategory("All");
-                  }}
+                  onClick={clearFilters}
                   className="text-sm font-semibold text-[#6e8951] underline decoration-[#b8c9a6] underline-offset-4 transition hover:text-[#35452b]"
                 >
                   Clear filters
@@ -867,10 +1164,7 @@ const Shop: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => {
-                setSearch("");
-                setSelectedCategory("All");
-              }}
+              onClick={clearFilters}
               className="mt-6 rounded-full bg-[#7b965c] px-6 py-3 font-semibold text-white transition hover:bg-[#657d4d]"
             >
               Show all products
@@ -1043,9 +1337,7 @@ const Shop: React.FC = () => {
               <div className="mt-5 rounded-2xl bg-gradient-to-r from-[#edf3e7] to-[#f7f5e9] p-4">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <p className="text-xs text-[#7b8178]">
-                      Subtotal
-                    </p>
+                    <p className="text-xs text-[#7b8178]">Subtotal</p>
                     <p className="mt-1 text-sm font-semibold text-[#526247]">
                       ₹{selectedProduct.price} × {selectedQuantity}
                     </p>
@@ -1398,8 +1690,15 @@ const ProductCard: React.FC<ProductCardProps> = ({
           {product.name}
         </h3>
 
+        {product.subCategory && (
+          <span className="mt-1 text-xs font-semibold text-[#7b965c]">
+            {product.subCategory}
+          </span>
+        )}
+
         <p className="mt-2 line-clamp-2 min-h-[2.75rem] text-sm leading-[1.4rem] text-[#7b8178]">
-          {product.description || "A delicious pick for your everyday snack time."}
+          {product.description ||
+            "A delicious pick for your everyday snack time."}
         </p>
 
         <div className="mt-4 flex items-end justify-between gap-3 border-t border-[#edf0e8] pt-4">
