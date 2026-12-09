@@ -19,29 +19,31 @@ public class SubCategoryController {
 
     private final SubCategoryService subCategoryService;
 
-    public SubCategoryController(
-            SubCategoryService subCategoryService) {
-
+    public SubCategoryController(SubCategoryService subCategoryService) {
         this.subCategoryService = subCategoryService;
     }
 
-    // Admin adds a subcategory
+    // Add subcategory
     @PostMapping("/admin/subcategories")
     public ResponseEntity<SubCategoryResponse> addSubCategory(
             @Valid @RequestBody SubCategoryRequest request) {
 
+        SubCategoryResponse response =
+                subCategoryService.addSubCategory(request);
+
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(subCategoryService.addSubCategory(request));
+                .body(response);
     }
 
-    // Get subcategories for a selected main category
+    // Get subcategories by main category ID
     @GetMapping("/user/categories/{categoryId}/subcategories")
     public ResponseEntity<List<SubCategoryResponse>> getSubCategories(
             @PathVariable Long categoryId) {
 
-        return ResponseEntity.ok(
-                subCategoryService.getSubCategoriesByCategory(categoryId)
-        );
+        List<SubCategoryResponse> response =
+                subCategoryService.getSubCategoriesByCategory(categoryId);
+
+        return ResponseEntity.ok(response);
     }
 }
