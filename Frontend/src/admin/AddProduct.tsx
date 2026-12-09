@@ -16,6 +16,7 @@ import {
   ShieldCheck,
   XCircle,
   RefreshCw,
+  FolderTree,
 } from "lucide-react";
 
 const API_URL = "https://farm2feast.onrender.com";
@@ -25,7 +26,8 @@ interface ProductForm {
   description: string;
   price: string;
   quantity: string;
-  category: string;
+  categoryId: string;
+  subCategoryId: string;
   imageUrl: string;
 }
 
@@ -35,12 +37,21 @@ interface Category {
   createdAt: string;
 }
 
+interface SubCategory {
+  id: number;
+  name: string;
+  categoryId: number;
+  categoryName: string;
+  createdAt: string;
+}
+
 const initialForm: ProductForm = {
   name: "",
   description: "",
   price: "",
   quantity: "",
-  category: "",
+  categoryId: "",
+  subCategoryId: "",
   imageUrl: "",
 };
 
@@ -48,26 +59,52 @@ export default function AddProduct() {
   const navigate = useNavigate();
 
   const [form, setForm] = useState<ProductForm>(initialForm);
+
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState("");
 
-  // Category states
+  // Main category states
   const [categories, setCategories] = useState<Category[]>([]);
   const [loadingCategories, setLoadingCategories] = useState(false);
   const [categoryError, setCategoryError] = useState("");
 
-  // Fetch categories from backend
+  // Subcategory states
+  const [subCategories, setSubCategories] = useState<SubCategory[]>([]);
+  const [loadingSubCategories, setLoadingSubCategories] = useState(false);
+  const [subCategoryError, setSubCategoryError] = useState("");
+
+  // Selected category details
+  const selectedCategory = categories.find(
+    (category) => category.id.toString() === form.categoryId
+  );
+
+  const selectedSubCategory = subCategories.find(
+    (subCategory) => subCategory.id.toString() === form.subCategoryId
+  );
+
+  // Get authentication token
+  const getToken = () => sessionStorage.getItem("token");
+
+  // Handle expired session
+  const handleUnauthorized = () => {
+    sessionStorage.removeItem("token");
+    sessionStorage.removeItem("user");
+    navigate("/signin");
+  };
+
+  // Fetch main categories
   const fetchCategories = async () => {
     try {
       setLoadingCategories(true);
       setCategoryError("");
 
-      const token = sessionStorage.getItem("token");
+      const token = getToken();
 
       if (!token) {
         setCategoryError("Please sign in to load categories.");
@@ -85,31 +122,30 @@ export default function AddProduct() {
       );
 
       if (response.status === 401) {
-        sessionStorage.removeItem("token");
-        sessionStorage.removeItem("user");
-        navigate("/signin");
+        handleUnauthorized();
         return;
       }
 
       if (!response.ok) {
-        throw new Error("Unable to load categories.");
+        throw new Error("Unable to load main categories.");
       }
 
       const data: Category[] = await response.json();
 
       setCategories(data);
 
-      // Clear selected category if it no longer exists
+      // Clear selection if the category no longer exists
       setForm((previous) => {
-        if (
-          previous.category &&
-          !data.some(
-            (category) => category.name === previous.category
-          )
-        ) {
+        const categoryStillExists = data.some(
+          (category) =>
+            category.id.toString() === previous.categoryId
+        );
+
+        if (!categoryStillExists) {
           return {
             ...previous,
-            category: "",
+            categoryId: "",
+            subCategoryId: "",
           };
         }
 
@@ -128,10 +164,76 @@ export default function AddProduct() {
     }
   };
 
-  // Load categories when page opens
+  // Fetch subcategories for selected main category
+  const fetchSubCategories = async (categoryId: string) => {
+    if (!categoryId) {
+      setSubCategories([]);
+      return;
+    }
+
+    try {
+      setLoadingSubCategories(true);
+      setSubCategoryError("");
+      setSubCategories([]);
+
+      const token = getToken();
+
+      if (!token) {
+        setSubCategoryError("Please sign in to load subcategories.");
+        return;
+      }
+
+      const response = await fetch(
+        `${API_URL}/api/user/categories/${categoryId}/subcategories`,
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      if (response.status === 401) {
+        handleUnauthorized();
+        return;
+      }
+
+      if (!response.ok) {
+        throw new Error("Unable to load subcategories.");
+      }
+
+      const data: SubCategory[] = await response.json();
+
+      setSubCategories(data);
+    } catch (err) {
+      console.error("Fetch subcategories error:", err);
+
+      setSubCategories([]);
+
+      setSubCategoryError(
+        err instanceof Error
+          ? err.message
+          : "Something went wrong while loading subcategories."
+      );
+    } finally {
+      setLoadingSubCategories(false);
+    }
+  };
+
+  // Load main categories when page opens
   useEffect(() => {
-    fetchCategories();
+    void fetchCategories();
   }, []);
+
+  // Load subcategories whenever main category changes
+  useEffect(() => {
+    if (form.categoryId) {
+      void fetchSubCategories(form.categoryId);
+    } else {
+      setSubCategories([]);
+      setSubCategoryError("");
+    }
+  }, [form.categoryId]);
 
   // Image preview
   useEffect(() => {
@@ -141,12 +243,13 @@ export default function AddProduct() {
     }
 
     const previewUrl = URL.createObjectURL(imageFile);
+
     setImagePreview(previewUrl);
 
     return () => URL.revokeObjectURL(previewUrl);
   }, [imageFile]);
 
-  // Update form fields
+  // Update normal form fields
   const updateField = (
     event: React.ChangeEvent<
       HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
@@ -158,6 +261,26 @@ export default function AddProduct() {
       ...previous,
       [name]: value,
     }));
+
+    setError("");
+    setSuccess("");
+  };
+
+  // Handle main category selection
+  const handleCategoryChange = (
+    event: React.ChangeEvent<HTMLSelectElement>
+  ) => {
+    const categoryId = event.target.value;
+
+    setForm((previous) => ({
+      ...previous,
+      categoryId,
+      subCategoryId: "",
+    }));
+
+    // Clear old subcategories immediately
+    setSubCategories([]);
+    setSubCategoryError("");
 
     setError("");
     setSuccess("");
@@ -197,7 +320,7 @@ export default function AddProduct() {
     setError("");
     setSuccess("");
 
-    const token = sessionStorage.getItem("token");
+    const token = getToken();
 
     if (!token) {
       navigate("/signin");
@@ -231,18 +354,22 @@ export default function AddProduct() {
       return;
     }
 
-    if (!form.category.trim()) {
-      setError("Please select a product category.");
+    if (!selectedCategory) {
+      setError("Please select a valid main category.");
       return;
     }
 
-    // Make sure selected category exists in the loaded list
-    const selectedCategory = categories.find(
-      (category) => category.name === form.category
-    );
+    if (!selectedSubCategory) {
+      setError("Please select a valid subcategory.");
+      return;
+    }
 
-    if (!selectedCategory) {
-      setError("Please select a valid category from the list.");
+    if (
+      selectedSubCategory.categoryId !== selectedCategory.id
+    ) {
+      setError(
+        "The selected subcategory does not belong to the selected main category."
+      );
       return;
     }
 
@@ -267,7 +394,13 @@ export default function AddProduct() {
     formData.append("description", form.description.trim());
     formData.append("price", String(price));
     formData.append("quantity", String(quantity));
+
+    // Existing product API field
     formData.append("category", selectedCategory.name);
+
+    // Category and subcategory IDs
+    formData.append("categoryId", String(selectedCategory.id));
+    formData.append("subCategoryId", String(selectedSubCategory.id));
 
     if (imageFile) {
       formData.append("image", imageFile);
@@ -290,8 +423,7 @@ export default function AddProduct() {
       const responseText = await response.text();
 
       if (response.status === 401) {
-        sessionStorage.removeItem("token");
-        sessionStorage.removeItem("user");
+        handleUnauthorized();
 
         throw new Error(
           "Your session has expired. Please sign in again."
@@ -325,8 +457,10 @@ export default function AddProduct() {
       }
 
       setSuccess("Product added successfully!");
+
       setForm(initialForm);
       setImageFile(null);
+      setSubCategories([]);
 
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
@@ -346,9 +480,11 @@ export default function AddProduct() {
 
   return (
     <div className="min-h-screen bg-[#f7f8f3] text-[#283525]">
+
       {/* Header */}
       <header className="border-b border-[#e4e9df] bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
+
           <div className="flex items-center gap-3">
             <Link
               to="/admin/dashboard"
@@ -376,10 +512,12 @@ export default function AddProduct() {
             <ShieldCheck size={15} />
             Administrator access
           </div>
+
         </div>
       </header>
 
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+
         {/* Page title */}
         <div className="mb-8">
           <Link
@@ -391,6 +529,7 @@ export default function AddProduct() {
           </Link>
 
           <div className="mt-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+
             <div>
               <p className="text-sm font-bold uppercase tracking-[0.17em] text-[#789264]">
                 Inventory management
@@ -410,6 +549,7 @@ export default function AddProduct() {
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#edf3e7] text-[#6e8e54]">
                 <Package size={23} />
               </div>
+
               <div>
                 <p className="text-sm font-bold">Product details</p>
                 <p className="mt-1 text-xs text-gray-500">
@@ -417,24 +557,28 @@ export default function AddProduct() {
                 </p>
               </div>
             </div>
+
           </div>
         </div>
 
         <form onSubmit={handleSubmit}>
           <div className="grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_350px]">
-            {/* Form */}
+
+            {/* Product form */}
             <div className="overflow-hidden rounded-[1.75rem] border border-[#e5e9df] bg-white shadow-sm">
+
               <div className="border-b border-[#edf0e9] px-5 py-6 sm:px-8">
                 <h2 className="text-xl font-bold">
                   Product information
                 </h2>
+
                 <p className="mt-1 text-sm text-gray-500">
-                  Enter the details that will be saved to your
-                  product catalogue.
+                  Enter the details that will be saved to your product catalogue.
                 </p>
               </div>
 
               <div className="space-y-6 p-5 sm:p-8">
+
                 {/* Product name */}
                 <div>
                   <label
@@ -449,6 +593,7 @@ export default function AddProduct() {
                       size={18}
                       className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8b9b80]"
                     />
+
                     <input
                       id="name"
                       name="name"
@@ -476,6 +621,7 @@ export default function AddProduct() {
                       size={18}
                       className="absolute left-4 top-4 text-[#8b9b80]"
                     />
+
                     <textarea
                       id="description"
                       name="description"
@@ -496,13 +642,13 @@ export default function AddProduct() {
 
                 {/* Price and quantity */}
                 <div className="grid gap-5 sm:grid-cols-2">
+
                   <div>
                     <label
                       htmlFor="price"
                       className="mb-2 block text-sm font-bold"
                     >
-                      Selling price (₹){" "}
-                      <span className="text-red-500">*</span>
+                      Selling price (₹) <span className="text-red-500">*</span>
                     </label>
 
                     <div className="relative">
@@ -510,6 +656,7 @@ export default function AddProduct() {
                         size={18}
                         className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8b9b80]"
                       />
+
                       <input
                         id="price"
                         name="price"
@@ -531,8 +678,7 @@ export default function AddProduct() {
                       htmlFor="quantity"
                       className="mb-2 block text-sm font-bold"
                     >
-                      Stock quantity{" "}
-                      <span className="text-red-500">*</span>
+                      Stock quantity <span className="text-red-500">*</span>
                     </label>
 
                     <div className="relative">
@@ -540,6 +686,7 @@ export default function AddProduct() {
                         size={18}
                         className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8b9b80]"
                       />
+
                       <input
                         id="quantity"
                         name="quantity"
@@ -555,16 +702,17 @@ export default function AddProduct() {
                       />
                     </div>
                   </div>
+
                 </div>
 
-                {/* Dynamic Category dropdown */}
+                {/* MAIN CATEGORY DROPDOWN */}
                 <div>
                   <div className="mb-2 flex items-center justify-between gap-3">
                     <label
-                      htmlFor="category"
+                      htmlFor="categoryId"
                       className="block text-sm font-bold"
                     >
-                      Category <span className="text-red-500">*</span>
+                      Main Category <span className="text-red-500">*</span>
                     </label>
 
                     <button
@@ -575,11 +723,9 @@ export default function AddProduct() {
                     >
                       <RefreshCw
                         size={13}
-                        className={
-                          loadingCategories ? "animate-spin" : ""
-                        }
+                        className={loadingCategories ? "animate-spin" : ""}
                       />
-                      Refresh categories
+                      Refresh
                     </button>
                   </div>
 
@@ -590,10 +736,10 @@ export default function AddProduct() {
                     />
 
                     <select
-                      id="category"
-                      name="category"
-                      value={form.category}
-                      onChange={updateField}
+                      id="categoryId"
+                      name="categoryId"
+                      value={form.categoryId}
+                      onChange={handleCategoryChange}
                       required
                       disabled={
                         loadingCategories || categories.length === 0
@@ -602,16 +748,16 @@ export default function AddProduct() {
                     >
                       <option value="">
                         {loadingCategories
-                          ? "Loading categories..."
+                          ? "Loading main categories..."
                           : categories.length === 0
                             ? "No categories available"
-                            : "Select a category"}
+                            : "Select main category"}
                       </option>
 
                       {categories.map((category) => (
                         <option
                           key={category.id}
-                          value={category.name}
+                          value={category.id.toString()}
                         >
                           {category.name}
                         </option>
@@ -629,15 +775,93 @@ export default function AddProduct() {
                     !categoryError &&
                     categories.length === 0 && (
                       <p className="mt-2 text-xs text-gray-500">
-                        No categories found. Add a category from
-                        Category Management and refresh this list.
+                        Add a main category from Category Management first.
+                      </p>
+                    )}
+                </div>
+
+                {/* SUBCATEGORY DROPDOWN */}
+                {form.categoryId && (
+                  <div>
+                    <label
+                      htmlFor="subCategoryId"
+                      className="mb-2 block text-sm font-bold"
+                    >
+                      Subcategory <span className="text-red-500">*</span>
+                    </label>
+
+                    <div className="relative">
+                      <FolderTree
+                        size={18}
+                        className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8b9b80]"
+                      />
+
+                      <select
+                        id="subCategoryId"
+                        name="subCategoryId"
+                        value={form.subCategoryId}
+                        onChange={updateField}
+                        required
+                        disabled={
+                          loadingSubCategories ||
+                          subCategories.length === 0
+                        }
+                        className="w-full appearance-none rounded-xl border border-[#e0e6da] bg-[#fdfefc] py-3.5 pl-11 pr-4 text-sm outline-none transition focus:border-[#83a36a] focus:ring-4 focus:ring-[#83a36a]/10 disabled:cursor-not-allowed disabled:bg-gray-100"
+                      >
+                        <option value="">
+                          {loadingSubCategories
+                            ? "Loading subcategories..."
+                            : subCategories.length === 0
+                              ? "No subcategories available"
+                              : "Select subcategory"}
+                        </option>
+
+                        {subCategories.map((subCategory) => (
+                          <option
+                            key={subCategory.id}
+                            value={subCategory.id.toString()}
+                          >
+                            {subCategory.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    {loadingSubCategories && (
+                      <p className="mt-2 text-xs text-gray-500">
+                        Loading subcategories for {selectedCategory?.name}...
                       </p>
                     )}
 
-                  <p className="mt-2 text-xs leading-5 text-gray-400">
-                    Categories are loaded directly from your database.
-                  </p>
-                </div>
+                    {subCategoryError && (
+                      <p className="mt-2 text-xs text-red-600">
+                        {subCategoryError}
+                      </p>
+                    )}
+
+                    {!loadingSubCategories &&
+                      !subCategoryError &&
+                      subCategories.length === 0 && (
+                        <p className="mt-2 text-xs text-gray-500">
+                          No subcategories found for {selectedCategory?.name}.
+                          Add subcategories from Category Management first.
+                        </p>
+                      )}
+                  </div>
+                )}
+
+                {/* Selected category information */}
+                {selectedCategory && selectedSubCategory && (
+                  <div className="rounded-xl border border-[#e2e9dc] bg-[#f4f8ef] p-4">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-[#63824d]">
+                      Selected product category
+                    </p>
+
+                    <p className="mt-2 text-sm font-bold text-[#34472b]">
+                      {selectedCategory.name} → {selectedSubCategory.name}
+                    </p>
+                  </div>
+                )}
 
                 {/* Product image upload */}
                 <div>
@@ -665,8 +889,7 @@ export default function AddProduct() {
                     </p>
 
                     <p className="mt-1 text-xs text-gray-500">
-                      PNG, JPG, WEBP or other supported image
-                      formats · Max 5 MB
+                      PNG, JPG, WEBP or other supported image formats · Max 5 MB
                     </p>
 
                     <button
@@ -696,7 +919,7 @@ export default function AddProduct() {
                   </div>
                 </div>
 
-                {/* Messages */}
+                {/* Error message */}
                 {error && (
                   <div
                     role="alert"
@@ -707,6 +930,7 @@ export default function AddProduct() {
                   </div>
                 )}
 
+                {/* Success message */}
                 {success && (
                   <div
                     role="status"
@@ -716,6 +940,7 @@ export default function AddProduct() {
                       size={19}
                       className="mt-0.5 shrink-0"
                     />
+
                     <div>
                       <p className="font-bold">{success}</p>
                       <p className="mt-1 text-xs">
@@ -740,7 +965,9 @@ export default function AddProduct() {
                     disabled={
                       submitting ||
                       loadingCategories ||
-                      categories.length === 0
+                      loadingSubCategories ||
+                      categories.length === 0 ||
+                      subCategories.length === 0
                     }
                     className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#587b43] px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#587b43]/15 transition hover:bg-[#466633] disabled:cursor-not-allowed disabled:opacity-60"
                   >
@@ -761,14 +988,18 @@ export default function AddProduct() {
                     )}
                   </button>
                 </div>
+
               </div>
             </div>
 
-            {/* Preview card */}
+            {/* Product preview */}
             <aside className="space-y-5 lg:sticky lg:top-6">
+
               <div className="overflow-hidden rounded-[1.75rem] border border-[#e5e9df] bg-white shadow-sm">
+
                 <div className="border-b border-[#edf0e9] px-5 py-5">
                   <h2 className="font-bold">Product preview</h2>
+
                   <p className="mt-1 text-xs leading-5 text-gray-500">
                     Preview how your product details look before saving.
                   </p>
@@ -785,6 +1016,7 @@ export default function AddProduct() {
                     ) : (
                       <div className="flex flex-col items-center gap-3 text-[#8ba17b]">
                         <ImagePlus size={42} strokeWidth={1.5} />
+
                         <span className="text-xs font-medium">
                           Product image preview
                         </span>
@@ -793,9 +1025,14 @@ export default function AddProduct() {
                   </div>
 
                   <div className="mt-5">
+
                     <span className="inline-flex rounded-full bg-[#edf3e7] px-3 py-1 text-xs font-bold text-[#63824d]">
-                      {form.category || "Product category"}
+                      {selectedCategory?.name || "Main category"}
                     </span>
+
+                    <p className="mt-2 text-xs font-semibold text-[#789264]">
+                      {selectedSubCategory?.name || "Subcategory"}
+                    </p>
 
                     <h3 className="mt-3 break-words text-xl font-extrabold text-[#293525]">
                       {form.name || "Your product name"}
@@ -807,10 +1044,12 @@ export default function AddProduct() {
                     </p>
 
                     <div className="mt-5 flex items-center justify-between border-t border-[#edf0e9] pt-4">
+
                       <div>
                         <p className="text-xs text-gray-500">
                           Selling price
                         </p>
+
                         <p className="mt-1 text-2xl font-black text-[#587b43]">
                           ₹
                           {form.price && Number(form.price) > 0
@@ -829,34 +1068,42 @@ export default function AddProduct() {
                         <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-500">
                           Stock
                         </p>
+
                         <p className="mt-1 text-sm font-bold text-[#35412e]">
                           {form.quantity || "0"} units
                         </p>
                       </div>
+
                     </div>
                   </div>
                 </div>
               </div>
 
+              {/* Reminder */}
               <div className="rounded-2xl border border-[#e2e9dc] bg-[#edf3e7] p-5">
                 <div className="flex items-start gap-3">
                   <ShieldCheck
                     size={21}
                     className="mt-0.5 shrink-0 text-[#63824d]"
                   />
+
                   <div>
                     <h3 className="text-sm font-bold text-[#34472b]">
                       Before you publish
                     </h3>
+
                     <ul className="mt-2 space-y-2 text-xs leading-5 text-[#66745d]">
                       <li>• Check the price and available stock.</li>
                       <li>• Use a clear product image.</li>
-                      <li>• Make sure the category matches your shop.</li>
+                      <li>• Select the correct main category.</li>
+                      <li>• Select its correct subcategory.</li>
                     </ul>
                   </div>
                 </div>
               </div>
+
             </aside>
+
           </div>
         </form>
       </main>

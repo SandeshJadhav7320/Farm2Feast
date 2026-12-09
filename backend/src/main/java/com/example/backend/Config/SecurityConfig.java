@@ -67,7 +67,7 @@ public class SecurityConfig {
 
         configuration.setAllowedOrigins(Arrays.asList(
             "http://localhost:5173",
-            "https://farm2feast.netlify.app"
+            "https://farm2-feast.vercel.app"
         ));
 
         configuration.setAllowedMethods(Arrays.asList(
