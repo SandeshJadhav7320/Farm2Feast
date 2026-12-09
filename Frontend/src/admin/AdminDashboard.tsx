@@ -25,6 +25,7 @@ import {
   X,
   Tags,
   Crown ,
+  MessageSquare,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
@@ -359,6 +360,15 @@ export default function AdminDashboard() {
             onClick={() => {
               setSidebarOpen(false);
               navigate("/admin/premium-products");
+            }}
+          />
+
+          <AdminNavItem
+            icon={<MessageSquare size={19} />}
+            label="User Feedback"
+            onClick={() => {
+              setSidebarOpen(false);
+              navigate("/admin/feedback");
             }}
           />
 

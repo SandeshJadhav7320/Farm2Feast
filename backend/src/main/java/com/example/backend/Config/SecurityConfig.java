@@ -1,3 +1,4 @@
+
 package com.example.backend.Config;
 
 import java.nio.charset.StandardCharsets;
@@ -59,30 +60,29 @@ public class SecurityConfig {
     }
 
     // CORS configuration
-    
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
 
         CorsConfiguration configuration = new CorsConfiguration();
 
         configuration.setAllowedOrigins(Arrays.asList(
-            "http://localhost:5173",
-            "https://farm2-feast.vercel.app"
+                "http://localhost:5173",
+                "https://farm2-feast.vercel.app"
         ));
 
         configuration.setAllowedMethods(Arrays.asList(
-            "GET",
-            "POST",
-            "PUT",
-            "DELETE",
-            "PATCH",
-            "OPTIONS"
+                "GET",
+                "POST",
+                "PUT",
+                "DELETE",
+                "PATCH",
+                "OPTIONS"
         ));
 
         configuration.setAllowedHeaders(Arrays.asList(
-            "Authorization",
-            "Content-Type",
-            "Accept"
+                "Authorization",
+                "Content-Type",
+                "Accept"
         ));
 
         configuration.setAllowCredentials(true);
@@ -94,7 +94,6 @@ public class SecurityConfig {
 
         return source;
     }
-
 
     // JWT role configuration
     @Bean
@@ -117,7 +116,6 @@ public class SecurityConfig {
     }
 
     // Security configuration
-    
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
@@ -129,64 +127,90 @@ public class SecurityConfig {
 
             .csrf(csrf -> csrf.disable())
 
-                        
             .authorizeHttpRequests(auth -> auth
 
                 // Allow browser preflight requests
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
-                // PUBLIC: Customers can submit feedback
-                .requestMatchers(HttpMethod.POST, "/api/feedback").permitAll()
-
-                // PUBLIC: Anyone can see admin-approved feedback
-                .requestMatchers(HttpMethod.GET, "/api/feedback/published").permitAll()
-
-                // ADMIN ONLY: View all feedback
-                .requestMatchers(HttpMethod.GET, "/api/feedback").hasRole("ADMIN")
-
-                // ADMIN ONLY: Delete feedback
-                .requestMatchers(HttpMethod.DELETE, "/api/feedback/**").hasRole("ADMIN")
-
-                // ADMIN ONLY: Approve or hide feedback
-                .requestMatchers(HttpMethod.PATCH, "/api/feedback/**").hasRole("ADMIN")
-
-                // ADMIN ONLY: Other feedback GET requests
-                .requestMatchers(HttpMethod.GET, "/api/feedback/**").hasRole("ADMIN")
-
-                // Public APIs
+                // PUBLIC: Feedback
                 .requestMatchers(
-                    "/api/auth/**",
-                    "/api/users",
-                    "/api/users/**"
+                        HttpMethod.POST,
+                        "/api/feedback"
                 ).permitAll()
 
-                // Public premium products
                 .requestMatchers(
-                    HttpMethod.GET,
-                    "/api/premium-products",
-                    "/api/premium-products/**"
+                        HttpMethod.GET,
+                        "/api/feedback/published"
                 ).permitAll()
 
-                // Admin APIs
-                .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                // ADMIN: Feedback
+                .requestMatchers(
+                        HttpMethod.GET,
+                        "/api/feedback"
+                ).hasRole("ADMIN")
 
-                // User APIs
-                .requestMatchers("/api/user/**")
-                    .hasAnyRole("USER", "ADMIN")
+                .requestMatchers(
+                        HttpMethod.DELETE,
+                        "/api/feedback/**"
+                ).hasRole("ADMIN")
 
+                .requestMatchers(
+                        HttpMethod.PATCH,
+                        "/api/feedback/**"
+                ).hasRole("ADMIN")
+
+                .requestMatchers(
+                        HttpMethod.GET,
+                        "/api/feedback/**"
+                ).hasRole("ADMIN")
+
+                // PUBLIC: Authentication and users
+                .requestMatchers(
+                        "/api/auth/**",
+                        "/api/users",
+                        "/api/users/**"
+                ).permitAll()
+
+                // PUBLIC: Premium products
+                .requestMatchers(
+                        HttpMethod.GET,
+                        "/api/premium-products",
+                        "/api/premium-products/**"
+                ).permitAll()
+
+                // PUBLIC: Submit wholesale enquiry
+                .requestMatchers(
+                        HttpMethod.POST,
+                        "/api/wholesale/enquiries"
+                ).permitAll()
+
+                // ADMIN: Wholesale enquiry management
+                .requestMatchers(
+                        "/api/wholesale/admin/**"
+                ).hasRole("ADMIN")
+
+                // ADMIN: Other admin APIs
+                .requestMatchers(
+                        "/api/admin/**"
+                ).hasRole("ADMIN")
+
+                // USER and ADMIN APIs
+                .requestMatchers(
+                        "/api/user/**"
+                ).hasAnyRole("USER", "ADMIN")
+
+                // All remaining endpoints require authentication
                 .anyRequest().authenticated()
             )
-
 
             .oauth2ResourceServer(oauth2 ->
                 oauth2.jwt(jwt ->
                     jwt.jwtAuthenticationConverter(
-                        jwtAuthenticationConverter
+                            jwtAuthenticationConverter
                     )
                 )
             );
 
         return http.build();
     }
-
 }

@@ -15,7 +15,6 @@ import Features from "@/components/Features";
 import Story from "@/components/Story";
 import Testimonials from "@/components/Testimonials";
 import B2B from "@/components/B2B";
-import Feedback from "@/components/Feedback";
 
 // Customer pages
 import SignIn from "@/data/SignIn";
@@ -37,6 +36,7 @@ import AIChatAssistant from "./ai-assistant/components/AIChatAssistant";
 import CategoryManagement from "./admin/CategoryManagement";
 import AddPremiumMakhana from "@/admin/AddPremiumMakhana";
 import ManagePremiumMakhana from "@/admin/ManagePremiumMakhana";
+import AdminFeedback from "./admin/AdminFeedback";
 
 // Home page
 
@@ -59,7 +59,6 @@ function Home() {
         <Stats />
         <Marquee />
         <Products />
-        <Feedback />
         <Features />
         <Story />
         <Testimonials />
@@ -184,6 +183,11 @@ export default function App() {
           <Route
             path="/admin/premium-products"
             element={<ManagePremiumMakhana />}
+          />
+
+          <Route
+            path="/admin/feedback"
+            element={<AdminFeedback />}
           />
         </Route>
 

@@ -21,7 +21,7 @@ export default function AdminFeedback() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const getToken = () => localStorage.getItem("token");
+ const getToken = () => sessionStorage.getItem("token");
 
   const fetchFeedback = async () => {
     setLoading(true);
@@ -220,9 +220,9 @@ export default function AdminFeedback() {
                   </div>
 
                   <div className="mt-4 text-xl tracking-widest text-[#e6ad3e]">
-                    {"★".repeat(Math.max(0, Math.min(5, item.rating))}
-                    {"☆".repeat(5 - Math.max(0, Math.min(5, item.rating))}
-                  </div>
+                    {"★".repeat(Math.max(0, Math.min(5, item.rating)))}
+                    {"☆".repeat(5 - Math.max(0, Math.min(5, item.rating)))}
+                </div>
 
                   <p className="mt-4 whitespace-pre-wrap break-words text-sm leading-7 text-gray-600">
                     "{item.message}"

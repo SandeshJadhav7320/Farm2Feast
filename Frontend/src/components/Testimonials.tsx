@@ -15,7 +15,30 @@ import {
   useReducedMotion,
 } from "framer-motion";
 
-import { testimonials } from "@/data/products";
+// Feedback data received from backend
+interface FeedbackResponse {
+  id: number;
+  userName: string;
+  productName: string;
+  message: string;
+  rating: number;
+  createdAt: string;
+  showToUsers: boolean;
+}
+
+// Data format used by the existing testimonial UI
+interface Testimonial {
+  id: number;
+  name: string;
+  location: string;
+  product: string;
+  text: string;
+  rating: number;
+}
+
+const API_URL =
+  import.meta.env.VITE_API_BASE_URL ||
+  "https://farm2feast.onrender.com";
 
 const headingVariants = {
   hidden: {
@@ -53,9 +76,68 @@ export default function Testimonials() {
   const [current, setCurrent] = useState(0);
   const [paused, setPaused] = useState(false);
 
+  const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
+
   const reduceMotion = useReducedMotion();
 
-  const total = testimonials?.length ?? 0;
+  // Fetch feedback approved by admin
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const fetchTestimonials = async () => {
+      try {
+        const response = await fetch(
+          `${API_URL}/api/feedback/published`,
+          {
+            method: "GET",
+            headers: {
+              Accept: "application/json",
+            },
+            signal: controller.signal,
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error(
+            `Failed to fetch feedback. Status: ${response.status}`
+          );
+        }
+
+        const data: FeedbackResponse[] = await response.json();
+
+        const approvedReviews: Testimonial[] = data
+          .filter((item) => item.showToUsers === true)
+          .map((item) => ({
+            id: item.id,
+            name: item.userName,
+            location: "Customer Review",
+            product: item.productName,
+            text: item.message,
+            rating: Number(item.rating) || 0,
+          }));
+
+        setTestimonials(approvedReviews);
+      } catch (error) {
+        if (
+          error instanceof Error &&
+          error.name === "AbortError"
+        ) {
+          return;
+        }
+
+        console.error("Error fetching customer feedback:", error);
+        setTestimonials([]);
+      }
+    };
+
+    void fetchTestimonials();
+
+    return () => {
+      controller.abort();
+    };
+  }, []);
+
+  const total = testimonials.length;
 
   const next = useCallback(() => {
     if (total === 0) return;
@@ -85,7 +167,8 @@ export default function Testimonials() {
     }
   }, [current, total]);
 
-  const activeTestimonial = total > 0 ? testimonials[current] : null;
+  const activeTestimonial =
+    total > 0 ? testimonials[current] : null;
 
   const rating = Math.max(
     0,

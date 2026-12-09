@@ -253,7 +253,7 @@ export default function B2B() {
                       htmlFor="businessName"
                       className="mb-2 block text-sm font-semibold text-[#536b50]"
                     >
-                      Business Name
+                      Business Or Store Name
                     </label>
                     <input
                       id="businessName"
@@ -352,19 +352,21 @@ export default function B2B() {
               {/* Contact details */}
               <div className="mt-7 flex flex-col gap-4 border-t border-[#e6ecdf] pt-6 sm:flex-row sm:flex-wrap sm:justify-between">
                 <a
-                  href="tel:+917479656531"
+                  href="tel:+918405093617"
                   className="flex items-center gap-2 text-sm font-medium text-[#71806e] transition-colors hover:text-[#315d3c]"
                 >
                   <Phone className="h-4 w-4 text-[#648d5a]" />
-                  +91 7479 656531
+                  +91 8405093617
                 </a>
 
                 <a
-                  href="mailto:care@shhefood.com"
+                  href="mailto:info@narayanmakhana.com
+"
                   className="flex items-center gap-2 text-sm font-medium text-[#71806e] transition-colors hover:text-[#315d3c]"
                 >
                   <Mail className="h-4 w-4 text-[#648d5a]" />
-                  care@shhefood.com
+                  info@narayanmakhana.com
+
                 </a>
               </div>
             </motion.div>
