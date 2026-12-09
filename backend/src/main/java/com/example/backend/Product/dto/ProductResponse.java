@@ -14,6 +14,8 @@ public class ProductResponse {
     private String imageUrl;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    private Long subCategoryId;
+    private String subCategory;
 
     public ProductResponse(
             Long id,
@@ -71,5 +73,12 @@ public class ProductResponse {
 
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
+    }
+    public Long getSubCategoryId() {
+        return subCategoryId;
+    }
+
+    public String getSubCategory() {
+        return subCategory;
     }
 }

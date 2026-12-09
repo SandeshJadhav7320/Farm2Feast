@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+import com.example.backend.categories.entity.SubCategory;
+
 @Entity
 @Table(name = "products")
 public class Product {
@@ -28,6 +30,10 @@ public class Product {
     private String category;
 
     private String imageUrl;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "subcategory_id")
+    private SubCategory subCategory;
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -135,5 +141,13 @@ public class Product {
 
     public void setActive(boolean active) {
         this.active = active;
+    }
+
+    public SubCategory getSubCategory() {
+        return subCategory;
+    }
+
+    public void setSubCategory(SubCategory subCategory) {
+        this.subCategory = subCategory;
     }
 }

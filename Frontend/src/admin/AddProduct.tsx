@@ -16,6 +16,7 @@ import {
   ShieldCheck,
   XCircle,
   RefreshCw,
+  ChevronRight,
   FolderTree,
 } from "lucide-react";
 
@@ -65,6 +66,7 @@ export default function AddProduct() {
   const [success, setSuccess] = useState("");
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const categoryMenuRef = useRef<HTMLDivElement>(null);
 
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState("");
@@ -78,6 +80,10 @@ export default function AddProduct() {
   const [subCategories, setSubCategories] = useState<SubCategory[]>([]);
   const [loadingSubCategories, setLoadingSubCategories] = useState(false);
   const [subCategoryError, setSubCategoryError] = useState("");
+
+  // Cascading menu states
+  const [categoryMenuOpen, setCategoryMenuOpen] = useState(false);
+  const [activeCategoryId, setActiveCategoryId] = useState("");
 
   // Selected category details
   const selectedCategory = categories.find(
@@ -134,7 +140,6 @@ export default function AddProduct() {
 
       setCategories(data);
 
-      // Clear selection if the category no longer exists
       setForm((previous) => {
         const categoryStillExists = data.some(
           (category) =>
@@ -164,7 +169,7 @@ export default function AddProduct() {
     }
   };
 
-  // Fetch subcategories for selected main category
+  // Fetch subcategories for a main category
   const fetchSubCategories = async (categoryId: string) => {
     if (!categoryId) {
       setSubCategories([]);
@@ -225,16 +230,6 @@ export default function AddProduct() {
     void fetchCategories();
   }, []);
 
-  // Load subcategories whenever main category changes
-  useEffect(() => {
-    if (form.categoryId) {
-      void fetchSubCategories(form.categoryId);
-    } else {
-      setSubCategories([]);
-      setSubCategoryError("");
-    }
-  }, [form.categoryId]);
-
   // Image preview
   useEffect(() => {
     if (!imageFile) {
@@ -243,11 +238,28 @@ export default function AddProduct() {
     }
 
     const previewUrl = URL.createObjectURL(imageFile);
-
     setImagePreview(previewUrl);
 
     return () => URL.revokeObjectURL(previewUrl);
   }, [imageFile]);
+
+  // Close category menu when clicking outside
+  useEffect(() => {
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (
+        categoryMenuRef.current &&
+        !categoryMenuRef.current.contains(event.target as Node)
+      ) {
+        setCategoryMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleOutsideClick);
+
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+    };
+  }, []);
 
   // Update normal form fields
   const updateField = (
@@ -266,22 +278,32 @@ export default function AddProduct() {
     setSuccess("");
   };
 
-  // Handle main category selection
-  const handleCategoryChange = (
-    event: React.ChangeEvent<HTMLSelectElement>
-  ) => {
-    const categoryId = event.target.value;
+  // Select a main category and load its subcategories
+  const handleMainCategorySelect = async (category: Category) => {
+    setActiveCategoryId(category.id.toString());
 
     setForm((previous) => ({
       ...previous,
-      categoryId,
+      categoryId: category.id.toString(),
       subCategoryId: "",
     }));
 
-    // Clear old subcategories immediately
     setSubCategories([]);
     setSubCategoryError("");
+    setError("");
+    setSuccess("");
 
+    await fetchSubCategories(category.id.toString());
+  };
+
+  // Select a subcategory
+  const handleSubCategorySelect = (subCategory: SubCategory) => {
+    setForm((previous) => ({
+      ...previous,
+      subCategoryId: subCategory.id.toString(),
+    }));
+
+    setCategoryMenuOpen(false);
     setError("");
     setSuccess("");
   };
@@ -364,9 +386,7 @@ export default function AddProduct() {
       return;
     }
 
-    if (
-      selectedSubCategory.categoryId !== selectedCategory.id
-    ) {
+    if (selectedSubCategory.categoryId !== selectedCategory.id) {
       setError(
         "The selected subcategory does not belong to the selected main category."
       );
@@ -398,7 +418,7 @@ export default function AddProduct() {
     // Existing product API field
     formData.append("category", selectedCategory.name);
 
-    // Category and subcategory IDs
+    // Main category and subcategory IDs
     formData.append("categoryId", String(selectedCategory.id));
     formData.append("subCategoryId", String(selectedSubCategory.id));
 
@@ -461,6 +481,8 @@ export default function AddProduct() {
       setForm(initialForm);
       setImageFile(null);
       setSubCategories([]);
+      setActiveCategoryId("");
+      setCategoryMenuOpen(false);
 
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
@@ -705,14 +727,11 @@ export default function AddProduct() {
 
                 </div>
 
-                {/* MAIN CATEGORY DROPDOWN */}
+                {/* CASCADING CATEGORY MENU */}
                 <div>
                   <div className="mb-2 flex items-center justify-between gap-3">
-                    <label
-                      htmlFor="categoryId"
-                      className="block text-sm font-bold"
-                    >
-                      Main Category <span className="text-red-500">*</span>
+                    <label className="block text-sm font-bold">
+                      Product category <span className="text-red-500">*</span>
                     </label>
 
                     <button
@@ -729,40 +748,192 @@ export default function AddProduct() {
                     </button>
                   </div>
 
-                  <div className="relative">
-                    <Tag
-                      size={18}
-                      className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8b9b80]"
-                    />
+                  <div className="relative" ref={categoryMenuRef}>
 
-                    <select
-                      id="categoryId"
-                      name="categoryId"
-                      value={form.categoryId}
-                      onChange={handleCategoryChange}
-                      required
-                      disabled={
-                        loadingCategories || categories.length === 0
-                      }
-                      className="w-full appearance-none rounded-xl border border-[#e0e6da] bg-[#fdfefc] py-3.5 pl-11 pr-4 text-sm outline-none transition focus:border-[#83a36a] focus:ring-4 focus:ring-[#83a36a]/10 disabled:cursor-not-allowed disabled:bg-gray-100"
+                    {/* Main category selection button */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCategoryMenuOpen((previous) => !previous);
+
+                        if (form.categoryId) {
+                          setActiveCategoryId(form.categoryId);
+                        }
+                      }}
+                      disabled={loadingCategories || categories.length === 0}
+                      className="flex w-full items-center justify-between rounded-xl border border-[#e0e6da] bg-[#fdfefc] px-4 py-3.5 text-left text-sm outline-none transition hover:border-[#83a36a] focus:border-[#83a36a] focus:ring-4 focus:ring-[#83a36a]/10 disabled:cursor-not-allowed disabled:bg-gray-100"
                     >
-                      <option value="">
-                        {loadingCategories
-                          ? "Loading main categories..."
-                          : categories.length === 0
-                            ? "No categories available"
-                            : "Select main category"}
-                      </option>
+                      <span className="flex items-center gap-3">
+                        <Tag size={18} className="text-[#8b9b80]" />
 
-                      {categories.map((category) => (
-                        <option
-                          key={category.id}
-                          value={category.id.toString()}
-                        >
-                          {category.name}
-                        </option>
-                      ))}
-                    </select>
+                        {selectedCategory && selectedSubCategory ? (
+                          <span className="font-semibold text-[#34472b]">
+                            {selectedCategory.name}
+                            <span className="mx-2 text-gray-400">/</span>
+                            {selectedSubCategory.name}
+                          </span>
+                        ) : selectedCategory ? (
+                          <span className="font-semibold text-[#34472b]">
+                            {selectedCategory.name} - Select subcategory
+                          </span>
+                        ) : (
+                          <span className="text-gray-500">
+                            {loadingCategories
+                              ? "Loading categories..."
+                              : "Select product category"}
+                          </span>
+                        )}
+                      </span>
+
+                      <ChevronRight
+                        size={18}
+                        className={`text-gray-400 transition-transform ${
+                          categoryMenuOpen ? "rotate-90" : ""
+                        }`}
+                      />
+                    </button>
+
+                    {/* Cascading menu panels */}
+                    {categoryMenuOpen && (
+                      <div className="absolute left-0 top-full z-50 mt-2 flex w-full flex-col overflow-hidden rounded-xl border border-[#e0e6da] bg-white shadow-xl sm:w-[min(100%,560px)] sm:flex-row">
+
+                        {/* Main categories panel */}
+                        <div className="w-full border-b border-[#edf0e9] bg-white sm:w-1/2 sm:border-b-0 sm:border-r">
+                          <div className="border-b border-[#edf0e9] bg-[#f8faf5] px-4 py-3">
+                            <p className="text-xs font-bold uppercase tracking-wider text-gray-500">
+                              Main categories
+                            </p>
+                          </div>
+
+                          <div className="max-h-64 overflow-y-auto p-2">
+                            {categories.map((category) => {
+                              const isActive =
+                                activeCategoryId === category.id.toString();
+
+                              return (
+                                <button
+                                  key={category.id}
+                                  type="button"
+                                  onClick={() =>
+                                    handleMainCategorySelect(category)
+                                  }
+                                  className={`flex w-full items-center justify-between rounded-lg px-3 py-3 text-left text-sm transition ${
+                                    isActive
+                                      ? "bg-[#587b43] font-semibold text-white"
+                                      : "text-gray-700 hover:bg-[#f1f5ec]"
+                                  }`}
+                                >
+                                  <span>{category.name}</span>
+
+                                  <ChevronRight
+                                    size={17}
+                                    className={
+                                      isActive
+                                        ? "text-white"
+                                        : "text-gray-400"
+                                    }
+                                  />
+                                </button>
+                              );
+                            })}
+
+                            {categories.length === 0 && (
+                              <p className="p-3 text-sm text-gray-500">
+                                No categories available.
+                              </p>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Subcategories panel */}
+                        <div className="w-full bg-[#fcfdfb] sm:w-1/2">
+                          <div className="border-b border-[#edf0e9] bg-[#f8faf5] px-4 py-3">
+                            <p className="text-xs font-bold uppercase tracking-wider text-gray-500">
+                              Subcategories
+                            </p>
+                          </div>
+
+                          <div className="max-h-64 overflow-y-auto p-2">
+
+                            {!activeCategoryId && (
+                              <div className="flex min-h-32 flex-col items-center justify-center px-3 text-center">
+                                <FolderTree
+                                  size={25}
+                                  className="mb-2 text-[#8ba17b]"
+                                />
+
+                                <p className="text-sm font-medium text-gray-500">
+                                  Select a main category
+                                </p>
+
+                                <p className="mt-1 text-xs text-gray-400">
+                                  Its subcategories will appear here.
+                                </p>
+                              </div>
+                            )}
+
+                            {activeCategoryId && loadingSubCategories && (
+                              <div className="flex min-h-32 items-center justify-center gap-2 text-sm text-gray-500">
+                                <LoaderCircle
+                                  size={18}
+                                  className="animate-spin"
+                                />
+                                Loading subcategories...
+                              </div>
+                            )}
+
+                            {activeCategoryId &&
+                              !loadingSubCategories &&
+                              subCategoryError && (
+                                <p className="p-3 text-sm text-red-600">
+                                  {subCategoryError}
+                                </p>
+                              )}
+
+                            {activeCategoryId &&
+                              !loadingSubCategories &&
+                              !subCategoryError &&
+                              subCategories.length === 0 && (
+                                <p className="p-3 text-sm text-gray-500">
+                                  No subcategories available for this category.
+                                </p>
+                              )}
+
+                            {!loadingSubCategories &&
+                              subCategories.map((subCategory) => {
+                                const isSelected =
+                                  form.subCategoryId ===
+                                  subCategory.id.toString();
+
+                                return (
+                                  <button
+                                    key={subCategory.id}
+                                    type="button"
+                                    onClick={() =>
+                                      handleSubCategorySelect(subCategory)
+                                    }
+                                    className={`flex w-full items-center justify-between rounded-lg px-3 py-3 text-left text-sm transition ${
+                                      isSelected
+                                        ? "bg-[#edf3e7] font-semibold text-[#466633]"
+                                        : "text-gray-700 hover:bg-[#f1f5ec]"
+                                    }`}
+                                  >
+                                    <span>{subCategory.name}</span>
+
+                                    {isSelected && (
+                                      <CheckCircle2
+                                        size={17}
+                                        className="text-[#587b43]"
+                                      />
+                                    )}
+                                  </button>
+                                );
+                              })}
+                          </div>
+                        </div>
+
+                      </div>
+                    )}
                   </div>
 
                   {categoryError && (
@@ -778,90 +949,20 @@ export default function AddProduct() {
                         Add a main category from Category Management first.
                       </p>
                     )}
-                </div>
 
-                {/* SUBCATEGORY DROPDOWN */}
-                {form.categoryId && (
-                  <div>
-                    <label
-                      htmlFor="subCategoryId"
-                      className="mb-2 block text-sm font-bold"
-                    >
-                      Subcategory <span className="text-red-500">*</span>
-                    </label>
+                  {/* Selected category information */}
+                  {selectedCategory && selectedSubCategory && (
+                    <div className="mt-3 rounded-xl border border-[#e2e9dc] bg-[#f4f8ef] p-4">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-[#63824d]">
+                        Selected product category
+                      </p>
 
-                    <div className="relative">
-                      <FolderTree
-                        size={18}
-                        className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8b9b80]"
-                      />
-
-                      <select
-                        id="subCategoryId"
-                        name="subCategoryId"
-                        value={form.subCategoryId}
-                        onChange={updateField}
-                        required
-                        disabled={
-                          loadingSubCategories ||
-                          subCategories.length === 0
-                        }
-                        className="w-full appearance-none rounded-xl border border-[#e0e6da] bg-[#fdfefc] py-3.5 pl-11 pr-4 text-sm outline-none transition focus:border-[#83a36a] focus:ring-4 focus:ring-[#83a36a]/10 disabled:cursor-not-allowed disabled:bg-gray-100"
-                      >
-                        <option value="">
-                          {loadingSubCategories
-                            ? "Loading subcategories..."
-                            : subCategories.length === 0
-                              ? "No subcategories available"
-                              : "Select subcategory"}
-                        </option>
-
-                        {subCategories.map((subCategory) => (
-                          <option
-                            key={subCategory.id}
-                            value={subCategory.id.toString()}
-                          >
-                            {subCategory.name}
-                          </option>
-                        ))}
-                      </select>
+                      <p className="mt-2 text-sm font-bold text-[#34472b]">
+                        {selectedCategory.name} → {selectedSubCategory.name}
+                      </p>
                     </div>
-
-                    {loadingSubCategories && (
-                      <p className="mt-2 text-xs text-gray-500">
-                        Loading subcategories for {selectedCategory?.name}...
-                      </p>
-                    )}
-
-                    {subCategoryError && (
-                      <p className="mt-2 text-xs text-red-600">
-                        {subCategoryError}
-                      </p>
-                    )}
-
-                    {!loadingSubCategories &&
-                      !subCategoryError &&
-                      subCategories.length === 0 && (
-                        <p className="mt-2 text-xs text-gray-500">
-                          No subcategories found for {selectedCategory?.name}.
-                          Add subcategories from Category Management first.
-                        </p>
-                      )}
-                  </div>
-                )}
-
-                {/* Selected category information */}
-                {selectedCategory && selectedSubCategory && (
-                  <div className="rounded-xl border border-[#e2e9dc] bg-[#f4f8ef] p-4">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-[#63824d]">
-                      Selected product category
-                    </p>
-
-                    <p className="mt-2 text-sm font-bold text-[#34472b]">
-                      {selectedCategory.name} → {selectedSubCategory.name}
-                    </p>
-                  </div>
-                )}
+                  )}
+                </div>
 
                 {/* Product image upload */}
                 <div>
@@ -966,8 +1067,8 @@ export default function AddProduct() {
                       submitting ||
                       loadingCategories ||
                       loadingSubCategories ||
-                      categories.length === 0 ||
-                      subCategories.length === 0
+                      !selectedCategory ||
+                      !selectedSubCategory
                     }
                     className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#587b43] px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#587b43]/15 transition hover:bg-[#466633] disabled:cursor-not-allowed disabled:opacity-60"
                   >

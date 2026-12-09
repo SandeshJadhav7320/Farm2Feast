@@ -35,6 +35,8 @@ public class ProductRequest {
 
     private MultipartFile image;
 
+    private Long subCategoryId;
+
     public ProductRequest() {}
 
     public String getName() {
@@ -83,5 +85,13 @@ public class ProductRequest {
 
     public void setImage(MultipartFile image) {
         this.image = image;
+    }
+
+    public Long getSubCategoryId() {
+        return subCategoryId;
+    }
+
+    public void setSubCategoryId(Long subCategoryId) {
+        this.subCategoryId = subCategoryId;
     }
 }
