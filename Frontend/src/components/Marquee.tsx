@@ -1,52 +1,79 @@
 
+import { Sparkles } from "lucide-react";
+
 const items = [
-  'Baked, Not Fried',
-  'High in Protein',
-  'Gluten-Free',
-  '100% Natural',
-  'No Artificial Colours',
-  'Sourced from Mithila',
-  'Perfect for Vrat',
-  'No Preservatives',
-  'Vegan Friendly',
-  'Rich in Calcium',
+  "Baked, Not Fried",
+  "High in Protein",
+  "Gluten-Free",
+  "100% Natural",
+  "No Artificial Colours",
+  "Sourced from Mithila",
+  "Perfect for Vrat",
+  "No Preservatives",
+  "Vegan Friendly",
+  "Rich in Calcium",
 ];
 
 export default function Marquee() {
   return (
-    <section
-      className="relative isolate w-full overflow-hidden border-y border-emerald-500/20 bg-[#07130d] py-5"
-      style={{ backgroundColor: '#07130d' }}
-    >
-      {/* Background glow */}
-      <div className="pointer-events-none absolute inset-0 -z-0 bg-gradient-to-r from-emerald-950/50 via-transparent to-emerald-950/50" />
+    <section className="relative isolate overflow-hidden border-y border-[#c9d8b9] bg-gradient-to-r from-[#e3edda] via-[#f8f3df] to-[#e3edda] py-5 sm:py-6">
+      {/* Soft background accents */}
+      <div className="pointer-events-none absolute inset-0 -z-10">
+        <div className="absolute -left-20 top-1/2 h-40 w-64 -translate-y-1/2 rounded-full bg-[#a8c797]/30 blur-[70px]" />
+        <div className="absolute -right-20 top-1/2 h-40 w-64 -translate-y-1/2 rounded-full bg-[#e8c878]/25 blur-[70px]" />
+      </div>
 
-      {/* Left fade */}
-      <div className="pointer-events-none absolute inset-y-0 left-0 z-20 w-12 bg-gradient-to-r from-[#07130d] to-transparent sm:w-24" />
+      {/* Edge fades */}
+      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-12 bg-gradient-to-r from-[#e3edda] to-transparent sm:w-28" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-12 bg-gradient-to-l from-[#e3edda] to-transparent sm:w-28" />
 
-      {/* Right fade */}
-      <div className="pointer-events-none absolute inset-y-0 right-0 z-20 w-12 bg-gradient-to-l from-[#07130d] to-transparent sm:w-24" />
-
-      {/* Marquee track */}
-      <div className="relative z-10 flex w-max animate-[marquee_30s_linear_infinite] whitespace-nowrap">
-        {[...items, ...items, ...items].map((item, index) => (
+      {/* Seamless marquee */}
+      <div className="marquee-track flex w-max">
+        {[0, 1].map((group) => (
           <div
-            key={index}
-            className="mx-5 flex shrink-0 items-center gap-4 text-sm font-semibold tracking-wide text-gray-200 sm:mx-7 sm:text-base"
+            key={group}
+            aria-hidden={group === 1}
+            className="flex shrink-0 items-center"
           >
-            <span>{item}</span>
-            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.7)]" />
+            {items.map((item, index) => (
+              <div
+                key={`${group}-${index}`}
+                className="mx-5 flex shrink-0 items-center gap-3 text-sm font-semibold tracking-wide text-[#244b32] sm:mx-8 sm:text-base"
+              >
+                <Sparkles className="h-4 w-4 text-[#bd8b32]" />
+                <span>{item}</span>
+                <span className="h-1.5 w-1.5 rounded-full bg-[#bd8b32] shadow-[0_0_10px_rgba(189,139,50,0.45)]" />
+              </div>
+            ))}
           </div>
         ))}
       </div>
 
       <style>{`
-        @keyframes marquee {
-          from {
-            transform: translateX(0);
+        .marquee-track {
+          animation: narayan-marquee 38s linear infinite;
+          will-change: transform;
+        }
+
+        .marquee-track:hover {
+          animation-play-state: paused;
+        }
+
+        @keyframes narayan-marquee {
+          from { transform: translateX(0); }
+          to { transform: translateX(-50%); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .marquee-track {
+            animation: none;
+            flex-wrap: wrap;
+            justify-content: center;
+            width: 100%;
           }
-          to {
-            transform: translateX(-33.333%);
+
+          .marquee-track > div[aria-hidden="true"] {
+            display: none;
           }
         }
       `}</style>

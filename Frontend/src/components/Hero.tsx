@@ -1,332 +1,608 @@
 
-import { Flame, Wheat, Leaf, ArrowRight, ShoppingBag } from "lucide-react";
+import {
+  Flame,
+  Wheat,
+  Leaf,
+  ArrowRight,
+  ShoppingBag,
+  Sparkles,
+  ShieldCheck,
+} from "lucide-react";
+
+import { motion } from "framer-motion";
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 35 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.8, ease: "easeOut" as const },
+  },
+};
+
+const stagger = {
+  hidden: {},
+  visible: {
+    transition: { staggerChildren: 0.15 },
+  },
+};
 
 export default function Hero() {
   return (
     <section
       id="home"
-      className="relative min-h-screen overflow-hidden bg-[#030906] text-white"
+      className="hero-fresh relative isolate min-h-[calc(100svh-76px)] overflow-hidden text-[#183D27]"
     >
-      {/* Background atmosphere */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_75%_45%,rgba(13,100,55,0.28),transparent_55%)]" />
+      {/* BACKGROUND BASE */}
 
-      <div className="absolute inset-0 bg-gradient-to-b from-[#06120b] via-[#030906] to-black" />
+      <div className="absolute inset-0 -z-30 bg-gradient-to-br from-[#F5F6E8] via-[#E8F1DB] to-[#D7E9C9]" />
 
-      {/* Background glow */}
-      <div className="absolute top-20 left-[-150px] h-[400px] w-[400px] rounded-full bg-emerald-600/10 blur-[120px]" />
-      <div className="absolute bottom-0 right-[-100px] h-[450px] w-[450px] rounded-full bg-yellow-600/10 blur-[130px]" />
+      {/* LARGE ANIMATED BACKGROUND GLOWS */}
 
-      {/* Small background particles */}
-      <div className="hero-particle hero-particle-one" />
-      <div className="hero-particle hero-particle-two" />
-      <div className="hero-particle hero-particle-three" />
-      <div className="hero-particle hero-particle-four" />
-      <div className="hero-particle hero-particle-five" />
+      <div className="hero-glow hero-glow-one" />
+      <div className="hero-glow hero-glow-two" />
+      <div className="hero-glow hero-glow-three" />
 
-      {/* Main content */}
-      <div className="relative z-10 mx-auto grid min-h-screen max-w-7xl items-center gap-8 px-6 pb-20 pt-28 lg:grid-cols-2 lg:gap-4">
+      {/* SOFT LIGHT EFFECT */}
+
+      <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_0%,rgba(255,255,255,0.85),transparent_65%)]" />
+
+      {/* DECORATIVE BOTANICAL SHAPES */}
+
+      <div className="hero-leaf hero-leaf-one">
+        <Leaf />
+      </div>
+
+      <div className="hero-leaf hero-leaf-two">
+        <Leaf />
+      </div>
+
+      <div className="hero-leaf hero-leaf-three">
+        <Leaf />
+      </div>
+
+      <div className="hero-leaf hero-leaf-four">
+        <Leaf />
+      </div>
+
+      {/* FLOATING PARTICLES */}
+
+      {Array.from({ length: 18 }).map((_, index) => (
+        <span
+          key={index}
+          className="hero-particle"
+          style={{
+            left: `${(index * 37 + 11) % 100}%`,
+            top: `${(index * 29 + 13) % 100}%`,
+            animationDelay: `${(index % 6) * 0.8}s`,
+            animationDuration: `${6 + (index % 5)}s`,
+          }}
+        />
+      ))}
+
+      {/* MAIN CONTENT */}
+
+      <div className="relative z-10 mx-auto grid min-h-[calc(100svh-76px)] max-w-7xl items-center gap-8 px-5 pb-20 pt-16 sm:px-8 lg:grid-cols-2 lg:gap-2 lg:px-10 lg:pt-10">
 
         {/* LEFT CONTENT */}
-        <div className="relative z-20 space-y-8 text-center lg:text-left">
 
-          {/* Label */}
-          <div className="inline-flex items-center gap-3 rounded-full border border-emerald-400/20 bg-emerald-950/60 px-5 py-3 text-sm text-emerald-300 shadow-[0_0_30px_rgba(16,185,129,0.08)] backdrop-blur-xl">
+        <motion.div
+          variants={stagger}
+          initial="hidden"
+          animate="visible"
+          className="relative z-20 space-y-7 text-center lg:text-left"
+        >
+
+          {/* BRAND BADGE */}
+
+          <motion.div
+            variants={fadeUp}
+            className="inline-flex items-center gap-2 rounded-full border border-[#6B9F45]/30 bg-white/65 px-5 py-2.5 text-sm font-semibold text-[#28613A] shadow-[0_5px_20px_rgba(45,90,40,0.07)] backdrop-blur-xl"
+          >
             <span className="relative flex h-2.5 w-2.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
-              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#6B9F45] opacity-50" />
+              <span className="relative h-2.5 w-2.5 rounded-full bg-[#6B9F45]" />
             </span>
+
+            <Leaf className="h-4 w-4 text-[#6B9F45]" />
+
             Straight from Mithila, Bihar
-          </div>
+          </motion.div>
 
-          {/* Heading */}
-          <h1 className="font-display text-5xl font-bold leading-[1.12] tracking-tight sm:text-6xl lg:text-7xl">
-            <span className="block text-white">
+          {/* MAIN HEADING */}
+
+          <motion.div variants={fadeUp}>
+            <h1 className="font-serif text-[43px] font-bold leading-[1.08] tracking-tight text-[#174D2B] sm:text-6xl lg:text-[68px] xl:text-[76px]">
               Bihar's Finest
-            </span>
 
-            <span className="hero-gold-text block">
-              Roasted
-            </span>
+              <span className="hero-gold-text block">
+                Roasted
+              </span>
 
-            <span className="hero-gold-text block">
-              Makhana.
-            </span>
-          </h1>
+              <span className="relative inline-block text-[#174D2B]">
+                Makhana
+                <span className="hero-heading-dot">.</span>
 
-          {/* Description */}
-          <p className="mx-auto max-w-xl text-base leading-8 text-gray-400 sm:text-lg lg:mx-0">
-            Discover the taste of premium Mithila fox nuts.
-            <strong className="text-emerald-300"> Baked, not fried.</strong>
-            Naturally delicious, protein-rich and carefully packed
-            fresh from Darbhanga.
-          </p>
+                <motion.span
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{ delay: 1.1, duration: 0.8 }}
+                  className="absolute -bottom-2 left-0 h-1.5 w-full origin-left rounded-full bg-gradient-to-r from-[#6B9F45] via-[#E8B83F] to-transparent"
+                />
+              </span>
+            </h1>
+          </motion.div>
 
-          {/* Buttons */}
-          <div className="flex flex-wrap items-center justify-center gap-4 lg:justify-start">
+          {/* DESCRIPTION */}
 
-            <a
+          <motion.p
+            variants={fadeUp}
+            className="mx-auto max-w-xl text-[15px] leading-8 text-[#617365] sm:text-lg lg:mx-0"
+          >
+            Discover the authentic taste of premium Mithila fox nuts.
+
+            <strong className="font-bold text-[#28613A]">
+              {" "}Baked, not fried.
+            </strong>
+
+            Naturally delicious, protein-rich and carefully packed fresh
+            from Darbhanga.
+          </motion.p>
+
+          {/* CTA BUTTONS */}
+
+          <motion.div
+            variants={fadeUp}
+            className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 lg:justify-start"
+          >
+
+            <motion.a
               href="#products"
-              className="hero-primary-button group inline-flex items-center gap-3 rounded-full px-8 py-4 font-semibold text-black transition-all duration-300"
+              whileHover={{ y: -5, scale: 1.03 }}
+              whileTap={{ scale: 0.96 }}
+              className="group flex items-center gap-3 rounded-full bg-[#174D2B] px-7 py-4 text-sm font-bold text-white shadow-[0_12px_30px_rgba(23,77,43,0.22)] transition-all hover:bg-[#27643A] sm:px-8 sm:text-base"
             >
-              <ShoppingBag size={19} />
+              <ShoppingBag className="h-5 w-5" />
+
               Shop Makhana
-              <ArrowRight
-                size={18}
-                className="transition-transform duration-300 group-hover:translate-x-1"
-              />
-            </a>
 
-            <a
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </motion.a>
+
+            <motion.a
               href="#b2b"
-              className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-8 py-4 font-semibold text-white backdrop-blur-lg transition-all duration-300 hover:border-emerald-400/60 hover:bg-emerald-500/10"
+              whileHover={{ y: -5, scale: 1.03 }}
+              whileTap={{ scale: 0.96 }}
+              className="flex items-center gap-2 rounded-full border border-[#174D2B]/25 bg-white/60 px-7 py-4 text-sm font-bold text-[#174D2B] shadow-sm backdrop-blur-lg transition-all hover:border-[#6B9F45] hover:bg-white sm:px-8 sm:text-base"
             >
+              <Wheat className="h-5 w-5" />
+
               Bulk / B2B Orders
-            </a>
+            </motion.a>
 
-          </div>
+          </motion.div>
 
-          {/* Quality badges */}
-          <div className="flex flex-wrap justify-center gap-6 pt-5 lg:justify-start">
+          {/* QUALITY BADGES */}
+
+          <motion.div
+            variants={fadeUp}
+            className="flex flex-wrap justify-center gap-x-6 gap-y-4 border-t border-[#174D2B]/10 pt-7 lg:justify-start"
+          >
 
             {[
-              { icon: Flame, label: "Baked, not fried" },
-              { icon: Wheat, label: "High protein" },
-              { icon: Leaf, label: "Gluten free" },
+              {
+                icon: Flame,
+                label: "Baked, not fried",
+              },
+              {
+                icon: Wheat,
+                label: "High protein",
+              },
+              {
+                icon: Leaf,
+                label: "Gluten free",
+              },
             ].map((item) => {
               const Icon = item.icon;
 
               return (
                 <div
                   key={item.label}
-                  className="flex items-center gap-3 text-sm text-gray-300"
+                  className="flex items-center gap-2.5"
                 >
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full border border-emerald-400/20 bg-emerald-500/10 text-emerald-300">
-                    <Icon size={18} />
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#568A3D] shadow-[0_4px_15px_rgba(23,77,43,0.08)]">
+                    <Icon size={19} />
                   </span>
 
-                  {item.label}
+                  <span className="text-xs font-semibold text-[#536957] sm:text-sm">
+                    {item.label}
+                  </span>
                 </div>
               );
             })}
 
+          </motion.div>
+        </motion.div>
+
+        {/* RIGHT SIDE PRODUCT VISUAL */}
+
+        <motion.div
+          initial={{ opacity: 0, scale: 0.85, x: 40 }}
+          animate={{ opacity: 1, scale: 1, x: 0 }}
+          transition={{
+            duration: 1,
+            delay: 0.2,
+            ease: "easeOut",
+          }}
+          className="relative flex min-h-[390px] items-center justify-center sm:min-h-[540px] lg:min-h-[650px]"
+        >
+
+          {/* DECORATIVE GREEN CIRCLE */}
+
+          <div className="absolute h-[290px] w-[290px] rounded-full bg-[#6B9F45]/15 blur-[65px] sm:h-[470px] sm:w-[470px]" />
+
+          {/* LARGE BACKGROUND CIRCLE */}
+
+          <div className="absolute h-[290px] w-[290px] rounded-full border border-white/70 bg-gradient-to-br from-[#FFFFFF]/80 via-[#DDEACD]/50 to-[#A9C68C]/35 shadow-[inset_0_0_50px_rgba(255,255,255,0.6),0_25px_70px_rgba(57,104,48,0.12)] sm:h-[450px] sm:w-[450px] lg:h-[500px] lg:w-[500px]" />
+
+          {/* ROTATING ORBIT */}
+
+          <div className="hero-orbit absolute h-[340px] w-[340px] rounded-full border border-dashed border-[#6B9F45]/40 sm:h-[520px] sm:w-[520px] lg:h-[570px] lg:w-[570px]">
+            <span className="absolute left-1/2 top-0 h-3 w-3 -translate-x-1/2 rounded-full bg-[#E8B83F] shadow-[0_0_18px_5px_rgba(232,184,63,0.4)]" />
           </div>
-        </div>
 
-        {/* RIGHT SIDE - CIRCULAR VIDEO */}
-        <div className="relative flex min-h-[440px] items-center justify-center lg:min-h-[650px]">
+          {/* SECOND ORBIT */}
 
-          {/* Outer glow */}
-          <div className="absolute h-[320px] w-[320px] rounded-full bg-emerald-500/20 blur-[100px] sm:h-[480px] sm:w-[480px]" />
+          <div className="hero-orbit-reverse absolute h-[310px] w-[310px] rounded-full border border-[#FFFFFF]/80 sm:h-[480px] sm:w-[480px] lg:h-[530px] lg:w-[530px]" />
 
-          {/* Rotating outer ring */}
-          <div className="hero-orbit absolute h-[390px] w-[390px] rounded-full border border-emerald-400/20 sm:h-[550px] sm:w-[550px]" />
+          {/* VIDEO CONTAINER */}
 
-          {/* Second decorative ring */}
-          <div className="hero-orbit-reverse absolute h-[340px] w-[340px] rounded-full border border-dashed border-yellow-500/20 sm:h-[490px] sm:w-[490px]" />
-
-          {/* Small orbiting light */}
-          <div className="hero-orbit absolute h-[390px] w-[390px] sm:h-[550px] sm:w-[550px]">
-            <span className="absolute left-1/2 top-0 h-3 w-3 -translate-x-1/2 rounded-full bg-yellow-300 shadow-[0_0_20px_5px_rgba(250,204,21,0.5)]" />
-          </div>
-
-          {/* Circular video container */}
-          <div className="hero-video-float relative z-10 h-[310px] w-[310px] overflow-hidden rounded-full border border-emerald-300/30 bg-[#07140c] shadow-[0_0_70px_rgba(16,185,129,0.22),0_0_150px_rgba(16,185,129,0.10)] sm:h-[440px] sm:w-[440px] lg:h-[480px] lg:w-[480px]">
+          <motion.div
+            animate={{ y: [0, -12, 0] }}
+            transition={{
+              duration: 6,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }}
+            className="relative z-10 h-[275px] w-[275px] overflow-hidden rounded-full border-[7px] border-white/90 bg-[#174D2B] shadow-[0_25px_70px_rgba(23,77,43,0.24)] sm:h-[405px] sm:w-[405px] sm:border-[10px] lg:h-[440px] lg:w-[440px]"
+          >
 
             <video
-              className="h-full w-full rounded-full object-cover"
+              className="h-full w-full object-cover"
               src="/videos/hero-makhana.mp4"
               autoPlay
               muted
               loop
               playsInline
               preload="metadata"
-              aria-label="Cinematic Makhana product video"
+              aria-label="Premium Mithila Makhana product video"
             />
 
-            {/* Circular inner glow */}
-            <div className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-tr from-emerald-950/30 via-transparent to-yellow-100/10" />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#174D2B]/25 via-transparent to-[#F7E9B6]/20" />
 
-            {/* Video edge highlight */}
-            <div className="pointer-events-none absolute inset-0 rounded-full border border-white/10" />
-          </div>
+            <div className="pointer-events-none absolute inset-0 rounded-full border border-white/40" />
+          </motion.div>
 
-          {/* Floating price card */}
-          <div className="hero-card-float absolute right-0 top-[12%] z-20 rounded-2xl border border-yellow-400/20 bg-[#101b13]/85 p-4 shadow-2xl backdrop-blur-xl sm:right-[-10px]">
+          {/* PRICE CARD */}
 
-            <p className="text-xs text-gray-400">
+          <motion.div
+            animate={{ y: [0, -12, 0], rotate: [0, 1, 0] }}
+            transition={{
+              duration: 5,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }}
+            className="absolute right-0 top-[8%] z-20 rounded-2xl border border-white/80 bg-white/90 p-4 shadow-[0_15px_40px_rgba(23,77,43,0.14)] backdrop-blur-xl sm:right-[-8px] sm:p-5"
+          >
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-[#849083]">
               Starting from
             </p>
 
-            <p className="text-3xl font-bold text-yellow-400">
+            <p className="font-serif text-3xl font-bold text-[#174D2B] sm:text-4xl">
               ₹249
             </p>
 
-            <p className="text-xs text-gray-500 line-through">
+            <p className="text-xs text-gray-400 line-through">
               ₹379
             </p>
 
-          </div>
+            <span className="mt-1 inline-block rounded-full bg-[#EAF3DF] px-2 py-1 text-[9px] font-bold text-[#4C8337]">
+              Premium Quality
+            </span>
+          </motion.div>
 
-          {/* Floating quality card */}
-          <div className="hero-card-float-reverse absolute bottom-[12%] left-0 z-20 rounded-2xl border border-emerald-400/20 bg-[#101b13]/85 px-5 py-4 shadow-2xl backdrop-blur-xl sm:left-[-10px]">
+          {/* NATURAL QUALITY CARD */}
+
+          <motion.div
+            animate={{ y: [0, 12, 0] }}
+            transition={{
+              duration: 5.5,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }}
+            className="absolute bottom-[8%] left-0 z-20 rounded-2xl border border-white/80 bg-white/90 px-4 py-4 shadow-[0_15px_40px_rgba(23,77,43,0.13)] backdrop-blur-xl sm:left-[-8px] sm:px-5 sm:py-5"
+          >
 
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-300">
-                <Leaf size={21} />
+
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#EAF3DF] text-[#568A3D]">
+                <ShieldCheck size={23} />
               </div>
 
               <div>
-                <p className="font-semibold text-white">
+                <p className="text-sm font-bold text-[#174D2B]">
                   100% Natural
                 </p>
 
-                <p className="text-xs text-gray-400">
+                <p className="text-[10px] text-[#758477] sm:text-xs">
                   Premium Mithila Makhana
                 </p>
               </div>
+
             </div>
+          </motion.div>
 
-          </div>
+          {/* SMALL DECORATIVE BADGE */}
+
+          <motion.div
+            animate={{ rotate: [0, 10, -10, 0], y: [0, -7, 0] }}
+            transition={{
+              duration: 7,
+              repeat: Infinity,
+            }}
+            className="absolute bottom-[23%] right-[2%] z-20 hidden h-16 w-16 items-center justify-center rounded-full border border-white bg-[#F8E9B9] text-[#8A681D] shadow-lg sm:flex"
+          >
+            <Sparkles size={25} />
+          </motion.div>
+
+        </motion.div>
+      </div>
+
+      {/* BOTTOM TRUST STRIP */}
+
+      <div className="relative z-20 border-y border-[#174D2B]/10 bg-white/40 py-4 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-7 gap-y-3 px-5 text-xs font-semibold text-[#45664A] sm:gap-x-10 sm:text-sm">
+
+          <span className="flex items-center gap-2">
+            <Leaf size={16} className="text-[#6B9F45]" />
+            100% Natural
+          </span>
+
+          <span className="hidden text-[#B6C6A9] sm:inline">•</span>
+
+          <span className="flex items-center gap-2">
+            <Flame size={16} className="text-[#D89B35]" />
+            Baked, Not Fried
+          </span>
+
+          <span className="hidden text-[#B6C6A9] sm:inline">•</span>
+
+          <span className="flex items-center gap-2">
+            <Wheat size={16} className="text-[#6B9F45]" />
+            High in Protein
+          </span>
+
+          <span className="hidden text-[#B6C6A9] sm:inline">•</span>
+
+          <span className="flex items-center gap-2">
+            <ShieldCheck size={16} className="text-[#6B9F45]" />
+            Quality Assured
+          </span>
 
         </div>
       </div>
 
-      {/* Bottom scroll indicator */}
-      <div className="absolute bottom-7 left-1/2 z-20 -translate-x-1/2 text-center">
-        <div className="mx-auto mb-2 h-9 w-6 rounded-full border border-emerald-400/40 p-1">
-          <div className="mx-auto h-2 w-1 rounded-full bg-emerald-300 animate-bounce" />
+      {/* SCROLL INDICATOR */}
+
+      <motion.div
+        animate={{ y: [0, 8, 0] }}
+        transition={{
+          duration: 1.8,
+          repeat: Infinity,
+          ease: "easeInOut",
+        }}
+        className="absolute bottom-[85px] left-1/2 z-20 hidden -translate-x-1/2 flex-col items-center gap-2 lg:flex"
+      >
+        <div className="h-8 w-5 rounded-full border border-[#174D2B]/30 p-1">
+          <div className="mx-auto h-2 w-1 rounded-full bg-[#568A3D]" />
         </div>
 
-        <p className="text-[10px] uppercase tracking-[0.3em] text-gray-500">
-          Scroll to explore
-        </p>
-      </div>
+        <span className="text-[9px] font-semibold uppercase tracking-[0.25em] text-[#71866F]">
+          Explore More
+        </span>
+      </motion.div>
 
-      {/* Animation styles */}
+      {/* ANIMATION CSS */}
+
       <style>{`
+        .hero-glow {
+          position: absolute;
+          z-index: -20;
+          border-radius: 9999px;
+          filter: blur(85px);
+          pointer-events: none;
+          animation: glowMovement 12s ease-in-out infinite alternate;
+        }
+
+        .hero-glow-one {
+          width: 400px;
+          height: 400px;
+          top: -100px;
+          left: -100px;
+          background: rgba(112, 160, 77, 0.22);
+        }
+
+        .hero-glow-two {
+          width: 500px;
+          height: 500px;
+          right: -150px;
+          top: 10%;
+          background: rgba(232, 184, 63, 0.18);
+          animation-delay: 2s;
+        }
+
+        .hero-glow-three {
+          width: 350px;
+          height: 350px;
+          bottom: -150px;
+          left: 35%;
+          background: rgba(60, 125, 65, 0.15);
+          animation-delay: 4s;
+        }
+
+        .hero-leaf {
+          position: absolute;
+          z-index: -5;
+          color: rgba(72, 125, 55, 0.16);
+          pointer-events: none;
+        }
+
+        .hero-leaf svg {
+          width: 100%;
+          height: 100%;
+          stroke-width: 1;
+        }
+
+        .hero-leaf-one {
+          width: 85px;
+          height: 85px;
+          left: 3%;
+          top: 18%;
+          animation: leafFloat 9s ease-in-out infinite;
+        }
+
+        .hero-leaf-two {
+          width: 110px;
+          height: 110px;
+          right: 5%;
+          bottom: 16%;
+          animation: leafFloat 11s ease-in-out infinite reverse;
+        }
+
+        .hero-leaf-three {
+          width: 65px;
+          height: 65px;
+          right: 43%;
+          top: 10%;
+          animation: leafFloat 8s ease-in-out infinite;
+          animation-delay: 2s;
+        }
+
+        .hero-leaf-four {
+          width: 75px;
+          height: 75px;
+          left: 35%;
+          bottom: 10%;
+          animation: leafFloat 10s ease-in-out infinite reverse;
+        }
+
+        .hero-particle {
+          position: absolute;
+          z-index: -2;
+          width: 5px;
+          height: 5px;
+          border-radius: 50%;
+          background: #D9B64C;
+          box-shadow: 0 0 12px rgba(217,182,76,0.45);
+          opacity: 0.45;
+          pointer-events: none;
+          animation: particleFloat 8s ease-in-out infinite;
+        }
+
         .hero-gold-text {
           background: linear-gradient(
             110deg,
-            #b8862b,
-            #ffe6a0,
-            #d6a13b,
-            #fff0bb,
-            #b8862b
+            #9A7022 0%,
+            #D6A13B 25%,
+            #F1D68A 48%,
+            #B8862B 70%,
+            #E3BB5D 100%
           );
           background-size: 250% auto;
           -webkit-background-clip: text;
           background-clip: text;
           color: transparent;
-          animation: goldShimmer 6s linear infinite;
+          animation: goldShimmer 7s linear infinite;
         }
 
-        .hero-primary-button {
-          background: linear-gradient(110deg, #d6a13b, #ffe6a0, #c18a28);
-          box-shadow: 0 0 35px rgba(214,161,59,0.2);
-        }
-
-        .hero-primary-button:hover {
-          box-shadow: 0 0 45px rgba(214,161,59,0.4);
-          transform: translateY(-4px);
+        .hero-heading-dot {
+          color: #D6A13B;
         }
 
         .hero-orbit {
-          animation: orbitSpin 24s linear infinite;
+          animation: orbitSpin 35s linear infinite;
         }
 
         .hero-orbit-reverse {
-          animation: orbitSpin 32s linear infinite reverse;
+          animation: orbitSpin 45s linear infinite reverse;
         }
 
-        .hero-video-float {
-          animation: videoFloat 6s ease-in-out infinite;
+        @keyframes glowMovement {
+          0% {
+            transform: translate(0, 0) scale(1);
+          }
+          50% {
+            transform: translate(35px, 25px) scale(1.12);
+          }
+          100% {
+            transform: translate(-25px, -20px) scale(0.95);
+          }
         }
 
-        .hero-card-float {
-          animation: cardFloat 5s ease-in-out infinite;
+        @keyframes leafFloat {
+          0%, 100% {
+            transform: translateY(0) rotate(-12deg);
+          }
+          50% {
+            transform: translateY(-25px) rotate(12deg);
+          }
         }
 
-        .hero-card-float-reverse {
-          animation: cardFloat 6s ease-in-out infinite reverse;
-        }
-
-        .hero-particle {
-          position: absolute;
-          width: 5px;
-          height: 5px;
-          border-radius: 50%;
-          background: #d6a13b;
-          box-shadow: 0 0 15px 3px rgba(214,161,59,0.4);
-          animation: particleMove 8s ease-in-out infinite;
-        }
-
-        .hero-particle-one {
-          top: 22%;
-          left: 48%;
-        }
-
-        .hero-particle-two {
-          top: 65%;
-          left: 8%;
-          animation-delay: 2s;
-        }
-
-        .hero-particle-three {
-          top: 18%;
-          right: 12%;
-          animation-delay: 3s;
-        }
-
-        .hero-particle-four {
-          bottom: 15%;
-          right: 35%;
-          animation-delay: 1s;
-        }
-
-        .hero-particle-five {
-          top: 45%;
-          left: 55%;
-          animation-delay: 4s;
+        @keyframes particleFloat {
+          0%, 100% {
+            transform: translate3d(0, 0, 0);
+            opacity: 0.25;
+          }
+          50% {
+            transform: translate3d(12px, -30px, 0);
+            opacity: 0.85;
+          }
         }
 
         @keyframes goldShimmer {
-          to { background-position: 250% center; }
+          to {
+            background-position: 250% center;
+          }
         }
 
         @keyframes orbitSpin {
-          to { transform: rotate(360deg); }
-        }
-
-        @keyframes videoFloat {
-          0%, 100% { transform: translateY(0) scale(1); }
-          50% { transform: translateY(-12px) scale(1.015); }
-        }
-
-        @keyframes cardFloat {
-          0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-13px); }
-        }
-
-        @keyframes particleMove {
-          0%, 100% {
-            transform: translate3d(0, 0, 0);
-            opacity: 0.35;
+          to {
+            transform: rotate(360deg);
           }
-          50% {
-            transform: translate3d(15px, -35px, 0);
-            opacity: 1;
+        }
+
+        @media (max-width: 640px) {
+          .hero-leaf-one {
+            left: -25px;
+          }
+
+          .hero-leaf-two {
+            right: -20px;
+          }
+
+          .hero-glow {
+            filter: blur(65px);
           }
         }
 
         @media (prefers-reduced-motion: reduce) {
+          .hero-glow,
+          .hero-leaf,
+          .hero-particle,
           .hero-gold-text,
           .hero-orbit,
-          .hero-orbit-reverse,
-          .hero-video-float,
-          .hero-card-float,
-          .hero-card-float-reverse,
-          .hero-particle {
-            animation: none;
+          .hero-orbit-reverse {
+            animation: none !important;
           }
         }
       `}</style>

@@ -1,5 +1,7 @@
 
 import { useState, useEffect, useRef } from "react";
+import type { KeyboardEvent } from "react";
+
 import {
   Send,
   X,
@@ -34,31 +36,41 @@ export default function AIChatWindow({
 
   const recognitionRef = useRef<any>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
 
-  // Auto-scroll to latest message
+  // Scroll to the latest message
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({
       behavior: "smooth",
+      block: "end",
     });
-  }, [messages, isLoading]);
+  }, [messages, isLoading, error]);
 
-  // Cleanup speech recognition
+  // Stop microphone when component is closed
   useEffect(() => {
     return () => {
       recognitionRef.current?.abort();
     };
   }, []);
 
-  // Send message
+  // Send chat message
   const handleSend = async () => {
     const message = input.trim();
 
     if (!message || isLoading) return;
 
+    if (recognitionRef.current) {
+      recognitionRef.current.stop();
+    }
+
     setInput("");
     setVoiceError("");
 
-    await sendMessage(message);
+    try {
+      await sendMessage(message);
+    } catch (err) {
+      console.error("Chat message failed:", err);
+    }
   };
 
   // Voice input
@@ -71,12 +83,11 @@ export default function AIChatWindow({
 
     if (!SpeechRecognition) {
       setVoiceError(
-        "Voice recognition is not supported in this browser. Please use Google Chrome."
+        "Voice recognition is not supported. Please use Google Chrome."
       );
       return;
     }
 
-    // Stop listening
     if (isListening) {
       recognitionRef.current?.stop();
       setIsListening(false);
@@ -100,7 +111,7 @@ export default function AIChatWindow({
     recognition.onresult = (event: any) => {
       const transcript = event.results[0][0].transcript;
 
-      setInput((previous) =>
+      setInput((previous: string) =>
         previous.trim()
           ? `${previous.trim()} ${transcript}`
           : transcript
@@ -110,30 +121,23 @@ export default function AIChatWindow({
     recognition.onerror = (event: any) => {
       console.error("Speech Recognition Error:", event.error);
 
-      if (
-        event.error === "not-allowed" ||
-        event.error === "service-not-allowed"
-      ) {
-        setVoiceError(
-          "Microphone permission denied. Please allow microphone access."
-        );
-      } else if (event.error === "no-speech") {
-        setVoiceError(
-          "No speech detected. Please try speaking again."
-        );
-      } else if (event.error === "audio-capture") {
-        setVoiceError(
-          "No microphone detected. Check your microphone connection."
-        );
-      } else if (event.error === "network") {
-        setVoiceError(
-          "Speech recognition network error. Check your internet connection."
-        );
-      } else {
-        setVoiceError(
+      const errors: Record<string, string> = {
+        "not-allowed":
+          "Microphone permission denied. Please allow microphone access.",
+        "service-not-allowed":
+          "Microphone permission denied. Please allow microphone access.",
+        "no-speech":
+          "No speech detected. Please try speaking again.",
+        "audio-capture":
+          "No microphone detected. Check your microphone connection.",
+        network:
+          "Speech recognition network error. Check your internet connection.",
+      };
+
+      setVoiceError(
+        errors[event.error] ||
           `Speech recognition error: ${event.error}`
-        );
-      }
+      );
 
       setIsListening(false);
     };
@@ -146,16 +150,18 @@ export default function AIChatWindow({
       recognition.start();
     } catch (err) {
       console.error("Unable to start speech recognition:", err);
+
       setIsListening(false);
+
       setVoiceError(
         "Unable to start voice recognition. Please try again."
       );
     }
   };
 
-  // Enter to send, Shift + Enter for new line
+  // Enter to send, Shift + Enter for a new line
   const handleKeyDown = (
-    event: React.KeyboardEvent<HTMLTextAreaElement>
+    event: KeyboardEvent<HTMLTextAreaElement>
   ) => {
     if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
@@ -164,17 +170,18 @@ export default function AIChatWindow({
   };
 
   return (
-    <div className="ai-chat-window fixed bottom-24 right-6 z-50 flex h-[560px] w-[380px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-gray-500/20 bg-[#030906] shadow-2xl shadow-black/50">
+    <div
+      className="ai-chat-window pointer-events-auto fixed bottom-24 right-6 z-[9999] flex h-[560px] min-h-0 w-[380px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-gray-500/20 bg-[#030906] shadow-2xl shadow-black/50"
+      style={{ pointerEvents: "auto" }}
+    >
+      {/* Header */}
+      <div className="relative shrink-0 overflow-hidden border-b border-gray-500/20 bg-gradient-to-r from-[#252a2e] via-[#343a40] to-[#454b50] px-4 py-4 text-white">
 
-      {/* Chat Header */}
-      <div className="relative overflow-hidden border-b border-gray-500/20 bg-gradient-to-r from-[#252a2e] via-[#343a40] to-[#454b50] px-4 py-4 text-white">
-
-        <div className="absolute -right-8 -top-10 h-32 w-32 rounded-full bg-gray-300/15 blur-xl" />
+        <div className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full bg-gray-300/15 blur-xl" />
 
         <div className="relative flex items-center justify-between">
 
           <div className="flex items-center gap-3">
-
             <div className="rounded-2xl border border-white/20 bg-white/15 p-2.5 shadow-inner">
               <Sparkles size={23} />
             </div>
@@ -192,13 +199,13 @@ export default function AIChatWindow({
                 </p>
               </div>
             </div>
-
           </div>
 
           <button
+            type="button"
             onClick={onClose}
             aria-label="Close chat"
-            className="rounded-full p-2 transition hover:rotate-90 hover:bg-white/20"
+            className="relative z-10 cursor-pointer rounded-full p-2 text-white transition hover:rotate-90 hover:bg-white/20"
           >
             <X size={20} />
           </button>
@@ -207,7 +214,17 @@ export default function AIChatWindow({
       </div>
 
       {/* Chat Messages */}
-      <div className="flex-1 space-y-4 overflow-y-auto bg-gradient-to-b from-[#101418] to-[#030906] p-3">
+      <div
+        ref={messagesContainerRef}
+        tabIndex={0}
+        className="min-h-0 flex-1 space-y-4 overflow-x-hidden overflow-y-auto overscroll-contain bg-gradient-to-b from-[#101418] to-[#030906] p-3"
+        style={{
+          pointerEvents: "auto",
+          touchAction: "pan-y",
+          scrollbarWidth: "thin",
+          scrollbarColor: "#6b7280 #101418",
+        }}
+      >
 
         {/* Welcome Message */}
         {messages.length === 0 && (
@@ -224,9 +241,9 @@ export default function AIChatWindow({
             </div>
 
             <p className="text-sm leading-relaxed text-gray-300">
-              Hello! I can help you discover delicious Makhana products,
-              check availability, track your orders and answer your
-              shopping questions.
+              Hello! I can help you discover delicious Makhana
+              products, check availability, track your orders,
+              and answer your shopping questions.
             </p>
 
             <div className="mt-4 rounded-xl border border-gray-400/15 bg-white/[0.04] p-3">
@@ -235,7 +252,7 @@ export default function AIChatWindow({
               </p>
 
               <p className="mt-1 text-xs text-gray-400">
-                Try asking: "Show me spicy Makhana products."
+                Try asking: "Show me available Makhana products."
               </p>
             </div>
 
@@ -244,7 +261,6 @@ export default function AIChatWindow({
 
         {/* Messages */}
         {messages.map((message) => (
-
           <div
             key={message.id}
             className={`flex flex-col ${
@@ -254,7 +270,6 @@ export default function AIChatWindow({
             }`}
           >
 
-            {/* Message Bubble */}
             <div className="flex max-w-[90%] items-start gap-2">
 
               {message.role === "assistant" && (
@@ -279,7 +294,6 @@ export default function AIChatWindow({
             {message.role === "assistant" &&
               message.products &&
               message.products.length > 0 && (
-
                 <div className="mt-3 w-full pl-9">
 
                   <div className="mb-2 flex items-center gap-2">
@@ -308,10 +322,9 @@ export default function AIChatWindow({
               )}
 
           </div>
-
         ))}
 
-        {/* Loading Indicator */}
+        {/* Loading */}
         {isLoading && (
           <div className="flex animate-pulse items-center gap-2 text-sm text-gray-400">
 
@@ -331,7 +344,7 @@ export default function AIChatWindow({
           </div>
         )}
 
-        {/* Error Message */}
+        {/* API Error */}
         {error && (
           <div className="animate-[fadeInUp_0.3s_ease-out_both] rounded-xl border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-300">
             {error}
@@ -342,11 +355,12 @@ export default function AIChatWindow({
 
       </div>
 
-      {/* Message Input Footer */}
-      <div className="border-t border-gray-500/20 bg-[#101418] p-3">
+      {/* Input Footer */}
+      <div className="relative z-10 shrink-0 border-t border-gray-500/20 bg-[#101418] p-3">
 
         <div className="flex items-end gap-2 rounded-2xl border border-white/10 bg-[#252a2e] p-1.5 transition-all duration-200 focus-within:border-gray-400/50 focus-within:ring-2 focus-within:ring-gray-400/10">
 
+          {/* Text Input */}
           <textarea
             value={input}
             onChange={(event) => setInput(event.target.value)}
@@ -354,10 +368,19 @@ export default function AIChatWindow({
             placeholder="Ask me anything..."
             rows={1}
             disabled={isLoading}
-            className="max-h-28 min-h-10 flex-1 resize-none bg-transparent px-3 py-2.5 text-sm text-white caret-gray-300 outline-none placeholder:text-gray-500 disabled:opacity-50"
+            spellCheck={true}
+            className="min-h-10 max-h-28 flex-1 resize-none cursor-text select-text overflow-y-auto bg-transparent px-3 py-2.5 text-sm outline-none placeholder:text-gray-500 disabled:opacity-50"
+            style={{
+              color: "#ffffff",
+              caretColor: "#ffffff",
+              WebkitTextFillColor: "#ffffff",
+              backgroundColor: "transparent",
+              pointerEvents: "auto",
+              userSelect: "text",
+            }}
           />
 
-          {/* Microphone Button */}
+          {/* Microphone */}
           <button
             type="button"
             onClick={handleVoiceInput}
@@ -368,7 +391,7 @@ export default function AIChatWindow({
             title={
               isListening ? "Stop listening" : "Speak your message"
             }
-            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-sm transition duration-200 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 ${
+            className={`flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl text-white shadow-sm transition duration-200 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 ${
               isListening
                 ? "animate-pulse bg-red-600 hover:bg-red-700"
                 : "bg-gray-600 hover:scale-105 hover:bg-gray-500"
@@ -381,26 +404,25 @@ export default function AIChatWindow({
             )}
           </button>
 
-          {/* Send Button */}
+          {/* Send */}
           <button
+            type="button"
             onClick={handleSend}
             disabled={!input.trim() || isLoading}
             aria-label="Send message"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm transition duration-200 hover:scale-105 hover:bg-emerald-500 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm transition duration-200 hover:scale-105 hover:bg-emerald-500 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Send size={18} />
           </button>
 
         </div>
 
-        {/* Voice Recognition Status */}
         {isListening && (
           <p className="mt-2 text-center text-xs font-medium text-emerald-400">
             🎙 Listening... Speak in English
           </p>
         )}
 
-        {/* Voice Error */}
         {voiceError && (
           <p className="mt-2 text-center text-xs text-red-400">
             {voiceError}
@@ -412,7 +434,6 @@ export default function AIChatWindow({
         </p>
 
       </div>
-
     </div>
   );
 }

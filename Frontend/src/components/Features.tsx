@@ -6,147 +6,281 @@ import {
   ShieldCheck,
   Sparkles,
   HeartPulse,
-} from 'lucide-react';
+  ArrowUpRight,
+} from "lucide-react";
 
-import Reveal from '@/components/Reveal';
+import {
+  motion,
+  useReducedMotion,
+} from "framer-motion";
 
 const features = [
   {
     icon: Flame,
-    title: 'Baked, Not Fried',
+    title: "Baked, Not Fried",
     description:
-      'Slow-baked at controlled temperatures to preserve nutrients. Zero oil, zero guilt — just pure crunch.',
-    color: 'from-emerald-400 to-emerald-600',
+      "Carefully baked for a delicious crunch. Enjoy a satisfying snack without the need for deep frying.",
+    color: "from-[#e5a04b] to-[#c87836]",
+    glow: "rgba(229,160,75,0.35)",
   },
   {
     icon: Wheat,
-    title: 'High in Protein',
+    title: "Naturally Nutritious",
     description:
-      'Makhana is naturally rich in protein and calcium. A superfood snack that fuels your body right.',
-    color: 'from-amber-400 to-yellow-600',
+      "Makhana naturally contains protein and minerals, making it a great addition to a balanced diet.",
+    color: "from-[#d9b65f] to-[#ad8437]",
+    glow: "rgba(217,182,95,0.35)",
   },
   {
     icon: Leaf,
-    title: 'Naturally Gluten-Free',
+    title: "Gluten-Free Goodness",
     description:
-      '100% gluten-free and vegan. Safe for everyone, perfect for fasting days and clean eating.',
-    color: 'from-green-400 to-emerald-600',
+      "A naturally gluten-free snack that fits beautifully into a variety of eating preferences.",
+    color: "from-[#82a978] to-[#477b50]",
+    glow: "rgba(130,169,120,0.35)",
   },
   {
     icon: ShieldCheck,
-    title: 'No Artificial Colours',
+    title: "Quality You Can Trust",
     description:
-      'No preservatives, no artificial flavours, no shortcuts. Just real ingredients from nature.',
-    color: 'from-teal-400 to-emerald-700',
+      "We focus on careful sourcing, quality checks and thoughtful packaging in every batch.",
+    color: "from-[#6ca99a] to-[#39796a]",
+    glow: "rgba(108,169,154,0.35)",
   },
   {
     icon: Sparkles,
-    title: 'Packed Fresh in Darbhanga',
+    title: "From the Land of Mithila",
     description:
-      'Sourced and packed at our facility in the heart of Mithila. From pond to pack, we control every step.',
-    color: 'from-amber-400 to-emerald-500',
+      "Inspired by Mithila's makhana-growing heritage and the people behind this special ingredient.",
+    color: "from-[#d8ad58] to-[#bd8138]",
+    glow: "rgba(216,173,88,0.35)",
   },
   {
     icon: HeartPulse,
-    title: 'Perfect for Healthy Living',
+    title: "Made for Everyday Snacking",
     description:
-      'Low in calories, high in fibre. Recommended by nutritionists for weight management and heart health.',
-    color: 'from-emerald-500 to-teal-400',
+      "A light and versatile snack option for work breaks, family time and everyday cravings.",
+    color: "from-[#c88d86] to-[#a96765]",
+    glow: "rgba(200,141,134,0.35)",
   },
 ];
 
-function FeatureCard({
-  icon: Icon,
-  title,
-  description,
-  color,
-  delay,
-}: {
-  icon: typeof Flame;
-  title: string;
-  description: string;
-  color: string;
-  delay: number;
-}) {
-  return (
-    <Reveal delay={delay}>
-      <div className="group relative overflow-hidden rounded-3xl border border-emerald-500/15 bg-gradient-to-br from-[#0b1b11] to-[#050b07] p-7 transition-all duration-500 hover:-translate-y-2 hover:border-emerald-400/40 hover:shadow-2xl hover:shadow-emerald-950/30">
+const containerVariants = {
+  hidden: {},
+  visible: {
+    transition: {
+      staggerChildren: 0.16,
+      delayChildren: 0.1,
+    },
+  },
+};
 
-        {/* Hover glow */}
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/[0.07] via-transparent to-amber-400/[0.04] opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-
-        <div className="relative">
-          {/* Icon */}
-          <div
-            className={`mb-5 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br ${color} text-white shadow-lg shadow-black/20 transition-transform duration-500 group-hover:scale-110 group-hover:rotate-6`}
-          >
-            <Icon className="h-7 w-7" />
-          </div>
-
-          {/* Title */}
-          <h3 className="mb-2 font-display text-xl font-bold text-white transition-colors duration-300 group-hover:text-emerald-300">
-            {title}
-          </h3>
-
-          {/* Description */}
-          <p className="text-sm leading-relaxed text-gray-400">
-            {description}
-          </p>
-        </div>
-
-        {/* Corner accent */}
-        <div
-          className={`absolute -right-8 -top-8 h-24 w-24 rounded-full bg-gradient-to-br ${color} opacity-[0.06] transition-all duration-700 group-hover:scale-150 group-hover:opacity-[0.14]`}
-        />
-      </div>
-    </Reveal>
-  );
-}
+const cardVariants = {
+  hidden: {
+    opacity: 0,
+    y: 65,
+    scale: 0.92,
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: {
+      type: "spring" as const,
+      stiffness: 90,
+      damping: 16,
+    },
+  },
+};
 
 export default function Features() {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
     <section
       id="features"
-      className="relative overflow-hidden bg-[#030906] py-24 text-white"
+      className="relative isolate overflow-hidden bg-gradient-to-b from-[#eaf1e3] via-[#f8f5e9] to-[#edf2e6] py-20 sm:py-28"
     >
-      {/* Decorative pattern */}
-      <div
-        className="pointer-events-none absolute inset-0 opacity-[0.035]"
-        style={{
-          backgroundImage:
-            'radial-gradient(circle, #10b981 1px, transparent 1px)',
-          backgroundSize: '32px 32px',
-        }}
-      />
+      {/* Background atmosphere */}
+      <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+        <motion.div
+          animate={
+            shouldReduceMotion
+              ? {}
+              : {
+                  x: [0, 45, -20, 0],
+                  y: [0, -25, 25, 0],
+                  scale: [1, 1.12, 0.95, 1],
+                }
+          }
+          transition={{
+            duration: 18,
+            repeat: Infinity,
+            ease: "easeInOut",
+          }}
+          className="absolute -left-40 top-0 h-[420px] w-[420px] rounded-full bg-[#b8d0a7]/40 blur-[110px]"
+        />
 
-      {/* Background glows */}
-      <div className="pointer-events-none absolute -left-40 top-20 h-96 w-96 rounded-full bg-emerald-500/[0.07] blur-[120px]" />
-      <div className="pointer-events-none absolute -bottom-40 -right-40 h-96 w-96 rounded-full bg-amber-400/[0.05] blur-[120px]" />
+        <motion.div
+          animate={
+            shouldReduceMotion
+              ? {}
+              : {
+                  x: [0, -45, 25, 0],
+                  y: [0, 30, -20, 0],
+                }
+          }
+          transition={{
+            duration: 21,
+            repeat: Infinity,
+            ease: "easeInOut",
+          }}
+          className="absolute -right-40 bottom-0 h-[430px] w-[430px] rounded-full bg-[#ead6a5]/35 blur-[120px]"
+        />
 
-      <div className="relative mx-auto max-w-7xl px-6">
-        <Reveal>
-          <div className="mb-14 space-y-3 text-center">
-            <span className="inline-block text-sm font-semibold uppercase tracking-[0.2em] text-emerald-400">
-              Why Choose ShheFood
+        <div
+          className="absolute inset-0 opacity-[0.035]"
+          style={{
+            backgroundImage:
+              "radial-gradient(#315d3c 0.8px, transparent 0.8px)",
+            backgroundSize: "30px 30px",
+          }}
+        />
+      </div>
+
+      <div className="relative mx-auto max-w-7xl px-5 sm:px-6">
+
+        {/* Section heading */}
+        <motion.div
+          initial={
+            shouldReduceMotion
+              ? false
+              : { opacity: 0, y: 30 }
+          }
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.7 }}
+          className="mx-auto mb-14 max-w-3xl text-center sm:mb-16"
+        >
+          <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#cbdcbd] bg-white/70 px-5 py-2 text-xs font-bold uppercase tracking-[0.2em] text-[#52734f] shadow-sm">
+            <Sparkles className="h-4 w-4 text-[#bd8b32]" />
+            Why Choose Narayan Makhana
+          </span>
+
+          <h2 className="font-display text-3xl font-extrabold leading-tight text-[#24452e] sm:text-4xl lg:text-5xl">
+            Goodness That
+            <span className="block bg-gradient-to-r from-[#527c4d] via-[#a47b32] to-[#527c4d] bg-clip-text text-transparent">
+              Makes You Smile.
             </span>
+          </h2>
 
-            <h2 className="font-display text-4xl font-bold text-white lg:text-5xl">
-              Superfood Snacking, Done Right
-            </h2>
+          <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-[#71806e] sm:text-base sm:leading-8">
+            Discover the goodness of Mithila makhana, thoughtfully sourced
+            and made for delicious everyday moments.
+          </p>
+        </motion.div>
 
-            <p className="mx-auto max-w-xl text-gray-400">
-              We don’t just sell makhana — we’re on a mission to bring the cleanest,
-              healthiest snack from Mithila to the rest of India.
-            </p>
-          </div>
-        </Reveal>
+        {/* Animated feature cards */}
+        <motion.div
+          variants={containerVariants}
+          initial={shouldReduceMotion ? false : "hidden"}
+          whileInView="visible"
+          viewport={{
+            once: true,
+            amount: 0.12,
+          }}
+          className="grid gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3"
+        >
+          {features.map((feature, index) => {
+            const Icon = feature.icon;
 
-        {/* Feature cards */}
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {features.map((f, i) => (
-            <FeatureCard key={f.title} {...f} delay={i * 0.08} />
-          ))}
-        </div>
+            return (
+              <motion.article
+                key={feature.title}
+                variants={shouldReduceMotion ? {} : cardVariants}
+                whileHover={
+                  shouldReduceMotion
+                    ? {}
+                    : {
+                        y: -12,
+                        scale: 1.025,
+                        transition: {
+                          type: "spring",
+                          stiffness: 280,
+                          damping: 18,
+                        },
+                      }
+                }
+                className="group relative isolate min-h-[270px] cursor-pointer overflow-hidden rounded-[28px] border border-[#dce5d3] bg-white/85 p-7 shadow-[0_12px_35px_rgba(43,75,48,0.07)] backdrop-blur-sm transition-all duration-500 hover:border-[#315d3c] hover:bg-gradient-to-br hover:from-[#315d3c] hover:via-[#244b32] hover:to-[#183b29] hover:shadow-[0_25px_55px_rgba(36,75,50,0.28)] sm:p-8"
+              >
+                {/* Animated hover glow */}
+                <motion.div
+                  initial={false}
+                  className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full opacity-0 blur-3xl transition-all duration-700 group-hover:opacity-100"
+                  style={{
+                    background: feature.glow,
+                  }}
+                />
+
+                {/* Decorative number */}
+                <span className="absolute right-6 top-5 text-5xl font-black text-[#315d3c]/[0.055] transition-colors duration-500 group-hover:text-white/[0.10]">
+                  0{index + 1}
+                </span>
+
+                <div className="relative z-10">
+
+                  {/* Icon */}
+                  <motion.div
+                    whileHover={
+                      shouldReduceMotion
+                        ? {}
+                        : {
+                            rotate: 12,
+                            scale: 1.15,
+                          }
+                    }
+                    transition={{
+                      type: "spring",
+                      stiffness: 250,
+                      damping: 12,
+                    }}
+                    className={`mb-7 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br ${feature.color} shadow-lg shadow-black/10 transition-all duration-500 group-hover:shadow-xl group-hover:shadow-white/10`}
+                  >
+                    <Icon
+                      className="h-8 w-8 text-[#fffaf0]"
+                      strokeWidth={1.8}
+                    />
+                  </motion.div>
+
+                  {/* Title */}
+                  <h3 className="mb-3 text-xl font-bold text-[#294b32] transition-colors duration-500 group-hover:text-[#f4d58b]">
+                    {feature.title}
+                  </h3>
+
+                  {/* Description */}
+                  <p className="text-sm leading-7 text-[#788475] transition-colors duration-500 group-hover:text-white/80">
+                    {feature.description}
+                  </p>
+
+                  {/* Bottom link */}
+                  <div className="mt-6 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#64805a] transition-all duration-500 group-hover:gap-3 group-hover:text-[#f4d58b]">
+                    Discover the goodness
+
+                    <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" />
+                  </div>
+                </div>
+
+                {/* Bottom animated accent */}
+                <div
+                  className={`absolute bottom-0 left-0 h-1 w-0 bg-gradient-to-r ${feature.color} transition-all duration-700 group-hover:w-full`}
+                />
+
+                {/* Hover border highlight */}
+                <div className="pointer-events-none absolute inset-0 rounded-[28px] border border-white/0 transition-all duration-500 group-hover:border-white/15" />
+              </motion.article>
+            );
+          })}
+        </motion.div>
       </div>
     </section>
   );

@@ -1,164 +1,381 @@
 
+import { useState } from "react";
 import {
   Building2,
   Phone,
   Mail,
   ArrowRight,
   CheckCircle2,
-} from 'lucide-react';
+  Package,
+  Truck,
+  ShieldCheck,
+  Sparkles,
+  Leaf,
+} from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
 
 const benefits = [
-  'Competitive wholesale pricing',
-  'Bulk orders from 50kg+',
-  'Custom packaging available',
-  'Pan-India logistics support',
-  'GST invoice provided',
-  'Dedicated account manager',
+  "Competitive wholesale pricing",
+  "Bulk orders from 50kg+",
+  "Custom packaging available",
+  "Pan-India logistics support",
+  "GST invoice provided",
+  "Dedicated account support",
 ];
 
+type FormData = {
+  businessName: string;
+  phone: string;
+  quantity: string;
+  email: string;
+};
+
+const initialFormData: FormData = {
+  businessName: "",
+  phone: "",
+  quantity: "",
+  email: "",
+};
+
 export default function B2B() {
+  const [formData, setFormData] = useState<FormData>(initialFormData);
+  const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const shouldReduceMotion = useReducedMotion();
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setFormData((previous) => ({
+      ...previous,
+      [e.target.name]: e.target.value,
+    }));
+  };
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    if (isSubmitting) return;
+
+    setIsSubmitting(true);
+
+    try {
+      // TODO: Connect your Spring Boot API here.
+      // Example:
+      // await fetch("/api/wholesale/enquiries", {
+      //   method: "POST",
+      //   headers: { "Content-Type": "application/json" },
+      //   body: JSON.stringify(formData),
+      // });
+
+      console.log("Wholesale enquiry:", formData);
+
+      // Demo-only confirmation. Replace this with API success handling.
+      setSubmitted(true);
+    } catch (error) {
+      console.error("Wholesale enquiry failed:", error);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const inputClass =
+    "w-full rounded-xl border border-[#dce5d3] bg-[#f8f9f4] px-4 py-3.5 text-sm text-[#294b32] outline-none transition-all placeholder:text-[#a1aa9b] focus:border-[#78966c] focus:bg-white focus:ring-4 focus:ring-[#78966c]/10";
+
   return (
     <section
       id="b2b"
-      className="relative overflow-hidden bg-[#030906] py-24 text-white"
+      className="relative isolate overflow-hidden bg-gradient-to-b from-[#eaf1e3] via-[#f8f5e9] to-[#edf2e6] py-20 sm:py-28"
     >
-      {/* Background glow effects */}
-      <div className="pointer-events-none absolute -top-20 right-0 h-96 w-96 rounded-full bg-emerald-500/10 blur-[120px]" />
-      <div className="pointer-events-none absolute bottom-0 left-0 h-80 w-80 rounded-full bg-green-800/20 blur-[110px]" />
+      {/* Background decoration */}
+      <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+        <motion.div
+          animate={
+            shouldReduceMotion
+              ? {}
+              : {
+                  x: [0, 45, 0],
+                  y: [0, -35, 0],
+                  scale: [1, 1.15, 1],
+                }
+          }
+          transition={{ duration: 17, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute -right-36 -top-32 h-[460px] w-[460px] rounded-full bg-[#b9d2a9]/40 blur-[120px]"
+        />
 
-      <div className="relative mx-auto max-w-6xl px-6">
-        {/* Main container */}
-        <div className="relative overflow-hidden rounded-[2.5rem] border border-emerald-500/20 bg-gradient-to-br from-[#0b1b11] via-[#07130d] to-[#030906] p-8 shadow-[0_0_70px_rgba(16,185,129,0.08)] lg:p-14">
+        <motion.div
+          animate={
+            shouldReduceMotion
+              ? {}
+              : {
+                  x: [0, -40, 0],
+                  y: [0, 30, 0],
+                }
+          }
+          transition={{ duration: 20, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute -bottom-40 -left-36 h-[440px] w-[440px] rounded-full bg-[#ead6a5]/35 blur-[120px]"
+        />
+      </div>
 
-          {/* Decorative lights */}
-          <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-emerald-500/15 blur-[100px]" />
-          <div className="pointer-events-none absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-yellow-500/10 blur-[100px]" />
+      <div className="relative mx-auto max-w-7xl px-5 sm:px-6">
+        <motion.div
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 35 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.7 }}
+          className="relative overflow-hidden rounded-[32px] border border-[#d6e1ce] bg-white/65 p-5 shadow-[0_25px_70px_rgba(43,75,48,0.10)] backdrop-blur-md sm:rounded-[38px] sm:p-8 lg:p-12"
+        >
+          {/* Decorative elements */}
+          <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full border border-[#b9cfae]/50" />
+          <div className="pointer-events-none absolute -right-10 -top-10 h-52 w-52 rounded-full border border-[#e3d2a9]/60" />
 
-          <div className="absolute left-1/4 right-1/4 top-0 h-px bg-gradient-to-r from-transparent via-amber-400/60 to-transparent" />
+          <div className="relative grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
+            {/* Left: Wholesale information */}
+            <div>
+              <span className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#cbdcbd] bg-[#edf4e8] px-4 py-2 text-xs font-bold uppercase tracking-[0.15em] text-[#52734f]">
+                <Building2 className="h-4 w-4 text-[#bd8b32]" />
+                Wholesale & Business Partnerships
+              </span>
 
-          <div className="relative grid items-center gap-12 lg:grid-cols-2">
-
-            {/* LEFT SIDE */}
-            <div className="space-y-6">
-
-              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-500/10 px-4 py-2 text-sm font-medium text-emerald-300">
-                <Building2 className="h-4 w-4" />
-                Bulk / B2B Orders
-              </div>
-
-              <h2 className="font-display text-4xl font-bold leading-tight text-white lg:text-5xl">
-                Looking to Stock
-                <br />
-                <span className="bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-500 bg-clip-text text-transparent">
-                  Narayan Makhana Makhana?
+              <h2 className="font-display text-3xl font-extrabold leading-tight text-[#24452e] sm:text-4xl lg:text-5xl">
+                Grow Your Business
+                <span className="mt-1 block bg-gradient-to-r from-[#527c4d] via-[#a47b32] to-[#527c4d] bg-clip-text text-transparent">
+                  With Mithila Makhana.
                 </span>
               </h2>
 
-              <p className="max-w-md leading-relaxed text-gray-300">
-                We partner with retailers, distributors, HoReCa businesses and corporates across
-                India. Get premium makhana at wholesale prices with reliable supply.
+              <p className="mt-6 max-w-xl text-sm leading-8 text-[#71806e] sm:text-base">
+                Partner with Narayan Makhana for wholesale supply. We work
+                with retailers, distributors, hospitality businesses and
+                corporate buyers to bring quality makhana products to more
+                customers.
               </p>
 
               {/* Benefits */}
-              <ul className="grid gap-4 sm:grid-cols-2">
-                {benefits.map((benefit) => (
-                  <li
+              <div className="mt-8 grid gap-4 sm:grid-cols-2">
+                {benefits.map((benefit, index) => (
+                  <motion.div
                     key={benefit}
-                    className="flex items-center gap-2 text-sm text-gray-300"
+                    initial={
+                      shouldReduceMotion ? false : { opacity: 0, x: -15 }
+                    }
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true }}
+                    transition={{
+                      duration: 0.4,
+                      delay: shouldReduceMotion ? 0 : index * 0.07,
+                    }}
+                    className="flex items-center gap-3 text-sm font-medium text-[#536b50]"
                   >
-                    <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-400" />
+                    <CheckCircle2 className="h-5 w-5 shrink-0 text-[#648d5a]" />
                     {benefit}
-                  </li>
+                  </motion.div>
                 ))}
-              </ul>
+              </div>
 
-            </div>
-
-            {/* RIGHT SIDE - CONTACT CARD */}
-            <div className="rounded-3xl border border-white/10 bg-white/[0.05] p-7 shadow-2xl backdrop-blur-xl sm:p-8">
-
-              <h3 className="mb-6 font-display text-2xl font-bold text-white">
-                Get a Wholesale Quote
-              </h3>
-
-              <div className="space-y-5">
-
-                {/* Business name */}
-                <div>
-                  <label className="mb-2 block text-xs font-medium text-gray-300">
-                    Business Name
-                  </label>
-
-                  <input
-                    type="text"
-                    placeholder="Your company / store name"
-                    className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white placeholder-gray-500 outline-none transition-all focus:border-emerald-400 focus:bg-white/[0.06]"
-                  />
+              {/* Trust highlights */}
+              <div className="mt-9 grid grid-cols-3 gap-3 border-t border-[#dce5d3] pt-7">
+                <div className="flex flex-col items-center gap-2 rounded-2xl bg-[#edf4e8] px-2 py-4 text-center sm:flex-row sm:justify-center sm:text-left">
+                  <Package className="h-6 w-6 shrink-0 text-[#a47b32]" />
+                  <span className="text-xs font-semibold text-[#587052]">
+                    Bulk Supply
+                  </span>
                 </div>
 
-                {/* Phone and quantity */}
-                <div className="grid gap-4 sm:grid-cols-2">
-
-                  <div>
-                    <label className="mb-2 block text-xs font-medium text-gray-300">
-                      Phone
-                    </label>
-
-                    <input
-                      type="tel"
-                      placeholder="+91 ..."
-                      className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white placeholder-gray-500 outline-none transition-all focus:border-emerald-400 focus:bg-white/[0.06]"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="mb-2 block text-xs font-medium text-gray-300">
-                      Quantity (kg)
-                    </label>
-
-                    <input
-                      type="number"
-                      placeholder="50+"
-                      className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white placeholder-gray-500 outline-none transition-all focus:border-emerald-400 focus:bg-white/[0.06]"
-                    />
-                  </div>
-
+                <div className="flex flex-col items-center gap-2 rounded-2xl bg-[#edf4e8] px-2 py-4 text-center sm:flex-row sm:justify-center sm:text-left">
+                  <Truck className="h-6 w-6 shrink-0 text-[#527c4d]" />
+                  <span className="text-xs font-semibold text-[#587052]">
+                    Delivery Support
+                  </span>
                 </div>
 
-                {/* Button */}
-                <button
-                  type="button"
-                  className="group flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-500 py-3.5 font-semibold text-white transition-all duration-300 hover:from-emerald-500 hover:to-emerald-400 hover:shadow-lg hover:shadow-emerald-500/30"
-                >
-                  Request Quote
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                </button>
-
-                {/* Contact details */}
-                <div className="flex flex-col gap-4 border-t border-white/10 pt-5">
-
-                  <a
-                    href="tel:+917479656531"
-                    className="flex items-center gap-3 text-sm text-gray-300 transition-colors hover:text-emerald-300"
-                  >
-                    <Phone className="h-4 w-4 text-emerald-400" />
-                    +91 7479 656531
-                  </a>
-
-                  <a
-                    href="mailto:care@shhefood.com"
-                    className="flex items-center gap-3 text-sm text-gray-300 transition-colors hover:text-emerald-300"
-                  >
-                    <Mail className="h-4 w-4 text-emerald-400" />
-                    care@shhefood.com
-                  </a>
-
+                <div className="flex flex-col items-center gap-2 rounded-2xl bg-[#edf4e8] px-2 py-4 text-center sm:flex-row sm:justify-center sm:text-left">
+                  <ShieldCheck className="h-6 w-6 shrink-0 text-[#a47b32]" />
+                  <span className="text-xs font-semibold text-[#587052]">
+                    Quality Focused
+                  </span>
                 </div>
               </div>
             </div>
 
+            {/* Right: Enquiry form */}
+            <motion.div
+              initial={shouldReduceMotion ? false : { opacity: 0, x: 30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.7, delay: 0.1 }}
+              className="relative rounded-[28px] border border-[#e0e7d9] bg-white p-6 shadow-[0_18px_50px_rgba(43,75,48,0.09)] sm:p-8"
+            >
+              <div className="mb-7">
+                <span className="mb-3 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.17em] text-[#8b773f]">
+                  <Sparkles className="h-4 w-4" />
+                  Let's Work Together
+                </span>
+
+                <h3 className="font-display text-2xl font-extrabold text-[#294b32] sm:text-3xl">
+                  Request a Wholesale Quote
+                </h3>
+
+                <p className="mt-2 text-sm leading-6 text-[#849080]">
+                  Tell us about your business and requirements. Our team can
+                  get in touch with you.
+                </p>
+              </div>
+
+              {submitted ? (
+                <div className="rounded-2xl border border-[#cbdcbd] bg-[#edf4e8] p-7 text-center">
+                  <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#dcebd4] text-[#527c4d]">
+                    <CheckCircle2 className="h-8 w-8" />
+                  </div>
+
+                  <h4 className="font-display text-xl font-bold text-[#294b32]">
+                    Details Captured!
+                  </h4>
+
+                  <p className="mt-3 text-sm leading-7 text-[#71806e]">
+                    This is a frontend demo confirmation. Connect your Spring
+                    Boot API to save and process wholesale enquiries.
+                  </p>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSubmitted(false);
+                      setFormData(initialFormData);
+                    }}
+                    className="mt-5 text-sm font-bold text-[#527c4d] underline underline-offset-4 hover:text-[#a47b32]"
+                  >
+                    Submit another enquiry
+                  </button>
+                </div>
+              ) : (
+                <form onSubmit={handleSubmit} className="space-y-5">
+                  <div>
+                    <label
+                      htmlFor="businessName"
+                      className="mb-2 block text-sm font-semibold text-[#536b50]"
+                    >
+                      Business Name
+                    </label>
+                    <input
+                      id="businessName"
+                      name="businessName"
+                      type="text"
+                      autoComplete="organization"
+                      value={formData.businessName}
+                      onChange={handleChange}
+                      required
+                      placeholder="Your company or store name"
+                      className={inputClass}
+                    />
+                  </div>
+
+                  <div className="grid gap-5 sm:grid-cols-2">
+                    <div>
+                      <label
+                        htmlFor="phone"
+                        className="mb-2 block text-sm font-semibold text-[#536b50]"
+                      >
+                        Phone Number
+                      </label>
+                      <input
+                        id="phone"
+                        name="phone"
+                        type="tel"
+                        autoComplete="tel"
+                        value={formData.phone}
+                        onChange={handleChange}
+                        required
+                        placeholder="+91"
+                        className={inputClass}
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="quantity"
+                        className="mb-2 block text-sm font-semibold text-[#536b50]"
+                      >
+                        Quantity (kg)
+                      </label>
+                      <input
+                        id="quantity"
+                        name="quantity"
+                        type="number"
+                        min="50"
+                        step="1"
+                        value={formData.quantity}
+                        onChange={handleChange}
+                        required
+                        placeholder="e.g. 100"
+                        className={inputClass}
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="email"
+                      className="mb-2 block text-sm font-semibold text-[#536b50]"
+                    >
+                      Email Address
+                    </label>
+                    <input
+                      id="email"
+                      name="email"
+                      type="email"
+                      autoComplete="email"
+                      value={formData.email}
+                      onChange={handleChange}
+                      required
+                      placeholder="you@company.com"
+                      className={inputClass}
+                    />
+                  </div>
+
+                  <motion.button
+                    whileHover={shouldReduceMotion ? {} : { scale: 1.015 }}
+                    whileTap={shouldReduceMotion ? {} : { scale: 0.98 }}
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="group flex w-full items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-[#315d3c] to-[#527c4d] py-4 font-bold text-white shadow-lg shadow-[#315d3c]/15 transition-all duration-300 hover:shadow-xl hover:shadow-[#315d3c]/20 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {isSubmitting ? "Submitting..." : "Request Wholesale Quote"}
+                    <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
+                  </motion.button>
+
+                  <p className="text-center text-xs leading-5 text-[#9aa293]">
+                    Your business details will be used to respond to your
+                    enquiry.
+                  </p>
+                </form>
+              )}
+
+              {/* Contact details */}
+              <div className="mt-7 flex flex-col gap-4 border-t border-[#e6ecdf] pt-6 sm:flex-row sm:flex-wrap sm:justify-between">
+                <a
+                  href="tel:+917479656531"
+                  className="flex items-center gap-2 text-sm font-medium text-[#71806e] transition-colors hover:text-[#315d3c]"
+                >
+                  <Phone className="h-4 w-4 text-[#648d5a]" />
+                  +91 7479 656531
+                </a>
+
+                <a
+                  href="mailto:care@shhefood.com"
+                  className="flex items-center gap-2 text-sm font-medium text-[#71806e] transition-colors hover:text-[#315d3c]"
+                >
+                  <Mail className="h-4 w-4 text-[#648d5a]" />
+                  care@shhefood.com
+                </a>
+              </div>
+            </motion.div>
           </div>
-        </div>
+        </motion.div>
+
+        {/* Small footer note */}
+        <p className="mt-7 flex items-center justify-center gap-2 text-center text-xs font-medium text-[#849080]">
+          <Leaf className="h-4 w-4 text-[#78966c]" />
+          Growing partnerships, rooted in Mithila.
+        </p>
       </div>
     </section>
   );

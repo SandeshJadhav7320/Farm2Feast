@@ -32,7 +32,6 @@ import OrdersManagement from "@/admin/OrdersManagement";
 
 // Customer AI Assistant
 import AIChatAssistant from "./ai-assistant/components/AIChatAssistant";
-import SmoothScroll from "@/components/3d/SmoothScroll";
 import CategoryManagement from "./admin/CategoryManagement";
 
 // Home page
@@ -93,7 +92,7 @@ function PublicLayout({
 export default function App() {
   return (
     <BrowserRouter>
-      <SmoothScroll />
+      
       <ScrollToTop />
 
       <Routes>

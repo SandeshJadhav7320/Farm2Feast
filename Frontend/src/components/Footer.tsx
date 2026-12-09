@@ -7,294 +7,345 @@ import {
   Facebook,
   Youtube,
   ArrowRight,
+  Send,
+  Leaf,
+  Sprout,
 } from "lucide-react";
 
 const footerLinks = {
-  Shop: ["All Products", "Makhana", "Cookies", "Combo Packs", "Best Sellers"],
-  Company: ["Our Story", "About Mithila", "Quality Promise", "Blog", "Careers"],
-  Support: ["Track Order", "Shipping Policy", "Returns & Refunds", "FAQs", "Contact Us"],
+  Shop: [
+    "All Products",
+    "Makhana",
+    "Cookies",
+    "Combo Packs",
+    "Best Sellers",
+  ],
+  Company: [
+    "Our Story",
+    "About Mithila",
+    "Quality Promise",
+    "Blog",
+    "Careers",
+  ],
+  Support: [
+    "Track Order",
+    "Shipping Policy",
+    "Returns & Refunds",
+    "FAQs",
+    "Contact Us",
+  ],
 };
+
+const socialLinks = [
+  { name: "Instagram", icon: Instagram, href: "#" },
+  { name: "Facebook", icon: Facebook, href: "#" },
+  { name: "YouTube", icon: Youtube, href: "#" },
+];
 
 export default function Footer() {
   return (
-    <footer className="relative overflow-hidden bg-[#020704] text-gray-400">
+    <footer className="relative isolate overflow-hidden bg-[#edf3e9] text-[#244333]">
 
-      {/* Background glow */}
-      <div className="absolute left-1/4 top-0 h-72 w-96 rounded-full bg-emerald-500/10 blur-[120px]" />
-      <div className="absolute bottom-0 right-0 h-72 w-96 rounded-full bg-green-900/20 blur-[120px]" />
+      {/* Background decoration */}
+      <div className="pointer-events-none absolute -left-40 top-20 h-96 w-96 rounded-full bg-[#b9d2b4]/40 blur-[100px]" />
+      <div className="pointer-events-none absolute -right-40 bottom-0 h-96 w-96 rounded-full bg-[#e8d8aa]/40 blur-[100px]" />
 
-      {/* Newsletter strip */}
-      <div className="relative border-b border-white/10">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-6 py-12 lg:flex-row">
+      {/* Newsletter section */}
+      <div className="relative border-b border-[#244333]/10">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-8 px-6 py-12 md:flex-row lg:px-8">
 
-          <div>
-            <h3 className="mb-1 font-display text-2xl font-bold text-white">
-              Join the Makhana Movement
+          <div className="max-w-xl text-center md:text-left">
+            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#789b75]/30 bg-white/60 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-[#527a52]">
+              <Sprout size={14} />
+              Stay Connected
+            </div>
+
+            <h3 className="font-display text-2xl font-bold tracking-tight text-[#173b2b] sm:text-3xl">
+              A little goodness in your inbox.
             </h3>
 
-            <p className="text-sm text-gray-400">
-              Get exclusive offers, new product alerts and healthy snack tips.
+            <p className="mt-2 text-sm leading-6 text-[#64776a]">
+              Discover new flavours, special offers and inspiration
+              for better everyday snacking.
             </p>
           </div>
 
-          <div className="flex w-full max-w-md gap-3 lg:w-auto">
+          <form
+            action="mailto:care@shhefood.com"
+            method="post"
+            encType="text/plain"
+            className="flex w-full max-w-md gap-2 rounded-full border border-[#d6e2d2] bg-white p-1.5 shadow-[0_8px_30px_rgba(36,67,51,0.07)] transition-all focus-within:border-[#789b75] focus-within:shadow-lg"
+          >
             <input
+              required
               type="email"
-              placeholder="Enter your email"
-              className="min-w-0 flex-1 rounded-full border border-white/10 bg-white/[0.04] px-5 py-3 text-sm text-white placeholder-gray-500 transition-colors focus:border-emerald-400 focus:outline-none"
+              name="email"
+              placeholder="Enter your email address"
+              aria-label="Email address"
+              className="min-w-0 flex-1 bg-transparent px-5 py-3 text-sm text-[#244333] outline-none placeholder:text-[#9aa99c]"
             />
 
-            <button className="group inline-flex flex-shrink-0 items-center gap-2 rounded-full bg-gradient-to-r from-emerald-600 to-emerald-500 px-6 py-3 font-semibold text-white transition-all duration-300 hover:from-emerald-500 hover:to-emerald-400 hover:shadow-lg hover:shadow-emerald-500/20">
-              Subscribe
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            <button
+              type="submit"
+              aria-label="Subscribe"
+              className="group flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#315b40] text-white shadow-md transition-all duration-300 hover:scale-105 hover:bg-[#244b32]"
+            >
+              <Send
+                size={18}
+                className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              />
             </button>
-          </div>
+          </form>
+
         </div>
       </div>
 
       {/* Main footer */}
-      <div className="relative mx-auto grid max-w-7xl gap-10 px-6 py-16 lg:grid-cols-5">
+      <div className="relative mx-auto grid max-w-7xl grid-cols-1 gap-12 px-6 py-14 sm:grid-cols-2 lg:grid-cols-5 lg:gap-10 lg:px-8 lg:py-16">
 
-        {/* Brand */}
-        <div className="space-y-5 lg:col-span-2">
+        {/* Brand information */}
+        <div className="space-y-6 sm:col-span-2 lg:col-span-2">
 
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-emerald-400 to-emerald-700 shadow-lg shadow-emerald-500/20">
-              <span className="font-display text-lg font-bold text-white">
-                F2F
+          <a href="/" className="group inline-flex items-center gap-3">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#6d966c] to-[#28523a] shadow-lg shadow-[#315b40]/20 transition-transform duration-500 group-hover:rotate-6 group-hover:scale-105">
+              <span className="font-display text-xl font-extrabold text-white">
+                NM
               </span>
             </div>
 
-            <div className="leading-none">
-              <span className="block font-display text-2xl font-bold text-white">
+            <div>
+              <span className="block font-display text-2xl font-bold tracking-tight text-[#173b2b]">
                 Narayan Makhana
               </span>
-
-              <span className="text-[10px] uppercase tracking-[0.2em] text-amber-400">
-                Makhana
+              <span className="text-[10px] font-semibold uppercase tracking-[0.23em] text-[#8a7845]">
+                Premium Mithila Makhana
               </span>
             </div>
-          </div>
+          </a>
 
-          <p className="max-w-sm text-sm leading-relaxed">
-            Bihar’s finest roasted makhana — baked, not fried. Sourced from the ponds of
-            Mithila and packed fresh in Darbhanga. 100% natural, protein-rich and gluten-free.
+          <p className="max-w-sm text-sm leading-7 text-[#66796b]">
+            Bringing the goodness of Mithila to your home.
+            Carefully sourced makhana from Bihar, thoughtfully
+            packed for moments worth enjoying.
           </p>
 
-          <div className="space-y-3 text-sm">
+          {/* Contact information */}
+          <div className="space-y-4 text-sm text-[#526b59]">
+
             <a
               href="tel:+917479656531"
-              className="flex items-center gap-2 transition-colors hover:text-emerald-300"
+              className="group flex items-center gap-3 transition-colors hover:text-[#244b32]"
             >
-              <Phone className="h-4 w-4 text-emerald-400" />
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#527a52] shadow-sm transition-colors group-hover:bg-[#315b40] group-hover:text-white">
+                <Phone size={16} />
+              </span>
               +91 7479 656531
             </a>
 
             <a
               href="mailto:care@shhefood.com"
-              className="flex items-center gap-2 transition-colors hover:text-emerald-300"
+              className="group flex items-center gap-3 transition-colors hover:text-[#244b32]"
             >
-              <Mail className="h-4 w-4 text-emerald-400" />
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#527a52] shadow-sm transition-colors group-hover:bg-[#315b40] group-hover:text-white">
+                <Mail size={16} />
+              </span>
               care@shhefood.com
             </a>
 
-            <p className="flex items-center gap-2">
-              <MapPin className="h-4 w-4 text-emerald-400" />
+            <p className="flex items-center gap-3">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#527a52] shadow-sm">
+                <MapPin size={16} />
+              </span>
               Darbhanga, Bihar 846001, India
             </p>
+
           </div>
 
-          {/* Social icons */}
-          <div className="flex gap-3 pt-2">
-            {[Instagram, Facebook, Youtube].map((Icon, i) => (
+          {/* Social links */}
+          <div className="flex gap-3 pt-1">
+            {socialLinks.map(({ name, icon: Icon, href }) => (
               <a
-                key={i}
-                href="#"
-                aria-label={["Instagram", "Facebook", "YouTube"][i]}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.05] text-gray-300 transition-all duration-300 hover:scale-110 hover:border-emerald-500 hover:bg-emerald-600 hover:text-white"
+                key={name}
+                href={href}
+                aria-label={name}
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-[#d5e1d1] bg-white text-[#42664a] shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#315b40] hover:bg-[#315b40] hover:text-white hover:shadow-lg"
               >
-                <Icon className="h-5 w-5" />
+                <Icon size={17} />
               </a>
             ))}
           </div>
         </div>
 
-        {/* Footer link columns */}
-        {Object.entries(footerLinks).map(([title, links]) => (
-          <div key={title}>
-            <h4 className="mb-5 font-display text-lg font-semibold text-white">
-              {title}
-            </h4>
+        {/* Shop links */}
+        <div className="lg:pl-3">
+          <h4 className="mb-6 font-display text-base font-bold text-[#173b2b]">
+            Shop
+          </h4>
 
-            <ul className="space-y-3">
-              {links.map((link) => (
-                <li key={link}>
-                  <a
-                    href="#"
-                    className="text-sm transition-colors hover:text-emerald-300"
-                  >
-                    {link}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
+          <ul className="space-y-4">
+            {footerLinks.Shop.map((link) => (
+              <li key={link}>
+                <a
+                  href="#products"
+                  className="group flex items-center gap-2 text-sm text-[#687c6c] transition-all duration-300 hover:translate-x-1 hover:text-[#315b40]"
+                >
+                  <ArrowRight
+                    size={13}
+                    className="text-[#8a9e75] opacity-0 transition-opacity group-hover:opacity-100"
+                  />
+                  {link}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
 
-        {/* 3D Powered By */}
-        <div className="powered-section relative flex flex-col items-center justify-center pt-10 lg:col-span-5 lg:pt-4">
+        {/* Company links */}
+        <div>
+          <h4 className="mb-6 font-display text-base font-bold text-[#173b2b]">
+            Company
+          </h4>
 
+          <ul className="space-y-4">
+            {footerLinks.Company.map((link) => (
+              <li key={link}>
+                <a
+                  href="#"
+                  className="group flex items-center gap-2 text-sm text-[#687c6c] transition-all duration-300 hover:translate-x-1 hover:text-[#315b40]"
+                >
+                  <ArrowRight
+                    size={13}
+                    className="text-[#8a9e75] opacity-0 transition-opacity group-hover:opacity-100"
+                  />
+                  {link}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
 
-          <div className="powered-3d-wrap">
-            <p className="powered-caption -mt-6">
-              Powered by
-            </p><br></br>
+        {/* Support links */}
+        <div>
+          <h4 className="mb-6 font-display text-base font-bold text-[#173b2b]">
+            Support
+          </h4>
 
-            <h2 className="powered-3d -mt-10">
-              Word Lane Group
+          <ul className="space-y-4">
+            {footerLinks.Support.map((link) => (
+              <li key={link}>
+                <a
+                  href="#"
+                  className="group flex items-center gap-2 text-sm text-[#687c6c] transition-all duration-300 hover:translate-x-1 hover:text-[#315b40]"
+                >
+                  <ArrowRight
+                    size={13}
+                    className="text-[#8a9e75] opacity-0 transition-opacity group-hover:opacity-100"
+                  />
+                  {link}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Powered by – centered across the footer */}
+        <div className="relative flex flex-col items-center justify-center border-t border-[#244333]/10 pt-10 text-center sm:col-span-2 lg:col-span-5">
+
+          <p className="mb-4 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.35em] text-[#82927f]">
+            <span className="h-px w-8 bg-[#b5c4ac]" />
+            Powered by
+            <span className="h-px w-8 bg-[#b5c4ac]" />
+          </p>
+
+          <a
+            href="https://wordlanetech.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group relative"
+          >
+            <h2 className="powered-3d font-display text-3xl font-black tracking-tight sm:text-5xl lg:text-6xl">
+              Word Lane Tech
             </h2>
 
-            <div className="powered-reflection" />
-          </div>
+            <div className="mx-auto mt-4 h-1 w-20 rounded-full bg-gradient-to-r from-[#8da978] via-[#c3a65e] to-[#8da978] transition-all duration-500 group-hover:w-40" />
 
-          <div className="mt-8 h-px w-32 bg-gradient-to-r from-transparent via-amber-400/50 to-transparent" />
+            <p className="mt-4 text-xs tracking-wide text-[#839184] transition-colors group-hover:text-[#315b40]">
+              Building digital experiences that grow businesses.
+            </p>
+          </a>
+
+          <div className="mt-9 flex items-center gap-2 text-xs text-[#82927f]">
+            <Leaf size={13} />
+            <span>Rooted in tradition. Made for today.</span>
+          </div>
         </div>
+
       </div>
 
       {/* Bottom bar */}
-      <div className="relative border-t border-white/10">
-        <div className="mx-auto flex max-w-7xl flex-col items-center gap-3 px-6 py-5 text-xs text-gray-500">
+      <div className="relative border-t border-[#244333]/10 bg-[#e5eddf]/80">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-6 py-5 text-center text-xs text-[#7b8b7d] sm:flex-row sm:text-left lg:px-8">
 
-          <p className="text-center">
-            © 2027 Makhana. All Rights Reserved.
+          <p>
+            © {new Date().getFullYear()} Narayan Makhana. All Rights Reserved.
           </p>
 
-          <p className="text-center">
+          <p>
             Designed & Developed by{" "}
             <a
               href="https://wordlanetech.com/"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-semibold text-emerald-400 transition-colors hover:text-emerald-300"
+              className="font-bold text-[#315b40] transition-colors hover:text-[#9a793b]"
             >
               Word Lane Tech
             </a>
           </p>
+
         </div>
       </div>
 
-      {/* 3D typography styles */}
+      {/* Subtle heading animation */}
       <style>{`
-        .powered-section {
-          perspective: 1000px;
-        }
-
-        .powered-3d-wrap {
-          position: relative;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          transform-style: preserve-3d;
-          transition: transform 0.6s cubic-bezier(.2,.8,.2,1);
-        }
-
-        .powered-3d-wrap:hover {
-          transform: rotateX(8deg) rotateY(-5deg) translateY(-5px);
-        }
-
-        .powered-caption {
-          margin-bottom: 12px;
-          color: #9ca3af;
-          font-size: clamp(14px, 2vw, 19px);
-          font-weight: 500;
-          letter-spacing: 0.22em;
-          text-transform: uppercase;
-        }
-
         .powered-3d {
-          position: relative;
-          font-family: Georgia, 'Times New Roman', serif;
-          font-size: clamp(2.3rem, 6vw, 5rem);
-          font-weight: 900;
-          line-height: 1.15;
-          letter-spacing: -0.045em;
-          text-align: center;
-          color: #f9d77b;
           background: linear-gradient(
-            180deg,
-            #fff9d9 0%,
-            #ffe9a3 16%,
-            #e8b94f 38%,
-            #fff0b3 52%,
-            #bd8127 76%,
-            #f9d77b 100%
+            120deg,
+            #244b32 0%,
+            #527a52 35%,
+            #a58a4d 55%,
+            #315b40 75%,
+            #244b32 100%
           );
+          background-size: 200% auto;
           background-clip: text;
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
-
-          filter: drop-shadow(0 2px 0 #b77c24)
-                  drop-shadow(0 4px 0 #95621d)
-                  drop-shadow(0 6px 0 #704714)
-                  drop-shadow(0 9px 0 #4c3010)
-                  drop-shadow(0 15px 12px rgba(0,0,0,0.65));
-
-          transform: translateZ(35px);
-          transition: filter 0.5s ease;
-          animation: goldShimmer 5s ease-in-out infinite;
+          transition: background-position 0.7s ease, transform 0.5s ease;
+          animation: footerShimmer 7s ease-in-out infinite;
         }
 
-        .powered-3d-wrap:hover .powered-3d {
-          filter: drop-shadow(0 2px 0 #bd842a)
-                  drop-shadow(0 5px 0 #95621d)
-                  drop-shadow(0 8px 0 #704714)
-                  drop-shadow(0 12px 0 #4c3010)
-                  drop-shadow(0 22px 18px rgba(0,0,0,0.7));
+        .group:hover .powered-3d {
+          transform: translateY(-3px);
+          background-position: right center;
         }
 
-        .powered-reflection {
-          width: 65%;
-          height: 12px;
-          margin-top: 20px;
-          border-radius: 50%;
-          background: #eab94f;
-          opacity: 0.35;
-          filter: blur(18px);
-          transform: rotateX(65deg);
-          animation: reflectionPulse 4s ease-in-out infinite;
-        }
-
-        @keyframes goldShimmer {
+        @keyframes footerShimmer {
           0%, 100% {
-            background-position: 0% 50%;
+            background-position: 0% center;
           }
           50% {
-            background-position: 100% 50%;
-          }
-        }
-
-        @keyframes reflectionPulse {
-          0%, 100% {
-            opacity: 0.2;
-            transform: scaleX(0.8) rotateX(65deg);
-          }
-          50% {
-            opacity: 0.45;
-            transform: scaleX(1.1) rotateX(65deg);
+            background-position: 100% center;
           }
         }
 
         @media (prefers-reduced-motion: reduce) {
-          .powered-3d,
-          .powered-reflection {
-            animation: none !important;
-          }
-
-          .powered-3d-wrap {
-            transition: none !important;
+          .powered-3d {
+            animation: none;
+            transition: none;
           }
         }
       `}</style>
+
     </footer>
   );
 }
