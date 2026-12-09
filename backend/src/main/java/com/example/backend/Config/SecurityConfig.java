@@ -141,6 +141,13 @@ public class SecurityConfig {
                     "/api/users/**"
                 ).permitAll()
 
+                // Public premium products for homepage
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/api/premium-products",
+                    "/api/premium-products/**"
+                ).permitAll()
+
                 // Admin APIs
                 .requestMatchers("/api/admin/**")
                     .hasRole("ADMIN")

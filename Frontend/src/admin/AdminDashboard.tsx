@@ -24,6 +24,7 @@ import {
   Menu,
   X,
   Tags,
+  Crown ,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
@@ -344,11 +345,20 @@ export default function AdminDashboard() {
           />
 
           <AdminNavItem
-            icon={<ShoppingCart size={19} />}
-            label="Orders"
+            icon={<Crown size={19} />}
+            label="Add Premium Makhana"
             onClick={() => {
               setSidebarOpen(false);
-              navigate("/admin/orders");
+              navigate("/admin/premium-products/new");
+            }}
+          />
+
+          <AdminNavItem
+            icon={<Package size={19} />}
+            label="Manage Premium Makhana"
+            onClick={() => {
+              setSidebarOpen(false);
+              navigate("/admin/premium-products");
             }}
           />
 

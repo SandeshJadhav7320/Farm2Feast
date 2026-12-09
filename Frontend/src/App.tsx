@@ -33,6 +33,8 @@ import OrdersManagement from "@/admin/OrdersManagement";
 // Customer AI Assistant
 import AIChatAssistant from "./ai-assistant/components/AIChatAssistant";
 import CategoryManagement from "./admin/CategoryManagement";
+import AddPremiumMakhana from "@/admin/AddPremiumMakhana";
+import ManagePremiumMakhana from "@/admin/ManagePremiumMakhana";
 
 // Home page
 
@@ -169,6 +171,16 @@ export default function App() {
           <Route
             path="/admin/categories"
             element={<CategoryManagement />}
+          />
+
+          <Route
+            path="/admin/premium-products/new"
+            element={<AddPremiumMakhana />}
+          />
+
+          <Route
+            path="/admin/premium-products"
+            element={<ManagePremiumMakhana />}
           />
         </Route>
 
