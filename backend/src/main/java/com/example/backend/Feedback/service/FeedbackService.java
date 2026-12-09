@@ -71,4 +71,16 @@ public class FeedbackService {
                 feedback.getCreatedAt()
         );
     }
+
+
+
+    public void deleteFeedback(Long id) {
+        Feedback feedback = feedbackRepository.findById(id)
+                .orElseThrow(() ->
+                        new RuntimeException("Feedback not found with ID: " + id)
+                );
+
+        feedbackRepository.delete(feedback);
+    }
+
 }

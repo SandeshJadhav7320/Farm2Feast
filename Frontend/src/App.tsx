@@ -15,6 +15,7 @@ import Features from "@/components/Features";
 import Story from "@/components/Story";
 import Testimonials from "@/components/Testimonials";
 import B2B from "@/components/B2B";
+import Feedback from "@/components/Feedback";
 
 // Customer pages
 import SignIn from "@/data/SignIn";
@@ -23,6 +24,7 @@ import Cart from "@/data/Cart";
 import Shop from "@/data/Shop";
 import MyOrders from "@/data/MyOrders";
 import Checkout from "@/data/Checkout";
+
 
 // Admin pages
 import AdminDashboard from "@/admin/AdminDashboard";
@@ -57,6 +59,7 @@ function Home() {
         <Stats />
         <Marquee />
         <Products />
+        <Feedback />
         <Features />
         <Story />
         <Testimonials />

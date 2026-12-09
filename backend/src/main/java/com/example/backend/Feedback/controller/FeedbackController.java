@@ -58,4 +58,13 @@ public class FeedbackController {
                 feedbackService.getFeedbackById(id)
         );
     }
+
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> deleteFeedback(@PathVariable Long id) {
+        feedbackService.deleteFeedback(id);
+        return ResponseEntity.noContent().build();
+    }
+
 }

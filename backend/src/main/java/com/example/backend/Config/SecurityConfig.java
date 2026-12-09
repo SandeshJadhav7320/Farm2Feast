@@ -134,6 +134,14 @@ public class SecurityConfig {
                 // Allow browser preflight requests
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
+                .requestMatchers(HttpMethod.POST, "/api/feedback").permitAll()
+
+                // Only ADMIN can view feedback
+                .requestMatchers(HttpMethod.GET, "/api/feedback/**").hasRole("ADMIN")
+
+                // Only admin can delete feedback
+                .requestMatchers(HttpMethod.DELETE, "/api/feedback/**").hasRole("ADMIN")
+
                 // Public APIs
                 .requestMatchers(
                     "/api/auth/**",
