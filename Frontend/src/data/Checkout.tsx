@@ -11,7 +11,6 @@ import {
   Leaf,
   LockKeyhole,
   MapPin,
-  Minus,
   PackageCheck,
   Phone,
   ShieldCheck,
@@ -48,14 +47,24 @@ const currency = (amount: number) =>
 const Checkout: React.FC = () => {
   const navigate = useNavigate();
 
+  // Delivery form fields
   const [deliveryName, setDeliveryName] = useState("");
-  const [phoneNumber, setPhoneNumber] = useState("");
-  const [deliveryAddress, setDeliveryAddress] = useState("");
+  const [mobileNumber, setMobileNumber] = useState("");
+
+  const [houseNumber, setHouseNumber] = useState("");
+  const [streetAddress, setStreetAddress] = useState("");
+  const [landmark, setLandmark] = useState("");
+
+  const [pinCode, setPinCode] = useState("");
+  const [city, setCity] = useState("");
+  const [state, setState] = useState("");
+
   const [paymentMethod, setPaymentMethod] = useState("COD");
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+
   const [placedOrder, setPlacedOrder] =
     useState<OrderResponse | null>(null);
 
@@ -99,10 +108,18 @@ const Checkout: React.FC = () => {
   const deliveryFee = 0;
   const totalAmount = subtotal + deliveryFee;
 
+  // Reusable input styling
+  const inputClass =
+    "w-full rounded-xl border border-[#e1e6dc] bg-[#fdfefc] px-4 py-3.5 text-sm outline-none transition placeholder:text-gray-400 focus:border-[#83a36a] focus:bg-white focus:ring-4 focus:ring-[#83a36a]/10";
+
+  const labelClass =
+    "mb-2 block text-sm font-bold text-[#35412e]";
+
   const handleSubmit = async (
     event: React.FormEvent<HTMLFormElement>
   ) => {
     event.preventDefault();
+
     setError("");
     setSuccess("");
 
@@ -114,7 +131,9 @@ const Checkout: React.FC = () => {
     }
 
     if (checkoutItems.length === 0) {
-      setError("Your checkout is empty. Please select a product first.");
+      setError(
+        "Your checkout is empty. Please select a product first."
+      );
       return;
     }
 
@@ -123,20 +142,49 @@ const Checkout: React.FC = () => {
       return;
     }
 
-    if (!/^[0-9]{10}$/.test(phoneNumber.trim())) {
-      setError("Please enter a valid 10-digit mobile number.");
+    if (!/^[6-9][0-9]{9}$/.test(mobileNumber.trim())) {
+      setError("Please enter a valid 10-digit Indian mobile number.");
       return;
     }
 
-    if (deliveryAddress.trim().length < 10) {
-      setError("Please enter your complete delivery address.");
+    if (!houseNumber.trim()) {
+      setError("Please enter your house or building number.");
       return;
     }
+
+    if (!streetAddress.trim()) {
+      setError("Please enter your street or area.");
+      return;
+    }
+
+    if (!/^[0-9]{6}$/.test(pinCode.trim())) {
+      setError("Please enter a valid 6-digit PIN code.");
+      return;
+    }
+
+    if (!city.trim()) {
+      setError("Please enter your city.");
+      return;
+    }
+
+    if (!state.trim()) {
+      setError("Please enter your state.");
+      return;
+    }
+
+    // Combine house number and street into fullAddress
+    // because the backend DTO expects fullAddress.
+    const fullAddress =
+      `${houseNumber.trim()}, ${streetAddress.trim()}`;
 
     const requestBody = {
       deliveryName: deliveryName.trim(),
-      phoneNumber: phoneNumber.trim(),
-      deliveryAddress: deliveryAddress.trim(),
+      mobileNumber: mobileNumber.trim(),
+      fullAddress,
+      landmark: landmark.trim(),
+      pinCode: pinCode.trim(),
+      city: city.trim(),
+      state: state.trim(),
       paymentMethod,
       items: checkoutItems.map((item) => ({
         productId: Number(item.productId),
@@ -147,20 +195,24 @@ const Checkout: React.FC = () => {
     try {
       setSubmitting(true);
 
-      const response = await fetch(`${API_URL}/api/user/orders`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(requestBody),
-      });
+      const response = await fetch(
+        `${API_URL}/api/user/orders`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(requestBody),
+        }
+      );
 
       const responseText = await response.text();
 
       if (response.status === 401) {
         sessionStorage.removeItem("token");
         sessionStorage.removeItem("user");
+
         throw new Error(
           "Your session has expired. Please sign in again."
         );
@@ -173,8 +225,22 @@ const Checkout: React.FC = () => {
       }
 
       if (!response.ok) {
+        let errorMessage = responseText;
+
+        try {
+          const errorData = JSON.parse(responseText);
+          errorMessage =
+            errorData.message ||
+            errorData.error ||
+            errorData.detail ||
+            responseText;
+        } catch {
+          // Keep the original response text.
+        }
+
         throw new Error(
-          responseText || `Unable to place order (${response.status}).`
+          errorMessage ||
+            `Unable to place order (${response.status}).`
         );
       }
 
@@ -184,15 +250,17 @@ const Checkout: React.FC = () => {
         try {
           order = JSON.parse(responseText) as OrderResponse;
         } catch {
-          // The API may return a plain-text success message.
+          // API may return plain-text success.
         }
       }
 
       setPlacedOrder(order);
+
       setSuccess(
         order?.id
           ? `Your order #${order.id} has been placed successfully.`
-          : responseText || "Your order has been placed successfully."
+          : responseText ||
+              "Your order has been placed successfully."
       );
 
       sessionStorage.removeItem("checkoutItems");
@@ -233,8 +301,8 @@ const Checkout: React.FC = () => {
               </h1>
 
               <p className="mx-auto mt-4 max-w-md leading-7 text-[#687362]">
-                Your Farm2Feast order has been received. We look forward
-                to delivering freshness to your doorstep.
+                Your Farm2Feast order has been received. We look
+                forward to delivering freshness to your doorstep.
               </p>
             </div>
 
@@ -249,6 +317,7 @@ const Checkout: React.FC = () => {
                       #{placedOrder.id}
                     </p>
                   </div>
+
                   <div className="rounded-xl bg-[#e7f0df] px-3 py-2 text-sm font-bold text-[#527541]">
                     {placedOrder.status || "PLACED"}
                   </div>
@@ -259,21 +328,31 @@ const Checkout: React.FC = () => {
                 <div className="rounded-2xl border border-[#e8ebe4] p-5">
                   <Truck className="text-[#6d8c55]" size={24} />
                   <h2 className="mt-3 font-bold">Delivery details</h2>
+
                   <p className="mt-2 text-sm leading-6 text-gray-500">
                     {deliveryName}
                     <br />
-                    {phoneNumber}
+                    +91 {mobileNumber}
                     <br />
-                    {deliveryAddress}
+                    {houseNumber}, {streetAddress}
+                    <br />
+                    {landmark && `${landmark}, `}
+                    {city}, {state}
+                    <br />
+                    PIN: {pinCode}
                   </p>
                 </div>
 
                 <div className="rounded-xl border border-[#e8ebe4] p-5">
                   <CreditCard className="text-[#6d8c55]" size={24} />
                   <h2 className="mt-2 font-bold">Payment method</h2>
+
                   <p className="mt-2 text-sm text-gray-500">
-                    Cash on Delivery
+                    {paymentMethod === "COD"
+                      ? "Cash on Delivery"
+                      : paymentMethod}
                   </p>
+
                   <p className="mt-3 text-xl font-bold text-[#283622]">
                     {currency(
                       Number(placedOrder?.totalAmount ?? totalAmount)
@@ -332,6 +411,7 @@ const Checkout: React.FC = () => {
 
   return (
     <main className="min-h-screen bg-[#f7f8f3] text-[#293525]">
+
       {/* Top strip */}
       <div className="border-b border-[#e5e9df] bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
@@ -347,6 +427,7 @@ const Checkout: React.FC = () => {
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#6e8e54] text-white">
               <Leaf size={20} />
             </div>
+
             <div>
               <p className="text-base font-extrabold tracking-tight text-[#293525]">
                 Farm2Feast
@@ -365,6 +446,7 @@ const Checkout: React.FC = () => {
       </div>
 
       <div className="mx-auto max-w-5xl px-4 py-5 sm:px-6 sm:py-6">
+
         {/* Heading */}
         <div className="mx-auto max-w-3xl text-center">
           <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-[#e0e9d8] bg-white px-4 py-2 text-xs font-bold uppercase tracking-[0.15em] text-[#6b8955]">
@@ -417,34 +499,37 @@ const Checkout: React.FC = () => {
         </div>
 
         <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-7">
+
           {/* Left column */}
           <div className="space-y-6">
             <form
               onSubmit={handleSubmit}
               className="overflow-hidden rounded-2xl border border-[#e5e9df] bg-white shadow-sm shadow-[#25351d]/[0.03]"
             >
+
+              {/* Delivery information */}
               <div className="border-b border-[#edf0e9] px-5 py-6 sm:px-8">
                 <div className="flex items-start gap-4">
                   <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#edf3e7] text-[#6e8e54]">
                     <MapPin size={23} />
                   </div>
+
                   <div>
                     <h2 className="text-lg font-bold sm:text-xl">
                       Delivery information
                     </h2>
                     <p className="mt-1 text-sm leading-6 text-gray-500">
-                      Where should we deliver your order?
+                      Enter your complete delivery address.
                     </p>
                   </div>
                 </div>
               </div>
 
-              <div className="space-y-4 p-4 sm:p-6">
+              <div className="space-y-5 p-4 sm:p-6">
+
+                {/* Full name */}
                 <div>
-                  <label
-                    htmlFor="deliveryName"
-                    className="mb-2 block text-sm font-bold text-[#35412e]"
-                  >
+                  <label htmlFor="deliveryName" className={labelClass}>
                     Full name <span className="text-red-500">*</span>
                   </label>
 
@@ -453,27 +538,24 @@ const Checkout: React.FC = () => {
                       size={18}
                       className="absolute left-4 top-1/2 -translate-y-1/2 text-[#91a087]"
                     />
+
                     <input
                       id="deliveryName"
                       type="text"
                       value={deliveryName}
-                      onChange={(event) =>
-                        setDeliveryName(event.target.value)
-                      }
+                      onChange={(e) => setDeliveryName(e.target.value)}
                       placeholder="Enter your full name"
                       autoComplete="name"
                       required
                       maxLength={100}
-                      className="w-full rounded-xl border border-[#e1e6dc] bg-[#fdfefc] py-3.5 pl-11 pr-4 text-sm outline-none transition placeholder:text-gray-400 focus:border-[#83a36a] focus:bg-white focus:ring-4 focus:ring-[#83a36a]/10"
+                      className={`${inputClass} pl-11`}
                     />
                   </div>
                 </div>
 
+                {/* Mobile number */}
                 <div>
-                  <label
-                    htmlFor="phoneNumber"
-                    className="mb-2 block text-sm font-bold text-[#35412e]"
-                  >
+                  <label htmlFor="mobileNumber" className={labelClass}>
                     Mobile number <span className="text-red-500">*</span>
                   </label>
 
@@ -482,59 +564,156 @@ const Checkout: React.FC = () => {
                       size={18}
                       className="absolute left-4 top-1/2 -translate-y-1/2 text-[#91a087]"
                     />
+
                     <span className="absolute left-11 top-1/2 -translate-y-1/2 text-sm text-gray-500">
                       +91
                     </span>
+
                     <input
-                      id="phoneNumber"
+                      id="mobileNumber"
                       type="tel"
                       inputMode="numeric"
-                      value={phoneNumber}
-                      onChange={(event) =>
-                        setPhoneNumber(
-                          event.target.value.replace(/\D/g, "").slice(0, 10)
+                      value={mobileNumber}
+                      onChange={(e) =>
+                        setMobileNumber(
+                          e.target.value.replace(/\D/g, "").slice(0, 10)
                         )
                       }
                       placeholder="10-digit mobile number"
                       autoComplete="tel-national"
                       required
-                      pattern="[0-9]{10}"
+                      pattern="[6-9][0-9]{9}"
                       maxLength={10}
-                      className="w-full rounded-xl border border-[#e1e6dc] bg-[#fdfefc] py-3.5 pl-[4.5rem] pr-4 text-sm outline-none transition placeholder:text-gray-400 focus:border-[#83a36a] focus:bg-white focus:ring-4 focus:ring-[#83a36a]/10"
+                      className={`${inputClass} pl-[4.5rem]`}
                     />
                   </div>
+
                   <p className="mt-2 text-xs text-gray-400">
                     We may use this number for delivery updates.
                   </p>
                 </div>
 
+                {/* House / Flat number */}
                 <div>
-                  <label
-                    htmlFor="deliveryAddress"
-                    className="mb-2 block text-sm font-bold text-[#35412e]"
-                  >
-                    Complete delivery address{" "}
+                  <label htmlFor="houseNumber" className={labelClass}>
+                    House / Flat / Building Number{" "}
                     <span className="text-red-500">*</span>
                   </label>
 
-                  <textarea
-                    id="deliveryAddress"
-                    value={deliveryAddress}
-                    onChange={(event) =>
-                      setDeliveryAddress(event.target.value)
-                    }
-                    placeholder="House / flat number, street, area, city, state and PIN code"
-                    autoComplete="street-address"
+                  <input
+                    id="houseNumber"
+                    type="text"
+                    value={houseNumber}
+                    onChange={(e) => setHouseNumber(e.target.value)}
+                    placeholder="e.g. Flat 203, Building A, House No. 25"
+                    autoComplete="address-line1"
                     required
-                    minLength={10}
-                    maxLength={500}
-                    rows={4}
-                    className="w-full resize-y rounded-xl border border-[#e1e6dc] bg-[#fdfefc] px-4 py-3.5 text-sm leading-6 outline-none transition placeholder:text-gray-400 focus:border-[#83a36a] focus:bg-white focus:ring-4 focus:ring-[#83a36a]/10"
+                    maxLength={255}
+                    className={inputClass}
                   />
-                  <p className="mt-2 text-xs text-gray-400">
-                    Include your PIN code to help ensure accurate delivery.
-                  </p>
                 </div>
+
+                {/* Street / Area */}
+                <div>
+                  <label htmlFor="streetAddress" className={labelClass}>
+                    Street / Area / Locality{" "}
+                    <span className="text-red-500">*</span>
+                  </label>
+
+                  <input
+                    id="streetAddress"
+                    type="text"
+                    value={streetAddress}
+                    onChange={(e) => setStreetAddress(e.target.value)}
+                    placeholder="Enter your street, area or locality"
+                    autoComplete="address-line2"
+                    required
+                    maxLength={255}
+                    className={inputClass}
+                  />
+                </div>
+
+                {/* Landmark */}
+                <div>
+                  <label htmlFor="landmark" className={labelClass}>
+                    Landmark <span className="text-gray-400 font-normal">(Optional)</span>
+                  </label>
+
+                  <input
+                    id="landmark"
+                    type="text"
+                    value={landmark}
+                    onChange={(e) => setLandmark(e.target.value)}
+                    placeholder="e.g. Near City Mall, Opposite Bank"
+                    maxLength={150}
+                    className={inputClass}
+                  />
+                </div>
+
+                {/* PIN Code */}
+                <div>
+                  <label htmlFor="pinCode" className={labelClass}>
+                    PIN Code <span className="text-red-500">*</span>
+                  </label>
+
+                  <input
+                    id="pinCode"
+                    type="text"
+                    inputMode="numeric"
+                    value={pinCode}
+                    onChange={(e) =>
+                      setPinCode(
+                        e.target.value.replace(/\D/g, "").slice(0, 6)
+                      )
+                    }
+                    placeholder="Enter 6-digit PIN code"
+                    autoComplete="postal-code"
+                    required
+                    pattern="[0-9]{6}"
+                    maxLength={6}
+                    className={inputClass}
+                  />
+                </div>
+
+                {/* City and State */}
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="city" className={labelClass}>
+                      City <span className="text-red-500">*</span>
+                    </label>
+
+                    <input
+                      id="city"
+                      type="text"
+                      value={city}
+                      onChange={(e) => setCity(e.target.value)}
+                      placeholder="Enter your city"
+                      autoComplete="address-level2"
+                      required
+                      maxLength={100}
+                      className={inputClass}
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="state" className={labelClass}>
+                      State <span className="text-red-500">*</span>
+                    </label>
+
+                    <input
+                      id="state"
+                      type="text"
+                      value={state}
+                      onChange={(e) => setState(e.target.value)}
+                      placeholder="Enter your state"
+                      autoComplete="address-level1"
+                      required
+                      maxLength={100}
+                      className={inputClass}
+                    />
+                  </div>
+                </div>
+
               </div>
 
               {/* Payment */}
@@ -543,6 +722,7 @@ const Checkout: React.FC = () => {
                   <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#edf3e7] text-[#6e8e54]">
                     <CreditCard size={23} />
                   </div>
+
                   <div>
                     <h2 className="text-lg font-bold sm:text-xl">
                       Payment method
@@ -589,15 +769,18 @@ const Checkout: React.FC = () => {
                 </div>
               </div>
 
+              {/* Error message */}
               {error && (
                 <div
                   role="alert"
                   className="mx-5 mb-5 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm leading-6 text-red-700 sm:mx-8"
                 >
                   <X size={18} className="mt-0.5 shrink-0" />
+
                   <div>
                     <p className="font-bold">Unable to place order</p>
                     <p className="mt-1">{error}</p>
+
                     {error.toLowerCase().includes("sign in") && (
                       <button
                         type="button"
@@ -611,6 +794,7 @@ const Checkout: React.FC = () => {
                 </div>
               )}
 
+              {/* Submit */}
               <div className="border-t border-[#edf0e9] bg-[#fcfdfb] p-5 sm:px-8 sm:py-6">
                 <button
                   type="submit"
@@ -671,7 +855,7 @@ const Checkout: React.FC = () => {
             </div>
           </div>
 
-          {/* Right column: order summary */}
+          {/* Right column: Order summary */}
           <aside className="lg:sticky lg:top-6">
             <div className="overflow-hidden rounded-2xl border border-[#e5e9df] bg-white shadow-sm shadow-[#25351d]/[0.03]">
               <div className="bg-[#293525] px-6 py-6 text-white sm:px-7">
@@ -684,6 +868,7 @@ const Checkout: React.FC = () => {
                       Order summary
                     </h2>
                   </div>
+
                   <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10">
                     <ShoppingBag size={23} />
                   </div>
@@ -724,9 +909,11 @@ const Checkout: React.FC = () => {
                         <h3 className="line-clamp-2 text-sm font-bold leading-5 text-[#34412d]">
                           {item.productName}
                         </h3>
+
                         <p className="mt-2 text-xs text-gray-500">
                           {currency(Number(item.unitPrice))} each
                         </p>
+
                         <p className="mt-2 font-bold text-[#34412d]">
                           {currency(
                             Number(item.unitPrice) * Number(item.quantity)
@@ -770,6 +957,7 @@ const Checkout: React.FC = () => {
                         Inclusive of listed item prices
                       </p>
                     </div>
+
                     <p className="text-2xl font-extrabold tracking-tight text-[#34412d]">
                       {currency(totalAmount)}
                     </p>
@@ -780,6 +968,7 @@ const Checkout: React.FC = () => {
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f2f6ed] text-[#6e8e54]">
                     <Clock3 size={20} />
                   </div>
+
                   <div>
                     <p className="text-sm font-bold text-[#34412d]">
                       Pay when it arrives

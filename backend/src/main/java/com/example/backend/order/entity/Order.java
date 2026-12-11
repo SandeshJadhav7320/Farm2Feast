@@ -1,4 +1,3 @@
-
 package com.example.backend.order.entity;
 
 import com.example.backend.Users.entity.User;
@@ -24,28 +23,31 @@ public class Order {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    @Column(nullable = false, length = 100)
+    @Column(name = "delivery_name", nullable = false, length = 100)
     private String deliveryName;
 
-    @Column(nullable = false, length = 255)
-    private String fullAddress;
-
-    @Column(length = 150)
-    private String landmark;
-
-    @Column(nullable = false, length = 6)
-    private String pinCode;
-
-    @Column(nullable = false, length = 100)
-    private String city;
-
-    @Column(nullable = false, length = 100)
-    private String state;
-
-    @Column(nullable = false, length = 15)
+    @Column(name = "mobile_number", nullable = false, length = 15)
     private String mobileNumber;
 
-    @Column(nullable = false, precision = 12, scale = 2)
+    @Column(name = "building_number", nullable = false, length = 100)
+    private String buildingNumber;
+
+    @Column(name = "area", nullable = false, length = 150)
+    private String area;
+
+    @Column(name = "landmark", length = 150)
+    private String landmark;
+
+    @Column(name = "pin_code", nullable = false, length = 6)
+    private String pinCode;
+
+    @Column(name = "city", nullable = false, length = 100)
+    private String city;
+
+    @Column(name = "state", nullable = false, length = 100)
+    private String state;
+
+    @Column(name = "total_amount", nullable = false, precision = 12, scale = 2)
     private BigDecimal totalAmount;
 
     @Enumerated(EnumType.STRING)
@@ -99,131 +101,55 @@ public class Order {
         item.setOrder(this);
     }
 
-    public Long getId() {
-        return id;
-    }
+    public Long getId() { return id; }
 
-    public User getUser() {
-        return user;
-    }
+    public User getUser() { return user; }
+    public void setUser(User user) { this.user = user; }
 
-    public void setUser(User user) {
-        this.user = user;
-    }
+    public String getDeliveryName() { return deliveryName; }
+    public void setDeliveryName(String deliveryName) { this.deliveryName = deliveryName; }
 
-    public String getDeliveryName() {
-        return deliveryName;
-    }
+    public String getMobileNumber() { return mobileNumber; }
+    public void setMobileNumber(String mobileNumber) { this.mobileNumber = mobileNumber; }
 
-    public void setDeliveryName(String deliveryName) {
-        this.deliveryName = deliveryName;
-    }
+    public String getBuildingNumber() { return buildingNumber; }
+    public void setBuildingNumber(String buildingNumber) { this.buildingNumber = buildingNumber; }
 
-    public String getFullAddress() {
-        return fullAddress;
-    }
+    public String getArea() { return area; }
+    public void setArea(String area) { this.area = area; }
 
-    public void setFullAddress(String fullAddress) {
-        this.fullAddress = fullAddress;
-    }
+    public String getLandmark() { return landmark; }
+    public void setLandmark(String landmark) { this.landmark = landmark; }
 
-    public String getLandmark() {
-        return landmark;
-    }
+    public String getPinCode() { return pinCode; }
+    public void setPinCode(String pinCode) { this.pinCode = pinCode; }
 
-    public void setLandmark(String landmark) {
-        this.landmark = landmark;
-    }
+    public String getCity() { return city; }
+    public void setCity(String city) { this.city = city; }
 
-    public String getPinCode() {
-        return pinCode;
-    }
+    public String getState() { return state; }
+    public void setState(String state) { this.state = state; }
 
-    public void setPinCode(String pinCode) {
-        this.pinCode = pinCode;
-    }
+    public BigDecimal getTotalAmount() { return totalAmount; }
+    public void setTotalAmount(BigDecimal totalAmount) { this.totalAmount = totalAmount; }
 
-    public String getCity() {
-        return city;
-    }
+    public OrderStatus getStatus() { return status; }
+    public void setStatus(OrderStatus status) { this.status = status; }
 
-    public void setCity(String city) {
-        this.city = city;
-    }
+    public String getDeliveryCompany() { return deliveryCompany; }
+    public void setDeliveryCompany(String deliveryCompany) { this.deliveryCompany = deliveryCompany; }
 
-    public String getState() {
-        return state;
-    }
+    public String getTrackingNumber() { return trackingNumber; }
+    public void setTrackingNumber(String trackingNumber) { this.trackingNumber = trackingNumber; }
 
-    public void setState(String state) {
-        this.state = state;
-    }
+    public PaymentMethod getPaymentMethod() { return paymentMethod; }
+    public void setPaymentMethod(PaymentMethod paymentMethod) { this.paymentMethod = paymentMethod; }
 
-    public String getMobileNumber() {
-        return mobileNumber;
-    }
+    public PaymentStatus getPaymentStatus() { return paymentStatus; }
+    public void setPaymentStatus(PaymentStatus paymentStatus) { this.paymentStatus = paymentStatus; }
 
-    public void setMobileNumber(String mobileNumber) {
-        this.mobileNumber = mobileNumber;
-    }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public LocalDateTime getUpdatedAt() { return updatedAt; }
 
-    public BigDecimal getTotalAmount() {
-        return totalAmount;
-    }
-
-    public void setTotalAmount(BigDecimal totalAmount) {
-        this.totalAmount = totalAmount;
-    }
-
-    public OrderStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(OrderStatus status) {
-        this.status = status;
-    }
-
-    public PaymentMethod getPaymentMethod() {
-        return paymentMethod;
-    }
-
-    public void setPaymentMethod(PaymentMethod paymentMethod) {
-        this.paymentMethod = paymentMethod;
-    }
-
-    public PaymentStatus getPaymentStatus() {
-        return paymentStatus;
-    }
-
-    public void setPaymentStatus(PaymentStatus paymentStatus) {
-        this.paymentStatus = paymentStatus;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public List<OrderItem> getItems() {
-        return items;
-    }
-
-    public String getDeliveryCompany() {
-        return deliveryCompany;
-    }
-
-    public void setDeliveryCompany(String deliveryCompany) {
-        this.deliveryCompany = deliveryCompany;
-    }
-
-    public String getTrackingNumber() {
-        return trackingNumber;
-    }
-
-    public void setTrackingNumber(String trackingNumber) {
-        this.trackingNumber = trackingNumber;
-    }
+    public List<OrderItem> getItems() { return items; }
 }

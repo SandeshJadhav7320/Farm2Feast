@@ -1,3 +1,4 @@
+
 package com.example.backend.order.service;
 
 import com.example.backend.order.dto.CreateOrderRequest;
@@ -20,12 +21,12 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import com.example.backend.order.dto.UpdateOrderStatusRequest;
 import com.example.backend.order.dto.OrderCountResponse;
 import com.example.backend.order.dto.RevenueSummaryResponse;
 import com.example.backend.order.dto.RevenueTrendResponse;
 import com.example.backend.order.dto.ShipOrderRequest;
-// import com.example.backend.order.dto.RevenueTrendResponse;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -36,6 +37,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 public class OrderService {
@@ -99,29 +102,30 @@ public class OrderService {
             }
         }
 
-        // 3. Create the order and save the delivery details.
+        // 3. Create the order and save separate delivery details.
         Order order = new Order();
 
         order.setUser(user);
-        order.setDeliveryName(request.getDeliveryName().trim());
-        // order.setPhoneNumber(request.getPhoneNumber().trim());
-        // order.setDeliveryAddress(request.getDeliveryAddress().trim());
 
         order.setDeliveryName(request.getDeliveryName().trim());
-        order.setFullAddress(request.getFullAddress().trim());
+
+        order.setMobileNumber(request.getMobileNumber().trim());
+
+        order.setBuildingNumber(request.getBuildingNumber().trim());
+
+        order.setArea(request.getArea().trim());
 
         order.setLandmark(
-        request.getLandmark() == null
-                ? null
-                : request.getLandmark().trim()
+                request.getLandmark() == null
+                        ? null
+                        : request.getLandmark().trim()
         );
 
         order.setPinCode(request.getPinCode().trim());
-        order.setCity(request.getCity().trim());
-        order.setState(request.getState().trim());
-        order.setMobileNumber(request.getMobileNumber().trim());
 
-        order.setPaymentMethod(request.getPaymentMethod());
+        order.setCity(request.getCity().trim());
+
+        order.setState(request.getState().trim());
 
         order.setPaymentMethod(request.getPaymentMethod());
 
@@ -242,8 +246,22 @@ public class OrderService {
                                 "Customer account not found"));
     }
 
+    // Build a display address from the separately stored fields.
+    private String buildDisplayAddress(Order order) {
 
-        private OrderResponse mapToResponse(Order order) {
+        return Stream.of(
+                order.getBuildingNumber(),
+                order.getArea(),
+                order.getLandmark(),
+                order.getCity(),
+                order.getState(),
+                order.getPinCode()
+        )
+        .filter(value -> value != null && !value.isBlank())
+        .collect(Collectors.joining(", "));
+    }
+
+    private OrderResponse mapToResponse(Order order) {
 
         List<OrderItemResponse> itemResponses =
                 order.getItems()
@@ -260,7 +278,7 @@ public class OrderService {
         return new OrderResponse(
                 order.getId(),
                 order.getDeliveryName(),
-                order.getFullAddress(),
+                buildDisplayAddress(order),
                 order.getLandmark(),
                 order.getPinCode(),
                 order.getCity(),
@@ -275,27 +293,26 @@ public class OrderService {
                 order.getTrackingNumber(),
                 itemResponses
         );
-        }
+    }
 
-
-        @Transactional(readOnly = true)
-        public List<OrderResponse> getAllOrdersForAdmin() {
+    @Transactional(readOnly = true)
+    public List<OrderResponse> getAllOrdersForAdmin() {
 
         return orderRepository
                 .findAllByOrderByCreatedAtDesc()
                 .stream()
                 .map(this::mapToResponse)
                 .toList();
-        }
+    }
 
-        @Transactional
-        public OrderResponse updateOrderStatus(
-                Long orderId,
-                UpdateOrderStatusRequest request) {
+    @Transactional
+    public OrderResponse updateOrderStatus(
+            Long orderId,
+            UpdateOrderStatusRequest request) {
 
         if (request.getStatus() == null) {
-                throw new IllegalArgumentException(
-                        "Order status is required");
+            throw new IllegalArgumentException(
+                    "Order status is required");
         }
 
         Order order = orderRepository.findById(orderId)
@@ -309,8 +326,8 @@ public class OrderService {
         // Prevent reopening a cancelled order through this endpoint.
         if (currentStatus == OrderStatus.CANCELLED
                 && newStatus != OrderStatus.CANCELLED) {
-                throw new IllegalArgumentException(
-                        "A cancelled order cannot be reopened");
+            throw new IllegalArgumentException(
+                    "A cancelled order cannot be reopened");
         }
 
         order.setStatus(newStatus);
@@ -318,18 +335,18 @@ public class OrderService {
         Order updatedOrder = orderRepository.save(order);
 
         return mapToResponse(updatedOrder);
-        }
+    }
 
-        @Transactional(readOnly = true)
-        public OrderCountResponse getTotalOrderCount() {
+    @Transactional(readOnly = true)
+    public OrderCountResponse getTotalOrderCount() {
 
         long totalOrders = orderRepository.count();
 
         return new OrderCountResponse(totalOrders);
-        }
+    }
 
-        @Transactional(readOnly = true)
-        public RevenueSummaryResponse getRevenueSummary() {
+    @Transactional(readOnly = true)
+    public RevenueSummaryResponse getRevenueSummary() {
 
         BigDecimal totalRevenue =
                 orderRepository.calculateTotalRevenue(
@@ -353,12 +370,12 @@ public class OrderService {
                 deliveredOrders,
                 paidOrders,
                 pendingPaymentOrders);
-        }
+    }
 
-        @Transactional
-        public OrderResponse shipOrder(
-                Long orderId,
-                ShipOrderRequest request) {
+    @Transactional
+    public OrderResponse shipOrder(
+            Long orderId,
+            ShipOrderRequest request) {
 
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() ->
@@ -366,13 +383,13 @@ public class OrderService {
                                 "Order not found: " + orderId));
 
         if (order.getStatus() == OrderStatus.CANCELLED) {
-                throw new IllegalArgumentException(
-                        "A cancelled order cannot be shipped");
+            throw new IllegalArgumentException(
+                    "A cancelled order cannot be shipped");
         }
 
         if (order.getStatus() == OrderStatus.DELIVERED) {
-                throw new IllegalArgumentException(
-                        "A delivered order cannot be shipped again");
+            throw new IllegalArgumentException(
+                    "A delivered order cannot be shipped again");
         }
 
         order.setDeliveryCompany(request.getDeliveryCompany().trim());
@@ -382,13 +399,14 @@ public class OrderService {
         Order savedOrder = orderRepository.save(order);
 
         return mapToResponse(savedOrder);
-        }
+    }
 
-        public List<RevenueTrendResponse> getRevenueTrend(int days) {
+    public List<RevenueTrendResponse> getRevenueTrend(int days) {
+
         if (days < 1 || days > 365) {
-                throw new IllegalArgumentException(
-                        "Days must be between 1 and 365"
-                );
+            throw new IllegalArgumentException(
+                    "Days must be between 1 and 365"
+            );
         }
 
         LocalDate today = LocalDate.now();
@@ -407,38 +425,38 @@ public class OrderService {
         Map<LocalDate, BigDecimal> revenueByDate = new HashMap<>();
 
         for (Object[] row : rows) {
-                LocalDate date;
+            LocalDate date;
 
-                if (row[0] instanceof LocalDate localDate) {
+            if (row[0] instanceof LocalDate localDate) {
                 date = localDate;
-                } else if (row[0] instanceof java.sql.Date sqlDate) {
+            } else if (row[0] instanceof java.sql.Date sqlDate) {
                 date = sqlDate.toLocalDate();
-                } else {
+            } else {
                 date = LocalDate.parse(row[0].toString());
-                }
+            }
 
-                BigDecimal revenue = (BigDecimal) row[1];
-                revenueByDate.put(date, revenue);
+            BigDecimal revenue = (BigDecimal) row[1];
+            revenueByDate.put(date, revenue);
         }
 
         List<RevenueTrendResponse> result = new ArrayList<>();
 
         for (int i = 0; i < days; i++) {
-                LocalDate date = firstDay.plusDays(i);
+            LocalDate date = firstDay.plusDays(i);
 
-                result.add(new RevenueTrendResponse(
-                        date,
-                        revenueByDate.getOrDefault(
-                                date, BigDecimal.ZERO
-                        )
-                ));
+            result.add(new RevenueTrendResponse(
+                    date,
+                    revenueByDate.getOrDefault(
+                            date, BigDecimal.ZERO
+                    )
+            ));
         }
 
         return result;
-        }
+    }
 
-        @Transactional(readOnly = true)
-        public OrderResponse getOrderByIdForAdmin(Long orderId) {
+    @Transactional(readOnly = true)
+    public OrderResponse getOrderByIdForAdmin(Long orderId) {
 
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() ->
@@ -447,13 +465,12 @@ public class OrderService {
                         ));
 
         return mapToResponse(order);
-        }
+    }
 
-
-        @Transactional
-        public OrderResponse updatePaymentStatus(
-                Long orderId,
-                String paymentStatus) {
+    @Transactional
+    public OrderResponse updatePaymentStatus(
+            Long orderId,
+            String paymentStatus) {
 
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() ->
@@ -463,17 +480,17 @@ public class OrderService {
         PaymentStatus newStatus;
 
         try {
-                newStatus = PaymentStatus.valueOf(
-                        paymentStatus.trim().toUpperCase());
+            newStatus = PaymentStatus.valueOf(
+                    paymentStatus.trim().toUpperCase());
         } catch (Exception e) {
-                throw new IllegalArgumentException(
-                        "Invalid payment status. Use PENDING, PAID, FAILED, or REFUNDED.");
+            throw new IllegalArgumentException(
+                    "Invalid payment status. Use PENDING, PAID, FAILED, or REFUNDED.");
         }
 
         if (order.getStatus() == OrderStatus.CANCELLED
                 && newStatus == PaymentStatus.PAID) {
-                throw new IllegalArgumentException(
-                        "Cancelled orders cannot be marked as paid.");
+            throw new IllegalArgumentException(
+                    "Cancelled orders cannot be marked as paid.");
         }
 
         order.setPaymentStatus(newStatus);
@@ -481,6 +498,5 @@ public class OrderService {
         Order savedOrder = orderRepository.save(order);
 
         return mapToResponse(savedOrder);
-        }
-
+    }
 }
