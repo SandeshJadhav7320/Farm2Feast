@@ -542,13 +542,6 @@ export default function AddProduct() {
 
         {/* Page title */}
         <div className="mb-8">
-          <Link
-            to="/admin/dashboard"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-[#688551] hover:text-[#344a29]"
-          >
-            <ArrowLeft size={16} />
-            Back to dashboard
-          </Link>
 
           <div className="mt-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
 

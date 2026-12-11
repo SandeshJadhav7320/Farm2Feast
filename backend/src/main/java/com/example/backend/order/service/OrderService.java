@@ -25,7 +25,7 @@ import com.example.backend.order.dto.OrderCountResponse;
 import com.example.backend.order.dto.RevenueSummaryResponse;
 import com.example.backend.order.dto.RevenueTrendResponse;
 import com.example.backend.order.dto.ShipOrderRequest;
-import com.example.backend.order.dto.RevenueTrendResponse;
+// import com.example.backend.order.dto.RevenueTrendResponse;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -104,8 +104,25 @@ public class OrderService {
 
         order.setUser(user);
         order.setDeliveryName(request.getDeliveryName().trim());
-        order.setPhoneNumber(request.getPhoneNumber().trim());
-        order.setDeliveryAddress(request.getDeliveryAddress().trim());
+        // order.setPhoneNumber(request.getPhoneNumber().trim());
+        // order.setDeliveryAddress(request.getDeliveryAddress().trim());
+
+        order.setDeliveryName(request.getDeliveryName().trim());
+        order.setFullAddress(request.getFullAddress().trim());
+
+        order.setLandmark(
+        request.getLandmark() == null
+                ? null
+                : request.getLandmark().trim()
+        );
+
+        order.setPinCode(request.getPinCode().trim());
+        order.setCity(request.getCity().trim());
+        order.setState(request.getState().trim());
+        order.setMobileNumber(request.getMobileNumber().trim());
+
+        order.setPaymentMethod(request.getPaymentMethod());
+
         order.setPaymentMethod(request.getPaymentMethod());
 
         // 4. Set the initial order and payment statuses.
@@ -225,7 +242,8 @@ public class OrderService {
                                 "Customer account not found"));
     }
 
-    private OrderResponse mapToResponse(Order order) {
+
+        private OrderResponse mapToResponse(Order order) {
 
         List<OrderItemResponse> itemResponses =
                 order.getItems()
@@ -242,8 +260,12 @@ public class OrderService {
         return new OrderResponse(
                 order.getId(),
                 order.getDeliveryName(),
-                order.getPhoneNumber(),
-                order.getDeliveryAddress(),
+                order.getFullAddress(),
+                order.getLandmark(),
+                order.getPinCode(),
+                order.getCity(),
+                order.getState(),
+                order.getMobileNumber(),
                 order.getTotalAmount(),
                 order.getStatus(),
                 order.getPaymentMethod(),
@@ -251,8 +273,10 @@ public class OrderService {
                 order.getCreatedAt(),
                 order.getDeliveryCompany(),
                 order.getTrackingNumber(),
-                itemResponses);
-    }
+                itemResponses
+        );
+        }
+
 
         @Transactional(readOnly = true)
         public List<OrderResponse> getAllOrdersForAdmin() {

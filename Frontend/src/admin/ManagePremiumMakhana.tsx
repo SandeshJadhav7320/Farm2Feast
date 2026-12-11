@@ -114,13 +114,12 @@ export default function ManagePremiumMakhana() {
         <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <Link
-              to="/admin"
-              className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-[#60745b] hover:text-[#304d32]"
-            >
-              <ArrowLeft size={17} />
-              Back to Dashboard
+                to="/admin/dashboard"
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#e5e9df] text-gray-600 transition hover:bg-[#f4f7ef]"
+                aria-label="Back to admin dashboard"
+              >
+                <ArrowLeft size={19} />
             </Link>
-
             <h1 className="text-2xl font-bold text-[#263d2b] sm:text-3xl">
               Manage Premium Makhana
             </h1>

@@ -1,17 +1,18 @@
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 import {
   ShoppingCart,
   Star,
   ArrowRight,
   Leaf,
+  Pause,
+  Play,
 } from "lucide-react";
 
 import {
   motion,
   useReducedMotion,
-  useInView,
 } from "framer-motion";
 
 // ==========================================
@@ -29,98 +30,38 @@ interface PremiumProduct {
   image?: string;
 }
 
-const API_URL = "https://farm2feast.onrender.com/api/premium-products";
-
-// ==========================================
-// DROP ANIMATION
-// ==========================================
-
-const dropVariants = {
-  hidden: {
-    opacity: 0,
-    y: -220,
-    rotate: 10,
-    scale: 0.82,
-  },
-  visible: {
-    opacity: 1,
-    y: 0,
-    rotate: 0,
-    scale: 1,
-    transition: {
-      type: "spring" as const,
-      stiffness: 110,
-      damping: 11,
-      mass: 0.9,
-    },
-  },
-};
-
-const reducedDropVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { duration: 0.2 },
-  },
-};
-
-const gridVariants = {
-  hidden: {},
-  visible: {
-    transition: {
-      staggerChildren: 0.28,
-      delayChildren: 0.15,
-    },
-  },
-};
+const API_URL =
+  "https://farm2feast.onrender.com/api/premium-products";
 
 // ==========================================
 // RATING STARS
 // ==========================================
 
 function RatingStars({ rating }: { rating: number }) {
-  const safeRating = Math.min(5, Math.max(0, Number(rating) || 0));
-  const roundedRating = Math.round(safeRating * 2) / 2;
-
-  const fullStars = Math.floor(roundedRating);
-  const hasHalfStar = roundedRating % 1 !== 0;
+  const safeRating = Math.max(
+    0,
+    Math.min(5, Number(rating) || 0)
+  );
 
   return (
     <div
-      className="flex items-center gap-1.5 text-xs"
+      className="flex items-center gap-1.5"
       aria-label={`${safeRating.toFixed(1)} out of 5 stars`}
     >
-      <div className="flex items-center gap-0.5">
-        {Array.from({ length: 5 }).map((_, index) => {
-          const isFull = index < fullStars;
-          const isHalf = index === fullStars && hasHalfStar;
-
-          return (
-            <span key={index} className="relative inline-flex">
-              {/* Empty star */}
-              <Star
-                className="h-4 w-4 text-[#d5d9ce]"
-                strokeWidth={1.8}
-              />
-
-              {/* Full or half star */}
-              {(isFull || isHalf) && (
-                <Star
-                  className="absolute inset-0 h-4 w-4 fill-[#d6a53d] text-[#d6a53d]"
-                  strokeWidth={1.8}
-                  style={
-                    isHalf
-                      ? { clipPath: "inset(0 50% 0 0)" }
-                      : undefined
-                  }
-                />
-              )}
-            </span>
-          );
-        })}
+      <div className="flex gap-0.5">
+        {Array.from({ length: 5 }).map((_, index) => (
+          <Star
+            key={index}
+            className={`h-4 w-4 ${
+              index < Math.round(safeRating)
+                ? "fill-[#d6a53d] text-[#d6a53d]"
+                : "text-[#d5d9ce]"
+            }`}
+          />
+        ))}
       </div>
 
-      <span className="font-semibold text-[#bd8b32]">
+      <span className="text-xs font-semibold text-[#bd8b32]">
         {safeRating.toFixed(1)}
       </span>
     </div>
@@ -133,106 +74,74 @@ function RatingStars({ rating }: { rating: number }) {
 
 function ProductCard({
   product,
-  reduceMotion,
 }: {
   product: PremiumProduct;
-  reduceMotion: boolean;
 }) {
   const image = product.imageUrl || product.image;
 
   return (
-    <motion.article
-      variants={reduceMotion ? reducedDropVariants : dropVariants}
-      whileHover={
-        reduceMotion
-          ? {}
-          : {
-              y: -8,
-              rotate: 0,
-              transition: { duration: 0.25 },
-            }
-      }
-      className="group relative overflow-hidden rounded-[28px] border border-[#dce5d3] bg-white shadow-[0_12px_35px_rgba(43,75,48,0.08)] transition-shadow duration-500 hover:shadow-[0_22px_50px_rgba(43,75,48,0.15)]"
-    >
+    <article className="group relative flex h-full w-[220px] flex-col overflow-hidden rounded-[26px] border border-[#dce5d3] bg-white shadow-[0_15px_40px_rgba(43,75,48,0.13)] transition-all duration-500 hover:shadow-[0_22px_55px_rgba(43,75,48,0.22)] sm:w-[250px]">
+
       {/* PRODUCT IMAGE */}
 
-      <div className="relative aspect-[4/3] overflow-hidden bg-[#e9efdf]">
+      <div className="relative aspect-[4/3] shrink-0 overflow-hidden bg-[#e9efdf]">
         {image ? (
           <img
             src={image}
             alt={product.name}
             loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
           />
         ) : (
-          <div className="flex h-full items-center justify-center text-[#829080]">
-            <Leaf className="h-12 w-12" />
+          <div className="flex h-full items-center justify-center">
+            <Leaf className="h-14 w-14 text-[#829080]" />
           </div>
         )}
 
-        <div className="absolute inset-0 bg-gradient-to-t from-[#183b25]/35 via-transparent to-transparent opacity-70" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#183b25]/35 to-transparent" />
 
         {/* CATEGORY */}
 
-        <span className="absolute right-4 top-4 rounded-full border border-white/60 bg-[#f8f5e9]/90 px-3.5 py-1.5 text-xs font-semibold text-[#31583a] shadow-sm backdrop-blur-md">
+        <span className="absolute right-3 top-3 rounded-full border border-white/60 bg-[#f8f5e9]/90 px-3 py-1.5 text-[10px] font-bold text-[#31583a] shadow-sm backdrop-blur-md">
           {product.category}
         </span>
-
-        {/* QUICK ADD */}
-
-        <button
-          type="button"
-          aria-label={`Quick add ${product.name}`}
-          className="absolute bottom-4 right-4 flex h-11 w-11 translate-y-3 items-center justify-center rounded-full bg-[#315d3c] text-white opacity-0 shadow-lg transition-all duration-300 hover:scale-110 hover:bg-[#244b30] group-hover:translate-y-0 group-hover:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100"
-        >
-          <ShoppingCart className="h-5 w-5" />
-        </button>
       </div>
 
       {/* PRODUCT DETAILS */}
 
-      <div className="p-5 sm:p-6">
-        {/* ACTUAL PRODUCT RATING */}
+      <div className="flex flex-1 flex-col p-4 sm:p-5">
 
-        <div className="mb-3">
+        <div className="mb-2">
           <RatingStars rating={product.rating} />
         </div>
 
-        {/* PRODUCT NAME */}
-
-        <h3 className="font-display text-lg font-bold leading-snug text-[#24452e] transition-colors duration-300 group-hover:text-[#9a7027] sm:text-xl">
+        <h3 className="line-clamp-1 font-display text-lg font-bold text-[#24452e] transition-colors group-hover:text-[#9a7027]">
           {product.name}
         </h3>
 
-        {/* DESCRIPTION */}
-
-        <p className="mt-3 min-h-[48px] line-clamp-2 text-sm leading-6 text-[#829080]">
+        <p className="mt-2 line-clamp-2 min-h-[40px] text-xs leading-5 text-[#829080]">
           {product.description}
         </p>
 
-        {/* PRICE + ADD BUTTON */}
+        {/* PRICE */}
 
-        <div className="mt-5 flex items-end justify-between gap-3 border-t border-[#edf0e7] pt-4">
+        <div className="mt-auto flex items-center justify-between gap-2 border-t border-[#edf0e7] pt-4">
           <div>
-            <p className="mb-1 text-xs font-medium text-[#849080]">
+            <p className="text-[10px] font-medium text-[#849080]">
               Premium Collection
             </p>
 
-            <span className="font-display text-2xl font-extrabold text-[#315d3c]">
+            <span className="font-display text-xl font-extrabold text-[#315d3c]">
               ₹{Number(product.price).toLocaleString("en-IN")}
             </span>
           </div>
 
-          <button
-            type="button"
-            className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#315d3c] px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-[#315d3c]/15 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#244b30] hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bd8b32] focus-visible:ring-offset-2"
-          >
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#315d3c] text-white shadow-md transition-all duration-300 group-hover:scale-110 group-hover:bg-[#244b30]">
             <ShoppingCart className="h-4 w-4" />
-            Add
-          </button>
+          </span>
         </div>
       </div>
-    </motion.article>
+    </article>
   );
 }
 
@@ -247,17 +156,12 @@ export default function Products() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const [paused, setPaused] = useState(false);
+
   const reduceMotion = useReducedMotion();
 
-  const gridRef = useRef<HTMLDivElement>(null);
-
-  const gridInView = useInView(gridRef, {
-    once: true,
-    amount: 0.08,
-  });
-
   // ========================================
-  // FETCH PREMIUM PRODUCTS FROM BACKEND
+  // FETCH PRODUCTS
   // ========================================
 
   useEffect(() => {
@@ -284,7 +188,10 @@ export default function Products() {
 
         setProducts(productList);
       } catch (err) {
-        if (err instanceof Error && err.name === "AbortError") {
+        if (
+          err instanceof Error &&
+          err.name === "AbortError"
+        ) {
           return;
         }
 
@@ -300,13 +207,13 @@ export default function Products() {
       }
     };
 
-    fetchProducts();
+    void fetchProducts();
 
     return () => controller.abort();
   }, []);
 
   // ========================================
-  // DYNAMIC CATEGORIES
+  // CATEGORIES
   // ========================================
 
   const categories = [
@@ -331,29 +238,81 @@ export default function Products() {
           (product) => product.category === active
         );
 
+  // ========================================
+  // CIRCULAR CAROUSEL SETTINGS
+  // ========================================
+
+  const total = filtered.length;
+
+  // Space cards around the circular ring.
+  const angle = total > 0 ? 360 / total : 0;
+
+  // Increase radius as product count increases.
+  const radius = Math.max(250, total * 43);
+
+  // Only rotate when there is more than one product.
+  const shouldRotate = total > 1 && !reduceMotion;
+
   return (
     <section
       id="products"
-      className="relative isolate overflow-hidden bg-gradient-to-b from-[#f7f5e9] via-[#eef3e7] to-[#f8f5e9] py-20 text-[#24452e] sm:py-28"
+      className="hero-products relative isolate overflow-hidden py-20 text-[#24452e] sm:py-28"
     >
-      {/* DECORATIVE BACKGROUND */}
+      {/* ================================== */}
+      {/* BACKGROUND */}
+      {/* ================================== */}
 
-      <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-        <div className="absolute -right-32 top-10 h-96 w-96 rounded-full bg-[#c9dcb9]/40 blur-[110px]" />
+      <div className="pointer-events-none absolute inset-0 -z-30 bg-gradient-to-br from-[#F5F6E8] via-[#E8F1DB] to-[#D7E9C9]" />
 
-        <div className="absolute -left-32 bottom-10 h-96 w-96 rounded-full bg-[#ead8a9]/30 blur-[110px]" />
+      {/* ANIMATED GLOWS */}
 
-        <div
-          className="absolute inset-0 opacity-[0.035]"
-          style={{
-            backgroundImage:
-              "radial-gradient(#315d3c 0.8px, transparent 0.8px)",
-            backgroundSize: "26px 26px",
-          }}
-        />
+      <div className="products-glow products-glow-one" />
+      <div className="products-glow products-glow-two" />
+      <div className="products-glow products-glow-three" />
+
+      {/* WHITE RADIAL LIGHT */}
+
+      <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_0%,rgba(255,255,255,0.85),transparent_65%)]" />
+
+      {/* BOTANICAL LEAVES */}
+
+      <div className="products-leaf products-leaf-one">
+        <Leaf />
       </div>
 
+      <div className="products-leaf products-leaf-two">
+        <Leaf />
+      </div>
+
+      <div className="products-leaf products-leaf-three">
+        <Leaf />
+      </div>
+
+      <div className="products-leaf products-leaf-four">
+        <Leaf />
+      </div>
+
+      {/* GOLDEN PARTICLES */}
+
+      {Array.from({ length: 18 }).map((_, index) => (
+        <span
+          key={index}
+          className="products-particle"
+          style={{
+            left: `${(index * 37 + 11) % 100}%`,
+            top: `${(index * 29 + 13) % 100}%`,
+            animationDelay: `${(index % 6) * 0.8}s`,
+            animationDuration: `${6 + (index % 5)}s`,
+          }}
+        />
+      ))}
+
+      {/* ================================== */}
+      {/* MAIN CONTENT */}
+      {/* ================================== */}
+
       <div className="relative mx-auto max-w-7xl px-5 sm:px-6">
+
         {/* HEADING */}
 
         <motion.div
@@ -370,7 +329,6 @@ export default function Products() {
 
           <h2 className="font-display text-3xl font-extrabold leading-tight text-[#24452e] sm:text-4xl lg:text-5xl">
             Premium Makhana,
-
             <span className="block bg-gradient-to-r from-[#527c4d] via-[#a47b32] to-[#527c4d] bg-clip-text text-transparent">
               Crafted with Care
             </span>
@@ -383,22 +341,30 @@ export default function Products() {
           </p>
         </motion.div>
 
+        {/* ================================== */}
         {/* LOADING */}
+        {/* ================================== */}
 
         {loading && (
-          <div className="py-16 text-center">
-            <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-[#dce5d3] border-t-[#315d3c]" />
+          <div className="py-20 text-center">
+            <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-[#dce5d3] border-t-[#315d3c]" />
+
             <p className="mt-4 text-sm text-[#71806e]">
               Loading our premium collection...
             </p>
           </div>
         )}
 
+        {/* ================================== */}
         {/* ERROR */}
+        {/* ================================== */}
 
         {!loading && error && (
           <div className="rounded-3xl border border-red-200 bg-white/80 px-6 py-12 text-center">
-            <p className="font-semibold text-red-700">{error}</p>
+            <p className="font-semibold text-red-700">
+              {error}
+            </p>
+
             <button
               type="button"
               onClick={() => window.location.reload()}
@@ -409,11 +375,15 @@ export default function Products() {
           </div>
         )}
 
+        {/* ================================== */}
+        {/* PRODUCTS */}
+        {/* ================================== */}
+
         {!loading && !error && (
           <>
             {/* CATEGORY FILTERS */}
 
-            <div className="mb-10 flex flex-wrap justify-center gap-2.5 sm:mb-12">
+            <div className="mb-8 flex flex-wrap justify-center gap-2.5">
               {categories.map((category) => {
                 const isActive = active === category;
 
@@ -437,7 +407,7 @@ export default function Products() {
 
             {/* PRODUCT COUNT */}
 
-            <div className="mb-5 flex items-center justify-between">
+            <div className="mb-2 flex items-center justify-between">
               <p className="text-sm font-medium text-[#71806e]">
                 Showing{" "}
                 <span className="font-bold text-[#315d3c]">
@@ -446,37 +416,128 @@ export default function Products() {
                 products
               </p>
 
-              <span className="hidden items-center gap-1.5 text-xs font-semibold text-[#8b773f] sm:inline-flex">
-                <Leaf className="h-3.5 w-3.5 text-[#bd8b32]" />
-                Made with care
-              </span>
+              {total > 1 && !reduceMotion && (
+                <button
+                  type="button"
+                  onClick={() => setPaused((value) => !value)}
+                  className="inline-flex items-center gap-2 rounded-full border border-[#cbdcbd] bg-white/75 px-3 py-2 text-xs font-semibold text-[#52734f] transition-colors hover:bg-white"
+                >
+                  {paused ? (
+                    <>
+                      <Play className="h-3.5 w-3.5" />
+                      Resume
+                    </>
+                  ) : (
+                    <>
+                      <Pause className="h-3.5 w-3.5" />
+                      Pause
+                    </>
+                  )}
+                </button>
+              )}
             </div>
 
-            {/* PRODUCTS GRID */}
+            {/* ================================== */}
+            {/* 3D CIRCULAR ROTATING CAROUSEL */}
+            {/* ================================== */}
 
-            {filtered.length > 0 ? (
-              <motion.div
-                key={active}
-                ref={gridRef}
-                variants={gridVariants}
-                initial="hidden"
-                animate={
-                  gridInView || reduceMotion
-                    ? "visible"
-                    : "hidden"
-                }
-                className="grid gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3"
+            {total > 0 ? (
+              <div
+                className="relative mx-auto mt-4 w-full max-w-6xl"
+                onMouseEnter={() => setPaused(true)}
+                onMouseLeave={() => setPaused(false)}
+                onFocusCapture={() => setPaused(true)}
+                onBlurCapture={(event) => {
+                  if (
+                    !event.currentTarget.contains(event.relatedTarget)
+                  ) {
+                    setPaused(false);
+                  }
+                }}
               >
-                {filtered.map((product) => (
-                  <ProductCard
-                    key={product.id}
-                    product={product}
-                    reduceMotion={!!reduceMotion}
-                  />
-                ))}
-              </motion.div>
+                {/* PERSPECTIVE STAGE */}
+
+                <div className="products-stage relative flex h-[420px] items-center justify-center sm:h-[500px] lg:h-[560px]">
+
+                  {/* CENTER DECORATION */}
+
+                  <div className="pointer-events-none absolute left-1/2 top-1/2 flex h-28 w-28 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#c7d8bb]/70 bg-white/30 shadow-[0_0_80px_rgba(112,160,77,0.16)] backdrop-blur-sm sm:h-40 sm:w-40">
+                    <div className="flex h-20 w-20 items-center justify-center rounded-full border border-[#d8c28b]/70 bg-gradient-to-br from-[#f8f5e9] to-[#dce9d2] sm:h-28 sm:w-28">
+                      <Leaf className="h-10 w-10 text-[#63865a] sm:h-14 sm:w-14" />
+                    </div>
+                  </div>
+
+                  {/* ROTATING RING */}
+
+                  <motion.div
+                    key={`${active}-${total}`}
+                    className="products-ring absolute left-1/2 top-1/2"
+                    style={{
+                      transformStyle: "preserve-3d",
+                      transform: "translate(-50%, -50%)",
+                    }}
+                    animate={
+                      shouldRotate
+                        ? {
+                            rotateY: 360,
+                          }
+                        : {
+                            rotateY: 0,
+                          }
+                    }
+                    transition={
+                      shouldRotate
+                        ? {
+                            duration: 40,
+                            ease: "linear",
+                            repeat: Infinity,
+                            repeatType: "loop",
+                          }
+                        : {
+                            duration: 0.5,
+                          }
+                    }
+                    onHoverStart={() => setPaused(true)}
+                    onHoverEnd={() => setPaused(false)}
+                    animate-on-hover={undefined}
+                  >
+                    {filtered.map((product, index) => {
+                      const cardAngle = angle * index;
+
+                      return (
+                        <div
+                          key={product.id}
+                          className="products-ring-card absolute left-1/2 top-1/2"
+                          style={{
+                            transform: `translate(-50%, -50%) rotateY(${cardAngle}deg) translateZ(${radius}px)`,
+                            transformStyle: "preserve-3d",
+                            backfaceVisibility: "hidden",
+                          }}
+                        >
+                          <ProductCard product={product} />
+                        </div>
+                      );
+                    })}
+                  </motion.div>
+                </div>
+
+                {/* CAROUSEL INSTRUCTIONS */}
+
+                <div className="mt-2 text-center">
+                  <p className="inline-flex items-center gap-2 rounded-full border border-[#d4dfcb] bg-white/60 px-5 py-2 text-xs font-medium text-[#71806e] backdrop-blur-sm">
+                    <span className="h-2 w-2 animate-pulse rounded-full bg-[#7a9b63]" />
+                    {reduceMotion
+                      ? "Browse our premium collection"
+                      : paused
+                        ? "Carousel paused — move away to resume"
+                        : "Discover our collection as it rotates"}
+                  </p>
+                </div>
+              </div>
             ) : (
               <div className="rounded-3xl border border-[#dce5d3] bg-white/70 px-6 py-16 text-center">
+                <Leaf className="mx-auto mb-4 h-10 w-10 text-[#78966c]" />
+
                 <p className="text-lg font-semibold text-[#315d3c]">
                   {products.length === 0
                     ? "Our premium collection is coming soon."
@@ -500,7 +561,7 @@ export default function Products() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
-              className="mt-14 text-center sm:mt-16"
+              className="mt-10 text-center sm:mt-14"
             >
               <a
                 href="#b2b"
@@ -516,6 +577,191 @@ export default function Products() {
           </>
         )}
       </div>
+
+      {/* ================================== */}
+      {/* BACKGROUND CSS ANIMATIONS */}
+      {/* ================================== */}
+
+      <style>{`
+        .products-stage {
+          perspective: 1200px;
+          perspective-origin: 50% 50%;
+          transform-style: preserve-3d;
+          overflow: visible;
+        }
+
+        .products-ring {
+          width: 0;
+          height: 0;
+          transform-style: preserve-3d;
+        }
+
+        .products-ring-card {
+          width: 220px;
+          height: 350px;
+          transform-style: preserve-3d;
+          backface-visibility: hidden;
+        }
+
+        @media (min-width: 640px) {
+          .products-ring-card {
+            width: 250px;
+            height: 390px;
+          }
+        }
+
+        .products-glow {
+          position: absolute;
+          z-index: -20;
+          border-radius: 9999px;
+          filter: blur(85px);
+          pointer-events: none;
+          animation: productsGlowMovement 12s ease-in-out infinite alternate;
+        }
+
+        .products-glow-one {
+          width: 400px;
+          height: 400px;
+          top: -100px;
+          left: -100px;
+          background: rgba(112, 160, 77, 0.22);
+        }
+
+        .products-glow-two {
+          width: 500px;
+          height: 500px;
+          right: -150px;
+          top: 10%;
+          background: rgba(232, 184, 63, 0.18);
+          animation-delay: 2s;
+        }
+
+        .products-glow-three {
+          width: 350px;
+          height: 350px;
+          bottom: -150px;
+          left: 35%;
+          background: rgba(60, 125, 65, 0.15);
+          animation-delay: 4s;
+        }
+
+        .products-leaf {
+          position: absolute;
+          z-index: -5;
+          color: rgba(72, 125, 55, 0.16);
+          pointer-events: none;
+        }
+
+        .products-leaf svg {
+          width: 100%;
+          height: 100%;
+          stroke-width: 1;
+        }
+
+        .products-leaf-one {
+          width: 85px;
+          height: 85px;
+          left: 3%;
+          top: 18%;
+          animation: productsLeafFloat 9s ease-in-out infinite;
+        }
+
+        .products-leaf-two {
+          width: 110px;
+          height: 110px;
+          right: 5%;
+          bottom: 16%;
+          animation: productsLeafFloat 11s ease-in-out infinite reverse;
+        }
+
+        .products-leaf-three {
+          width: 65px;
+          height: 65px;
+          right: 43%;
+          top: 10%;
+          animation: productsLeafFloat 8s ease-in-out infinite;
+          animation-delay: 2s;
+        }
+
+        .products-leaf-four {
+          width: 75px;
+          height: 75px;
+          left: 35%;
+          bottom: 10%;
+          animation: productsLeafFloat 10s ease-in-out infinite reverse;
+        }
+
+        .products-particle {
+          position: absolute;
+          z-index: -2;
+          width: 5px;
+          height: 5px;
+          border-radius: 50%;
+          background: #D9B64C;
+          box-shadow: 0 0 12px rgba(217, 182, 76, 0.45);
+          opacity: 0.45;
+          pointer-events: none;
+          animation: productsParticleFloat 8s ease-in-out infinite;
+        }
+
+        @keyframes productsGlowMovement {
+          0% {
+            transform: translate(0, 0) scale(1);
+          }
+
+          50% {
+            transform: translate(35px, 25px) scale(1.12);
+          }
+
+          100% {
+            transform: translate(-25px, -20px) scale(0.95);
+          }
+        }
+
+        @keyframes productsLeafFloat {
+          0%, 100% {
+            transform: translateY(0) rotate(-12deg);
+          }
+
+          50% {
+            transform: translateY(-25px) rotate(12deg);
+          }
+        }
+
+        @keyframes productsParticleFloat {
+          0%, 100% {
+            transform: translate3d(0, 0, 0);
+            opacity: 0.25;
+          }
+
+          50% {
+            transform: translate3d(12px, -30px, 0);
+            opacity: 0.85;
+          }
+        }
+
+        @media (max-width: 640px) {
+          .products-glow {
+            filter: blur(65px);
+          }
+
+          .products-leaf-one {
+            left: -25px;
+          }
+
+          .products-leaf-two {
+            right: -20px;
+          }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .products-glow,
+          .products-leaf,
+          .products-particle {
+            animation: none !important;
+          }
+        }
+      `}</style>
     </section>
   );
 }

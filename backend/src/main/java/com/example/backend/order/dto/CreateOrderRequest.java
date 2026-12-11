@@ -1,31 +1,46 @@
+
 package com.example.backend.order.dto;
 
 import com.example.backend.order.enums.PaymentMethod;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 
 import java.util.List;
 
 public class CreateOrderRequest {
 
-    @NotBlank(message = "Delivery name is required")
-    @Size(max = 100, message = "Delivery name must not exceed 100 characters")
+    @NotBlank(message = "Name is required")
+    @Size(max = 100)
     private String deliveryName;
 
-    @NotBlank(message = "Phone number is required")
-    @Pattern(
-            regexp = "^[+]?[0-9()\\s-]{7,20}$",
-            message = "Please enter a valid phone number"
-    )
-    private String phoneNumber;
+    @NotBlank(message = "Full address is required")
+    @Size(max = 255)
+    private String fullAddress;
 
-    @NotBlank(message = "Delivery address is required")
-    @Size(max = 255, message = "Delivery address must not exceed 255 characters")
-    private String deliveryAddress;
+    @Size(max = 150)
+    private String landmark;
+
+    @NotBlank(message = "PIN code is required")
+    @Pattern(
+        regexp = "^[0-9]{6}$",
+        message = "PIN code must contain exactly 6 digits"
+    )
+    private String pinCode;
+
+    @NotBlank(message = "City is required")
+    @Size(max = 100)
+    private String city;
+
+    @NotBlank(message = "State is required")
+    @Size(max = 100)
+    private String state;
+
+    @NotBlank(message = "Mobile number is required")
+    @Pattern(
+        regexp = "^[6-9][0-9]{9}$",
+        message = "Enter a valid 10-digit Indian mobile number"
+    )
+    private String mobileNumber;
 
     @NotNull(message = "Payment method is required")
     private PaymentMethod paymentMethod;
@@ -45,20 +60,52 @@ public class CreateOrderRequest {
         this.deliveryName = deliveryName;
     }
 
-    public String getPhoneNumber() {
-        return phoneNumber;
+    public String getFullAddress() {
+        return fullAddress;
     }
 
-    public void setPhoneNumber(String phoneNumber) {
-        this.phoneNumber = phoneNumber;
+    public void setFullAddress(String fullAddress) {
+        this.fullAddress = fullAddress;
     }
 
-    public String getDeliveryAddress() {
-        return deliveryAddress;
+    public String getLandmark() {
+        return landmark;
     }
 
-    public void setDeliveryAddress(String deliveryAddress) {
-        this.deliveryAddress = deliveryAddress;
+    public void setLandmark(String landmark) {
+        this.landmark = landmark;
+    }
+
+    public String getPinCode() {
+        return pinCode;
+    }
+
+    public void setPinCode(String pinCode) {
+        this.pinCode = pinCode;
+    }
+
+    public String getCity() {
+        return city;
+    }
+
+    public void setCity(String city) {
+        this.city = city;
+    }
+
+    public String getState() {
+        return state;
+    }
+
+    public void setState(String state) {
+        this.state = state;
+    }
+
+    public String getMobileNumber() {
+        return mobileNumber;
+    }
+
+    public void setMobileNumber(String mobileNumber) {
+        this.mobileNumber = mobileNumber;
     }
 
     public PaymentMethod getPaymentMethod() {

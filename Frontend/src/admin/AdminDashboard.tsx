@@ -422,14 +422,6 @@ export default function AdminDashboard() {
 
             <div className="flex items-center gap-3">
               <Link
-                to="/dashboard"
-                className="flex items-center gap-2 rounded-xl border border-green-700 px-4 py-2.5 text-sm font-semibold text-green-800 transition hover:bg-green-50"
-              >
-                <User size={17} />
-                User Dashboard
-              </Link>
-
-              <Link
                 to="/"
                 className="flex items-center gap-2 rounded-xl bg-green-800 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-900"
               >

@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import type { MouseEvent } from "react";
 
@@ -27,11 +26,11 @@ import { motion, AnimatePresence } from "framer-motion";
 
 const navLinks = [
   { label: "Home", href: "#home" },
-  { label: "Products", href: "/shop" },
-  { label: "Why Us", href: "#features" },
   { label: "Our Story", href: "#story" },
+  { label: "Products", href: "/shop" },
   { label: "Reviews", href: "#testimonials" },
   { label: "Wholesale", href: "#b2b" },
+  { label: "Why Us", href: "#features" },
 ];
 
 export default function Navbar() {
@@ -153,7 +152,7 @@ export default function Navbar() {
         <div className="relative mx-auto flex max-w-7xl items-center justify-between px-6 py-2">
           <div className="flex items-center gap-2 text-xs font-medium tracking-wide">
             <Leaf className="h-3.5 w-3.5 text-[#B58A2B]" />
-            <span>Straight from the ponds of Mithila, Bihar</span>
+            <span>Pure Goodness in Every Bite, Bihar</span>
           </div>
 
           <div className="flex items-center gap-7 text-xs">
@@ -162,7 +161,7 @@ export default function Navbar() {
               className="group flex items-center gap-2 transition-colors hover:text-[#6B9F45]"
             >
               <Phone className="h-3.5 w-3.5 text-[#B58A2B]" />
-              +91 7479 656531
+              +91 8405093617
             </a>
 
             <span className="h-4 w-px bg-[#174D2B]/15" />
@@ -173,28 +172,29 @@ export default function Navbar() {
               className="flex items-center gap-2 transition-colors hover:text-[#6B9F45]"
             >
               <Building2 className="h-3.5 w-3.5 text-[#B58A2B]" />
-              Bulk / B2B Orders
+              Bulk / B2B /B2C Orders
             </a>
 
             <span className="h-4 w-px bg-[#174D2B]/15" />
+     
+              {isLoggedIn ? (
+                <button
+                  onClick={handleLogout}
+                  className="flex items-center gap-2 transition-colors hover:text-red-600"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  Logout
+                </button>
+              ) : (
+                <Link
+                  to="/signin"
+                  className="flex items-center gap-2 transition-colors hover:text-[#6B9F45]"
+                >
+                  <UserRound className="h-3.5 w-3.5" />
+                  Login / Sign Up
+                </Link>
+              )}
 
-            {isLoggedIn ? (
-              <button
-                onClick={handleLogout}
-                className="flex items-center gap-2 transition-colors hover:text-red-600"
-              >
-                <LogOut className="h-3.5 w-3.5" />
-                Logout
-              </button>
-            ) : (
-              <Link
-                to="/signin"
-                className="flex items-center gap-2 transition-colors hover:text-[#6B9F45]"
-              >
-                <UserRound className="h-3.5 w-3.5" />
-                Login / Sign Up
-              </Link>
-            )}
           </div>
         </div>
       </div>
@@ -316,15 +316,6 @@ export default function Navbar() {
               </Link>
             )}
 
-            {isLoggedIn ? (
-              <button
-                onClick={handleLogout}
-                className="flex items-center gap-2 rounded-full border border-red-200/70 bg-red-50/80 px-5 py-3 text-sm font-semibold text-red-600 transition-all hover:bg-red-100"
-              >
-                <LogOut className="h-4 w-4" />
-                Logout
-              </button>
-            ) : (
               <Link
                 to="/shop"
                 className="group relative flex items-center gap-2 overflow-hidden rounded-full bg-[#174D2B] px-5 py-3 text-sm font-bold text-white shadow-[0_5px_15px_rgba(23,77,43,0.16)] transition-all duration-300 hover:-translate-y-1 hover:bg-[#27643A] hover:shadow-[0_8px_20px_rgba(23,77,43,0.22)]"
@@ -333,7 +324,7 @@ export default function Navbar() {
                 <span className="relative z-10">Shop Now</span>
                 <ArrowRight className="relative z-10 h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
               </Link>
-            )}
+            
           </div>
 
           {/* MOBILE CART + MENU */}
@@ -453,24 +444,24 @@ export default function Navbar() {
 
                 {/* MOBILE LOGIN / LOGOUT */}
 
-                {isLoggedIn ? (
-                  <button
-                    onClick={handleLogout}
-                    className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-red-200 bg-red-50/80 px-5 py-3.5 text-sm font-bold text-red-600"
-                  >
-                    <LogOut className="h-4 w-4" />
-                    Logout
-                  </button>
-                ) : (
-                  <Link
-                    to="/signin"
-                    onClick={() => setOpen(false)}
-                    className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-[#174D2B]/20 bg-white/65 px-5 py-3.5 text-sm font-bold text-[#174D2B]"
-                  >
-                    <UserRound className="h-4 w-4" />
-                    Login / Sign Up
-                  </Link>
-                )}
+                  {isLoggedIn ? (
+                    <button
+                      onClick={handleLogout}
+                      className="flex items-center gap-2 transition-colors hover:text-red-600"
+                    >
+                      <LogOut className="h-3.5 w-3.5" />
+                      Logout
+                    </button>
+                  ) : (
+                    <Link
+                      to="/signin"
+                      className="flex items-center gap-2 transition-colors hover:text-[#6B9F45]"
+                    >
+                      <UserRound className="h-3.5 w-3.5" />
+                      Login / Sign Up
+                    </Link>
+                  )}
+                
 
                 {/* MOBILE SHOP BUTTON */}
 

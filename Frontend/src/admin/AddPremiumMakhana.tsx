@@ -210,11 +210,11 @@ export default function AddPremiumMakhana() {
         {/* Page Header */}
         <div className="mb-8">
           <Link
-            to="/"
-            className="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-gray-500 transition hover:text-green-800"
-          >
-            <ArrowLeft size={17} />
-            Back to Store
+              to="/admin/dashboard"
+              className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#e5e9df] text-gray-600 transition hover:bg-[#f4f7ef]"
+              aria-label="Back to admin dashboard"
+            >
+              <ArrowLeft size={19} />
           </Link>
 
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

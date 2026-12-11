@@ -1,6 +1,8 @@
 
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { Link } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
 
 const API_URL =
   import.meta.env.VITE_API_BASE_URL ||
@@ -129,9 +131,13 @@ export default function AdminFeedback() {
           animate={{ opacity: 1, y: 0 }}
           className="mb-10"
         >
-          <span className="rounded-full bg-white px-4 py-2 text-xs font-bold tracking-widest text-[#548b59] shadow-sm">
-            ADMIN PANEL
-          </span>
+          <Link
+              to="/admin/dashboard"
+              className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#e5e9df] text-gray-600 transition hover:bg-[#f4f7ef]"
+              aria-label="Back to admin dashboard"
+            >
+              <ArrowLeft size={19} />
+            </Link>
 
           <h1 className="mt-5 text-3xl font-bold text-[#193e2b] sm:text-4xl">
             Customer Feedback

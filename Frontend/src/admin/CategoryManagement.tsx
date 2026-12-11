@@ -316,20 +316,16 @@ const CategoryManagement: React.FC = () => {
     <div className="min-h-screen bg-stone-50 px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-4xl">
 
-        {/* Back button */}
-        <Link
-          to="/admin"
-          className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-green-800 hover:text-green-900"
-        >
-          <ArrowLeft size={18} />
-          Back to Admin Dashboard
-        </Link>
+      <Link
+              to="/admin/dashboard"
+              className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#e5e9df] text-gray-600 transition hover:bg-[#f4f7ef]"
+              aria-label="Back to admin dashboard"
+            >
+              <ArrowLeft size={19} />
+      </Link>
 
         {/* Page heading */}
         <div className="mb-8">
-          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-green-100 text-green-800">
-            <Tags size={25} />
-          </div>
 
           <h1 className="text-3xl font-black text-stone-900">
             Category Management

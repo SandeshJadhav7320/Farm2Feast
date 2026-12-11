@@ -150,43 +150,43 @@ export default function Hero() {
           </motion.p>
 
           {/* CTA BUTTONS */}
-
-          
-        <motion.div
-          variants={fadeUp}
-          className="flex w-full flex-nowrap items-center justify-center gap-2 sm:gap-3 lg:justify-start"
-        >
-          <motion.a
-            href="#products"
-            whileHover={{ y: -5, scale: 1.03 }}
-            whileTap={{ scale: 0.96 }}
-            className="group inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#174D2B] px-4 py-3 text-xs font-bold text-white shadow-[0_12px_30px_rgba(23,77,43,0.22)] transition-all hover:bg-[#27643A] sm:gap-3 sm:px-6 sm:py-4 sm:text-sm lg:px-7 lg:text-base"
+       
+          <motion.div
+            variants={fadeUp}
+            className="flex w-full flex-nowrap items-center justify-center gap-2 sm:gap-3 lg:justify-start"
           >
-            <ShoppingBag className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
-            <span>Shop Makhana</span>
-            <ArrowRight className="h-3.5 w-3.5 shrink-0 transition-transform group-hover:translate-x-1 sm:h-4 sm:w-4" />
-          </motion.a>
+            <motion.a
+              href="#products"
+              whileHover={{ y: -3, scale: 1.02 }}
+              whileTap={{ scale: 0.96 }}
+              className="group inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#174D2B] px-3 py-2 text-[10px] font-bold text-white shadow-md transition-all hover:bg-[#27643A] sm:gap-2 sm:px-4 sm:py-2.5 sm:text-xs lg:px-5 lg:text-sm"
+            >
+              <ShoppingBag className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+              <span>Shop Makhana</span>
+              <ArrowRight className="h-3 w-3 shrink-0 transition-transform group-hover:translate-x-1 sm:h-3.5 sm:w-3.5" />
+            </motion.a>
 
-          <motion.a
-            href="#b2b"
-            whileHover={{ y: -5, scale: 1.03 }}
-            whileTap={{ scale: 0.96 }}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-[#174D2B]/25 bg-white/60 px-4 py-3 text-xs font-bold text-[#174D2B] shadow-sm backdrop-blur-lg transition-all hover:border-[#6B9F45] hover:bg-white sm:gap-2.5 sm:px-6 sm:py-4 sm:text-sm lg:px-7 lg:text-base"
-          >
-            <Wheat className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
-            <span>Bulk / B2B Orders</span>
-          </motion.a>
+            <motion.a
+              href="#b2b"
+              whileHover={{ y: -3, scale: 1.02 }}
+              whileTap={{ scale: 0.96 }}
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#174D2B]/25 bg-white/60 px-3 py-2 text-[10px] font-bold text-[#174D2B] shadow-sm backdrop-blur-lg transition-all hover:border-[#6B9F45] hover:bg-white sm:gap-2 sm:px-4 sm:py-2.5 sm:text-xs lg:px-5 lg:text-sm"
+            >
+              <Wheat className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+              <span>Bulk / B2B Orders</span>
+            </motion.a>
 
-          <motion.a
-            href="#b2c"
-            whileHover={{ y: -5, scale: 1.03 }}
-            whileTap={{ scale: 0.96 }}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-[#174D2B]/25 bg-white/60 px-4 py-3 text-xs font-bold text-[#174D2B] shadow-sm backdrop-blur-lg transition-all hover:border-[#6B9F45] hover:bg-white sm:gap-2.5 sm:px-6 sm:py-4 sm:text-sm lg:px-7 lg:text-base"
-          >
-            <Wheat className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
-            <span>Bulk / B2C Orders</span>
-          </motion.a>
-        </motion.div>
+            <motion.a
+              href="#b2c"
+              whileHover={{ y: -3, scale: 1.02 }}
+              whileTap={{ scale: 0.96 }}
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#174D2B]/25 bg-white/60 px-3 py-2 text-[10px] font-bold text-[#174D2B] shadow-sm backdrop-blur-lg transition-all hover:border-[#6B9F45] hover:bg-white sm:gap-2 sm:px-4 sm:py-2.5 sm:text-xs lg:px-5 lg:text-sm"
+            >
+              <Wheat className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+              <span>Bulk / B2C Orders</span>
+            </motion.a>
+          </motion.div>
+
 
 
           {/* QUALITY BADGES */}

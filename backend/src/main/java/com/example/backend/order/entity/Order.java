@@ -1,3 +1,4 @@
+
 package com.example.backend.order.entity;
 
 import com.example.backend.Users.entity.User;
@@ -26,11 +27,23 @@ public class Order {
     @Column(nullable = false, length = 100)
     private String deliveryName;
 
-    @Column(nullable = false, length = 20)
-    private String phoneNumber;
-
     @Column(nullable = false, length = 255)
-    private String deliveryAddress;
+    private String fullAddress;
+
+    @Column(length = 150)
+    private String landmark;
+
+    @Column(nullable = false, length = 6)
+    private String pinCode;
+
+    @Column(nullable = false, length = 100)
+    private String city;
+
+    @Column(nullable = false, length = 100)
+    private String state;
+
+    @Column(nullable = false, length = 15)
+    private String mobileNumber;
 
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal totalAmount;
@@ -60,9 +73,9 @@ public class Order {
     private LocalDateTime updatedAt;
 
     @OneToMany(
-            mappedBy = "order",
-            cascade = CascadeType.ALL,
-            orphanRemoval = true
+        mappedBy = "order",
+        cascade = CascadeType.ALL,
+        orphanRemoval = true
     )
     private List<OrderItem> items = new ArrayList<>();
 
@@ -106,20 +119,52 @@ public class Order {
         this.deliveryName = deliveryName;
     }
 
-    public String getPhoneNumber() {
-        return phoneNumber;
+    public String getFullAddress() {
+        return fullAddress;
     }
 
-    public void setPhoneNumber(String phoneNumber) {
-        this.phoneNumber = phoneNumber;
+    public void setFullAddress(String fullAddress) {
+        this.fullAddress = fullAddress;
     }
 
-    public String getDeliveryAddress() {
-        return deliveryAddress;
+    public String getLandmark() {
+        return landmark;
     }
 
-    public void setDeliveryAddress(String deliveryAddress) {
-        this.deliveryAddress = deliveryAddress;
+    public void setLandmark(String landmark) {
+        this.landmark = landmark;
+    }
+
+    public String getPinCode() {
+        return pinCode;
+    }
+
+    public void setPinCode(String pinCode) {
+        this.pinCode = pinCode;
+    }
+
+    public String getCity() {
+        return city;
+    }
+
+    public void setCity(String city) {
+        this.city = city;
+    }
+
+    public String getState() {
+        return state;
+    }
+
+    public void setState(String state) {
+        this.state = state;
+    }
+
+    public String getMobileNumber() {
+        return mobileNumber;
+    }
+
+    public void setMobileNumber(String mobileNumber) {
+        this.mobileNumber = mobileNumber;
     }
 
     public BigDecimal getTotalAmount() {

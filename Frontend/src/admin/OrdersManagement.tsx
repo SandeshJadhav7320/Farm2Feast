@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
   ArrowDownUp,
+  ArrowLeft,
   ChevronDown,
   LoaderCircle,
   Package,
@@ -12,6 +13,7 @@ import {
   Truck,
   X,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const API_BASE_URL = (
   import.meta.env.VITE_API_URL || "https://farm2feast.onrender.com"
@@ -455,19 +457,30 @@ export default function OrdersManagement() {
       <div className="mx-auto max-w-7xl">
         {/* Header */}
         <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <div className="mb-2 flex items-center gap-2 text-sm font-medium text-green-700">
-              <ShoppingBag size={17} />
-              Farm2Feast Admin
+          <div className="flex items-start gap-3">
+            <Link
+              to="/admin/dashboard"
+              className="mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#e5e9df] bg-white text-gray-600 shadow-sm transition hover:bg-[#f4f7ef] hover:text-green-700"
+              aria-label="Back to admin dashboard"
+              title="Back to admin dashboard"
+            >
+              <ArrowLeft size={19} />
+            </Link>
+
+            <div>
+              <div className="mb-2 flex items-center gap-2 text-sm font-medium text-green-700">
+                <ShoppingBag size={17} />
+                Farm2Feast Admin
+              </div>
+
+              <h1 className="text-3xl font-bold tracking-tight text-stone-900">
+                Orders Management
+              </h1>
+
+              <p className="mt-2 text-sm text-stone-500">
+                Review customer orders and keep delivery statuses up to date.
+              </p>
             </div>
-
-            <h1 className="text-3xl font-bold tracking-tight text-stone-900">
-              Orders Management
-            </h1>
-
-            <p className="mt-2 text-sm text-stone-500">
-              Review customer orders and keep delivery statuses up to date.
-            </p>
           </div>
 
           <button

@@ -183,11 +183,11 @@ export default function WholesaleEnquiries() {
         <div className="mx-auto flex max-w-7xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <Link
-              to="/admin"
-              className="mb-3 inline-flex items-center gap-2 text-sm font-semibold text-green-800 hover:text-green-950"
-            >
-              <ArrowLeft size={17} />
-              Back to Dashboard
+                to="/admin/dashboard"
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#e5e9df] text-gray-600 transition hover:bg-[#f4f7ef]"
+                aria-label="Back to admin dashboard"
+              >
+                <ArrowLeft size={19} />
             </Link>
 
             <h1 className="text-2xl font-black text-gray-900 sm:text-3xl">

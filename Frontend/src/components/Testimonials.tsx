@@ -7,6 +7,7 @@ import {
   ChevronLeft,
   ChevronRight,
   MessageCircle,
+  Leaf,
 } from "lucide-react";
 
 import {
@@ -75,7 +76,6 @@ const cardVariants = {
 export default function Testimonials() {
   const [current, setCurrent] = useState(0);
   const [paused, setPaused] = useState(false);
-
   const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
 
   const reduceMotion = useReducedMotion();
@@ -170,68 +170,69 @@ export default function Testimonials() {
   const activeTestimonial =
     total > 0 ? testimonials[current] : null;
 
-  const rating = Math.max(
-    0,
-    Math.min(5, Number(activeTestimonial?.rating) || 0)
+  const rating = Math.round(
+    Math.max(
+      0,
+      Math.min(5, Number(activeTestimonial?.rating) || 0)
+    )
   );
 
   return (
     <section
       id="testimonials"
-      className="relative isolate overflow-hidden bg-gradient-to-b from-[#edf2e6] via-[#f8f5e9] to-[#eaf1e3] py-20 sm:py-28"
+      className="hero-testimonials relative isolate overflow-hidden py-20 text-[#24452e] sm:py-28"
     >
-      {/* Animated background decoration */}
-      <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+      {/* SAME BASE GRADIENT AS HERO AND PRODUCTS */}
 
-        <motion.div
-          animate={
-            reduceMotion
-              ? {}
-              : {
-                  x: [0, 40, -20, 0],
-                  y: [0, -25, 20, 0],
-                  scale: [1, 1.1, 0.95, 1],
-                }
-          }
-          transition={{
-            duration: 18,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-          className="absolute -left-36 top-0 h-96 w-96 rounded-full bg-[#bfd4b0]/35 blur-[110px]"
-        />
+      <div className="pointer-events-none absolute inset-0 -z-30 bg-gradient-to-br from-[#F5F6E8] via-[#E8F1DB] to-[#D7E9C9]" />
 
-        <motion.div
-          animate={
-            reduceMotion
-              ? {}
-              : {
-                  x: [0, -35, 20, 0],
-                  y: [0, 25, -20, 0],
-                  scale: [1, 0.95, 1.1, 1],
-                }
-          }
-          transition={{
-            duration: 20,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-          className="absolute -right-36 bottom-0 h-96 w-96 rounded-full bg-[#ead7a9]/35 blur-[110px]"
-        />
+      {/* ANIMATED GREEN AND GOLD GLOWS */}
 
-        <div
-          className="absolute inset-0 opacity-[0.035]"
-          style={{
-            backgroundImage:
-              "radial-gradient(#315d3c 0.8px, transparent 0.8px)",
-            backgroundSize: "30px 30px",
-          }}
-        />
+      <div className="testimonials-glow testimonials-glow-one" />
+      <div className="testimonials-glow testimonials-glow-two" />
+      <div className="testimonials-glow testimonials-glow-three" />
+
+      {/* SOFT WHITE RADIAL LIGHT */}
+
+      <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_0%,rgba(255,255,255,0.85),transparent_65%)]" />
+
+      {/* BOTANICAL LEAVES */}
+
+      <div className="testimonials-leaf testimonials-leaf-one">
+        <Leaf />
       </div>
+
+      <div className="testimonials-leaf testimonials-leaf-two">
+        <Leaf />
+      </div>
+
+      <div className="testimonials-leaf testimonials-leaf-three">
+        <Leaf />
+      </div>
+
+      <div className="testimonials-leaf testimonials-leaf-four">
+        <Leaf />
+      </div>
+
+      {/* FLOATING GOLDEN PARTICLES */}
+
+      {Array.from({ length: 18 }).map((_, index) => (
+        <span
+          key={index}
+          className="testimonials-particle"
+          style={{
+            left: `${(index * 37 + 11) % 100}%`,
+            top: `${(index * 29 + 13) % 100}%`,
+            animationDelay: `${(index % 6) * 0.8}s`,
+            animationDuration: `${6 + (index % 5)}s`,
+          }}
+        />
+      ))}
 
       <div className="relative mx-auto max-w-5xl px-5 sm:px-6">
 
-        {/* Section heading */}
+        {/* SECTION HEADING */}
+
         <motion.div
           variants={headingVariants}
           initial={reduceMotion ? false : "hidden"}
@@ -268,11 +269,13 @@ export default function Testimonials() {
             What Our Customers Say
           </h2>
 
-          <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-[#788475] sm:text-base">
+          <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-[#71806e] sm:text-base">
             Real experiences and kind words from people who enjoy the
             goodness of Narayan Makhana.
           </p>
         </motion.div>
+
+        {/* TESTIMONIAL CONTENT */}
 
         {activeTestimonial ? (
           <motion.div
@@ -293,7 +296,8 @@ export default function Testimonials() {
               }
             }}
           >
-            {/* Testimonial card */}
+            {/* TESTIMONIAL CARD */}
+
             <motion.div
               whileHover={
                 reduceMotion
@@ -307,15 +311,18 @@ export default function Testimonials() {
               }
               className="group relative overflow-hidden rounded-[32px] border border-[#dce5d3] bg-white/85 p-6 shadow-[0_20px_60px_rgba(43,75,48,0.10)] backdrop-blur-md transition-all duration-500 hover:border-[#b7cda9] hover:shadow-[0_28px_70px_rgba(43,75,48,0.17)] sm:p-10 lg:p-12"
             >
-              {/* Hover glow */}
+              {/* HOVER GLOW */}
+
               <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#b8d0a7]/25 opacity-0 blur-[90px] transition-opacity duration-700 group-hover:opacity-100" />
 
-              {/* Decorative quote */}
+              {/* DECORATIVE QUOTE */}
+
               <Quote className="pointer-events-none absolute right-6 top-6 h-16 w-16 text-[#dce8d3] transition-all duration-500 group-hover:rotate-6 group-hover:scale-110 group-hover:text-[#c7d8bb] sm:right-10 sm:top-8 sm:h-24 sm:w-24" />
 
               <div className="relative z-10">
 
-                {/* Animated stars */}
+                {/* ANIMATED STARS */}
+
                 <div className="mb-7 flex items-center gap-1.5 text-[#bd8b32]">
                   {Array.from({ length: rating }).map((_, index) => (
                     <motion.div
@@ -350,7 +357,8 @@ export default function Testimonials() {
                   </span>
                 </div>
 
-                {/* Review transition */}
+                {/* REVIEW TRANSITION */}
+
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={activeTestimonial.id}
@@ -382,15 +390,18 @@ export default function Testimonials() {
                       ease: "easeInOut",
                     }}
                   >
-                    {/* Review text */}
+                    {/* REVIEW TEXT */}
+
                     <p className="mb-9 max-w-3xl font-display text-lg font-medium leading-8 text-[#35513a] sm:text-xl sm:leading-9 lg:text-2xl">
                       “{activeTestimonial.text}”
                     </p>
 
-                    {/* Customer details */}
+                    {/* CUSTOMER DETAILS */}
+
                     <div className="flex flex-wrap items-center gap-4 border-t border-[#e6ecdf] pt-6">
 
-                      {/* Avatar */}
+                      {/* AVATAR */}
+
                       <motion.div
                         initial={
                           reduceMotion
@@ -440,7 +451,8 @@ export default function Testimonials() {
               </div>
             </motion.div>
 
-            {/* Navigation buttons */}
+            {/* NAVIGATION BUTTONS */}
+
             {total > 1 && (
               <>
                 <motion.button
@@ -489,7 +501,8 @@ export default function Testimonials() {
               </>
             )}
 
-            {/* Pagination dots */}
+            {/* PAGINATION DOTS */}
+
             {total > 1 && (
               <div className="mt-8 flex items-center justify-center gap-2.5">
                 {testimonials.map((testimonial, index) => (
@@ -549,6 +562,162 @@ export default function Testimonials() {
           </motion.div>
         )}
       </div>
+
+      {/* BACKGROUND ANIMATIONS */}
+
+      <style>{`
+        .testimonials-glow {
+          position: absolute;
+          z-index: -20;
+          border-radius: 9999px;
+          filter: blur(85px);
+          pointer-events: none;
+          animation: testimonialsGlowMovement 12s ease-in-out infinite alternate;
+        }
+
+        .testimonials-glow-one {
+          width: 400px;
+          height: 400px;
+          top: -100px;
+          left: -100px;
+          background: rgba(112, 160, 77, 0.22);
+        }
+
+        .testimonials-glow-two {
+          width: 500px;
+          height: 500px;
+          right: -150px;
+          top: 10%;
+          background: rgba(232, 184, 63, 0.18);
+          animation-delay: 2s;
+        }
+
+        .testimonials-glow-three {
+          width: 350px;
+          height: 350px;
+          bottom: -150px;
+          left: 35%;
+          background: rgba(60, 125, 65, 0.15);
+          animation-delay: 4s;
+        }
+
+        .testimonials-leaf {
+          position: absolute;
+          z-index: -5;
+          color: rgba(72, 125, 55, 0.16);
+          pointer-events: none;
+        }
+
+        .testimonials-leaf svg {
+          width: 100%;
+          height: 100%;
+          stroke-width: 1;
+        }
+
+        .testimonials-leaf-one {
+          width: 85px;
+          height: 85px;
+          left: 3%;
+          top: 18%;
+          animation: testimonialsLeafFloat 9s ease-in-out infinite;
+        }
+
+        .testimonials-leaf-two {
+          width: 110px;
+          height: 110px;
+          right: 5%;
+          bottom: 16%;
+          animation: testimonialsLeafFloat 11s ease-in-out infinite reverse;
+        }
+
+        .testimonials-leaf-three {
+          width: 65px;
+          height: 65px;
+          right: 43%;
+          top: 10%;
+          animation: testimonialsLeafFloat 8s ease-in-out infinite;
+          animation-delay: 2s;
+        }
+
+        .testimonials-leaf-four {
+          width: 75px;
+          height: 75px;
+          left: 35%;
+          bottom: 10%;
+          animation: testimonialsLeafFloat 10s ease-in-out infinite reverse;
+        }
+
+        .testimonials-particle {
+          position: absolute;
+          z-index: -2;
+          width: 5px;
+          height: 5px;
+          border-radius: 50%;
+          background: #D9B64C;
+          box-shadow: 0 0 12px rgba(217, 182, 76, 0.45);
+          opacity: 0.45;
+          pointer-events: none;
+          animation: testimonialsParticleFloat 8s ease-in-out infinite;
+        }
+
+        @keyframes testimonialsGlowMovement {
+          0% {
+            transform: translate(0, 0) scale(1);
+          }
+
+          50% {
+            transform: translate(35px, 25px) scale(1.12);
+          }
+
+          100% {
+            transform: translate(-25px, -20px) scale(0.95);
+          }
+        }
+
+        @keyframes testimonialsLeafFloat {
+          0%, 100% {
+            transform: translateY(0) rotate(-12deg);
+          }
+
+          50% {
+            transform: translateY(-25px) rotate(12deg);
+          }
+        }
+
+        @keyframes testimonialsParticleFloat {
+          0%, 100% {
+            transform: translate3d(0, 0, 0);
+            opacity: 0.25;
+          }
+
+          50% {
+            transform: translate3d(12px, -30px, 0);
+            opacity: 0.85;
+          }
+        }
+
+        @media (max-width: 640px) {
+          .testimonials-leaf-one {
+            left: -25px;
+          }
+
+          .testimonials-leaf-two {
+            right: -20px;
+          }
+
+          .testimonials-glow {
+            filter: blur(65px);
+          }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .testimonials-glow,
+          .testimonials-leaf,
+          .testimonials-particle {
+            animation: none !important;
+          }
+        }
+      `}</style>
     </section>
   );
 }

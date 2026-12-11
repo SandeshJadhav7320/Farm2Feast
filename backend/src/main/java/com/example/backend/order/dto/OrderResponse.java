@@ -1,3 +1,4 @@
+
 package com.example.backend.order.dto;
 
 import com.example.backend.order.enums.OrderStatus;
@@ -12,22 +13,33 @@ public class OrderResponse {
 
     private Long id;
     private String deliveryName;
-    private String phoneNumber;
-    private String deliveryAddress;
+    private String fullAddress;
+    private String landmark;
+    private String pinCode;
+    private String city;
+    private String state;
+    private String mobileNumber;
+
     private BigDecimal totalAmount;
     private OrderStatus status;
     private PaymentMethod paymentMethod;
     private PaymentStatus paymentStatus;
     private LocalDateTime createdAt;
-    private List<OrderItemResponse> items;
+
     private String deliveryCompany;
     private String trackingNumber;
+
+    private List<OrderItemResponse> items;
 
     public OrderResponse(
             Long id,
             String deliveryName,
-            String phoneNumber,
-            String deliveryAddress,
+            String fullAddress,
+            String landmark,
+            String pinCode,
+            String city,
+            String state,
+            String mobileNumber,
             BigDecimal totalAmount,
             OrderStatus status,
             PaymentMethod paymentMethod,
@@ -36,20 +48,23 @@ public class OrderResponse {
             String deliveryCompany,
             String trackingNumber,
             List<OrderItemResponse> items
-           ) {
-
+    ) {
         this.id = id;
         this.deliveryName = deliveryName;
-        this.phoneNumber = phoneNumber;
-        this.deliveryAddress = deliveryAddress;
+        this.fullAddress = fullAddress;
+        this.landmark = landmark;
+        this.pinCode = pinCode;
+        this.city = city;
+        this.state = state;
+        this.mobileNumber = mobileNumber;
         this.totalAmount = totalAmount;
         this.status = status;
         this.paymentMethod = paymentMethod;
         this.paymentStatus = paymentStatus;
         this.createdAt = createdAt;
-        this.items = items;
         this.deliveryCompany = deliveryCompany;
         this.trackingNumber = trackingNumber;
+        this.items = items;
     }
 
     public Long getId() {
@@ -60,12 +75,28 @@ public class OrderResponse {
         return deliveryName;
     }
 
-    public String getPhoneNumber() {
-        return phoneNumber;
+    public String getFullAddress() {
+        return fullAddress;
     }
 
-    public String getDeliveryAddress() {
-        return deliveryAddress;
+    public String getLandmark() {
+        return landmark;
+    }
+
+    public String getPinCode() {
+        return pinCode;
+    }
+
+    public String getCity() {
+        return city;
+    }
+
+    public String getState() {
+        return state;
+    }
+
+    public String getMobileNumber() {
+        return mobileNumber;
     }
 
     public BigDecimal getTotalAmount() {
@@ -88,15 +119,15 @@ public class OrderResponse {
         return createdAt;
     }
 
-    public List<OrderItemResponse> getItems() {
-        return items;
-    }
-
     public String getDeliveryCompany() {
         return deliveryCompany;
     }
 
     public String getTrackingNumber() {
         return trackingNumber;
+    }
+
+    public List<OrderItemResponse> getItems() {
+        return items;
     }
 }
