@@ -13,13 +13,10 @@ import { motion, useReducedMotion } from "framer-motion";
 const pondImage =
   "https://images.pexels.com/photos/19224053/pexels-photo-19224053.jpeg?auto=compress&cs=tinysrgb&h=900&w=800";
 
-const lotusImage =
-  "https://images.pexels.com/photos/9743362/pexels-photo-9743362.jpeg?auto=compress&cs=tinysrgb&h=600&w=600";
-
 const journey = [
   {
     icon: Sprout,
-    title: "Cultivated in Mithila",
+    title: "Cultivated in Kosi Simanchal Purnea",
     text: "Our makhana grows in the natural ponds of Darbhanga and Madhubani — the traditional heartland of fox nut farming.",
   },
   {
@@ -97,17 +94,17 @@ export default function Story() {
       id="story"
       className="story-section relative isolate overflow-hidden py-16 text-[#24452e] sm:py-20 lg:py-24"
     >
-      {/* BASE BACKGROUND - SAME AS HERO */}
+      {/* BASE BACKGROUND */}
 
       <div className="pointer-events-none absolute inset-0 -z-30 bg-gradient-to-br from-[#F5F6E8] via-[#E8F1DB] to-[#D7E9C9]" />
 
-      {/* ANIMATED GREEN AND GOLDEN GLOWS */}
+      {/* ANIMATED GLOWS */}
 
       <div className="story-glow story-glow-one" />
       <div className="story-glow story-glow-two" />
       <div className="story-glow story-glow-three" />
 
-      {/* SOFT WHITE RADIAL LIGHT */}
+      {/* SOFT WHITE LIGHT */}
 
       <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_0%,rgba(255,255,255,0.85),transparent_65%)]" />
 
@@ -129,7 +126,7 @@ export default function Story() {
         <Leaf />
       </div>
 
-      {/* FLOATING GOLDEN PARTICLES */}
+      {/* FLOATING PARTICLES */}
 
       {Array.from({ length: 18 }).map((_, index) => (
         <span
@@ -176,13 +173,10 @@ export default function Story() {
             initial={reduceMotion ? false : { opacity: 0, y: 25 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{
-              duration: 0.8,
-              delay: 0.1,
-            }}
+            transition={{ duration: 0.8, delay: 0.1 }}
             className="font-display text-2xl font-extrabold leading-tight text-[#24452e] sm:text-3xl lg:text-4xl"
           >
-            From the Ponds of Mithila
+            From the Ponds of Kosi Simanchal Purnea               
 
             <span className="mt-1 block bg-gradient-to-r from-[#527c4d] via-[#a47b32] to-[#527c4d] bg-clip-text text-transparent">
               to Your Snack Bowl
@@ -195,20 +189,17 @@ export default function Story() {
             initial={reduceMotion ? false : { opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{
-              duration: 0.7,
-              delay: 0.25,
-            }}
+            transition={{ duration: 0.7, delay: 0.25 }}
           >
             <p className="mt-4 text-sm leading-7 text-[#687966]">
-              ShheFood was born in Darbhanga, Bihar — a region with centuries
+              ShheFood was born in Purnea, Bihar — a region with centuries
               of makhana cultivation heritage. We work directly with local
               farmers who harvest fox nuts from natural ponds using traditional
               methods passed down through generations.
             </p>
 
             <p className="mt-3 text-sm leading-7 text-[#687966]">
-              Every pack of ShheFood makhana carries the soul of Mithila. We
+              Every pack of ShheFood makhana carries the soul of Kosi Simanchal Purnea. We
               carefully prepare our snacks, use thoughtfully selected
               seasonings, and focus on fresh packaging so you can enjoy the
               taste and tradition of this special ingredient.
@@ -246,17 +237,11 @@ export default function Story() {
                   }
                   className="group relative flex cursor-pointer gap-3 overflow-hidden rounded-xl border border-[#dce5d3] bg-white/65 p-3.5 shadow-sm transition-all duration-500 hover:border-[#315d3c] hover:bg-gradient-to-br hover:from-[#315d3c] hover:to-[#24452e] hover:shadow-[0_12px_30px_rgba(43,75,48,0.18)] sm:p-4"
                 >
-                  {/* HOVER GLOW */}
-
                   <div className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-[#e5c77f]/20 opacity-0 blur-3xl transition-opacity duration-500 group-hover:opacity-100" />
-
-                  {/* ICON */}
 
                   <div className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#e4efdc] to-[#f2e7c9] text-[#527c4d] transition-all duration-500 group-hover:scale-110 group-hover:from-[#e5c77f] group-hover:to-[#bd8b32] group-hover:text-white">
                     <Icon className="h-5 w-5" />
                   </div>
-
-                  {/* CONTENT */}
 
                   <div className="relative z-10 min-w-0 flex-1">
                     <h3 className="mb-1 font-display text-base font-bold text-[#294b32] transition-colors duration-500 group-hover:text-[#f4d58b]">
@@ -267,8 +252,6 @@ export default function Story() {
                       {step.text}
                     </p>
                   </div>
-
-                  {/* ARROW */}
 
                   <ArrowRight className="relative z-10 mt-1 h-4 w-4 shrink-0 text-[#527c4d] opacity-0 transition-all duration-500 group-hover:translate-x-1 group-hover:text-[#f4d58b] group-hover:opacity-100" />
                 </motion.div>
@@ -283,10 +266,7 @@ export default function Story() {
             initial={reduceMotion ? false : { opacity: 0, y: 15 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{
-              duration: 0.7,
-              delay: 0.3,
-            }}
+            transition={{ duration: 0.7, delay: 0.3 }}
             whileHover={reduceMotion ? {} : { x: 5 }}
             className="group mt-6 inline-flex items-center gap-2 text-sm font-bold text-[#315d3c] transition-colors hover:text-[#a47b32]"
           >
@@ -305,6 +285,7 @@ export default function Story() {
           viewport={{ once: true, amount: 0.2 }}
           className="relative order-2 mx-auto w-full max-w-md"
         >
+
           {/* MAIN POND IMAGE */}
 
           <motion.div
@@ -318,10 +299,14 @@ export default function Story() {
             }
             className="group relative aspect-[4/4.5] overflow-hidden rounded-[26px] border-[5px] border-white shadow-[0_20px_55px_rgba(43,75,48,0.18)]"
           >
-            <motion.img
-              src={pondImage}
-              alt="Natural pond landscape representing Mithila, Bihar"
-              loading="lazy"
+            <motion.video
+              src="/videos/floating-makhana.mp4"
+              muted
+              autoPlay={!reduceMotion}
+              loop={!reduceMotion}
+              playsInline
+              preload="metadata"
+              aria-label="Animated makhana representing Mithila, Bihar"
               initial={reduceMotion ? false : { scale: 1.12 }}
               whileInView={{ scale: 1 }}
               viewport={{ once: true }}
@@ -347,7 +332,7 @@ export default function Story() {
               </div>
 
               <p className="font-display text-2xl font-bold sm:text-3xl">
-                The Ponds of Mithila
+                The Ponds of Kosi Simanchal Purnea
               </p>
 
               <p className="mt-1.5 max-w-xs text-xs leading-5 text-white/80 sm:text-sm">
@@ -357,7 +342,7 @@ export default function Story() {
             </motion.div>
           </motion.div>
 
-          {/* FLOATING LOTUS IMAGE */}
+          {/* NEW FLOATING ANIMATED MAKHANA VIDEO */}
 
           <motion.div
             initial={
@@ -381,18 +366,33 @@ export default function Story() {
               reduceMotion
                 ? {}
                 : {
-                    y: [0, -8, 0],
+                    y: [0, -9, 0],
                     rotate: [0, 2, 0],
                   }
             }
-            className="absolute -right-2 -top-4 z-20 hidden h-28 w-28 overflow-hidden rounded-[20px] border-4 border-[#f8f5e9] shadow-xl sm:block lg:-right-5 lg:-top-5 lg:h-36 lg:w-36"
+            className="absolute -right-2 -top-4 z-20 hidden h-28 w-28 overflow-hidden rounded-[20px] border-[4px] border-[#f8f5e9] bg-[#E8F1DB] shadow-[0_12px_35px_rgba(43,75,48,0.22)] sm:block lg:-right-5 lg:-top-5 lg:h-36 lg:w-36"
           >
-            <img
-              src={lotusImage}
-              alt="Pink lotus flower"
-              loading="lazy"
-              className="h-full w-full object-cover"
+            {/* GOLDEN VIDEO BACKGROUND */}
+
+            <div className="absolute inset-0 bg-gradient-to-br from-[#F8EECF] via-[#E8F1DB] to-[#BFD5A7]" />
+
+            {/* MAKHANA ANIMATION */}
+
+            <video
+              src="/videos/floating-makhana1.mp4"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              aria-label="Floating premium roasted Mithila makhana animation"
+              className="relative z-10 h-full w-full object-cover"
             />
+
+            {/* SUBTLE GOLDEN OVERLAY */}
+
+            <div className="pointer-events-none absolute inset-0 z-20 border border-white/40 bg-gradient-to-tr from-[#D6AC3C]/10 via-transparent to-white/20" />
+
           </motion.div>
 
           {/* FLOATING STAT CARD */}
@@ -425,7 +425,7 @@ export default function Story() {
 
               <div>
                 <p className="font-display text-xl font-extrabold text-[#315d3c]">
-                  Mithila
+                  Kosi Simanchal Purnea
                 </p>
 
                 <p className="text-[11px] font-medium text-[#788475]">
@@ -434,6 +434,7 @@ export default function Story() {
               </div>
             </div>
           </motion.div>
+
         </motion.div>
       </div>
 

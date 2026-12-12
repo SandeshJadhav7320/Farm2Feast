@@ -1,6 +1,5 @@
-
 import React, { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   Search,
   ShoppingBag,
@@ -11,7 +10,6 @@ import {
   SlidersHorizontal,
   ChevronDown,
   Truck,
-  ShieldCheck,
   Leaf,
   Sparkles,
   Package,
@@ -81,10 +79,10 @@ const API_URL = "https://farm2feast.onrender.com";
 
 const Shop: React.FC = () => {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [products, setProducts] = useState<Product[]>([]);
 
-  // Dynamic category and subcategory states
   const [adminCategories, setAdminCategories] = useState<ApiCategory[]>([]);
   const [subCategories, setSubCategories] = useState<ApiSubCategory[]>([]);
   const [selectedCategoryId, setSelectedCategoryId] =
@@ -95,7 +93,7 @@ const Shop: React.FC = () => {
   const [subCategoryLoading, setSubCategoryLoading] = useState(false);
   const [categoryError, setCategoryError] = useState("");
 
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(searchParams.get("search") || "");
   const [sort, setSort] = useState("featured");
 
   const [cart, setCart] = useState<CartItem[]>([]);
@@ -110,6 +108,43 @@ const Shop: React.FC = () => {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  // Find a product by exact name, beginning of name, or partial name.
+  // This searches the complete product list, not just the currently filtered list.
+  const findMatchingProduct = (query: string): Product | undefined => {
+    const normalizedQuery = query.trim().toLowerCase();
+
+    if (!normalizedQuery) return undefined;
+
+    return (
+      products.find(
+        (product) => product.name.trim().toLowerCase() === normalizedQuery
+      ) ||
+      products.find((product) =>
+        product.name.trim().toLowerCase().startsWith(normalizedQuery)
+      ) ||
+      products.find((product) =>
+        product.name.trim().toLowerCase().includes(normalizedQuery)
+      )
+    );
+  };
+
+  // Read Hero search URL and automatically open the matching product.
+  useEffect(() => {
+    if (loading || error) return;
+
+    const query = searchParams.get("search")?.trim();
+
+    if (!query) return;
+
+    setSearch(query);
+
+    const matchingProduct = findMatchingProduct(query);
+
+    if (matchingProduct) {
+      navigate(`/product/${matchingProduct.id}`, { replace: true });
+    }
+  }, [loading, error, products, searchParams, navigate]);
 
   // Fetch products
   useEffect(() => {
@@ -149,9 +184,7 @@ const Shop: React.FC = () => {
         }
 
         if (!response.ok) {
-          throw new Error(
-            `Failed to fetch products (${response.status}).`
-          );
+          throw new Error(`Failed to fetch products (${response.status}).`);
         }
 
         const data = await response.json();
@@ -162,26 +195,24 @@ const Shop: React.FC = () => {
             ? data.content
             : [];
 
-        const formattedProducts: Product[] = productList.map(
-          (product) => ({
-            id: product.id,
-            name: product.name,
-            category: product.category || "Other",
-            subCategory: product.subCategory || undefined,
-            subCategoryId:
-              product.subCategoryId != null
-                ? Number(product.subCategoryId)
-                : undefined,
-            description: product.description || "",
-            price: Number(product.price),
-            image: product.imageUrl || "",
-            stock: Number(product.quantity),
-            rating: 4.8,
-            reviews: 0,
-            weight: "100g",
-            createdAt: product.createdAt,
-          })
-        );
+        const formattedProducts: Product[] = productList.map((product) => ({
+          id: product.id,
+          name: product.name,
+          category: product.category || "Other",
+          subCategory: product.subCategory || undefined,
+          subCategoryId:
+            product.subCategoryId != null
+              ? Number(product.subCategoryId)
+              : undefined,
+          description: product.description || "",
+          price: Number(product.price),
+          image: product.imageUrl || "",
+          stock: Number(product.quantity),
+          rating: 4.8,
+          reviews: 0,
+          weight: "100g",
+          createdAt: product.createdAt,
+        }));
 
         setProducts(formattedProducts);
       } catch (err) {
@@ -232,13 +263,10 @@ const Shop: React.FC = () => {
         }
 
         if (!response.ok) {
-          throw new Error(
-            `Failed to fetch categories (${response.status}).`
-          );
+          throw new Error(`Failed to fetch categories (${response.status}).`);
         }
 
         const data = await response.json();
-
         setAdminCategories(Array.isArray(data) ? data : []);
       } catch (err) {
         if (err instanceof Error && err.name === "AbortError") return;
@@ -310,7 +338,6 @@ const Shop: React.FC = () => {
         }
       } catch (err) {
         if (err instanceof Error && err.name === "AbortError") return;
-
         console.error("Subcategory fetch error:", err);
       } finally {
         if (!controller.signal.aborted) {
@@ -324,14 +351,12 @@ const Shop: React.FC = () => {
     return () => controller.abort();
   }, [selectedCategoryId]);
 
-  // Selected category name
   const selectedCategoryName = useMemo(() => {
     if (selectedCategoryId === null) return "All";
 
     return (
-      adminCategories.find(
-        (category) => category.id === selectedCategoryId
-      )?.name || ""
+      adminCategories.find((category) => category.id === selectedCategoryId)
+        ?.name || ""
     );
   }, [adminCategories, selectedCategoryId]);
 
@@ -381,26 +406,17 @@ const Shop: React.FC = () => {
       case "price-low":
         result.sort((a, b) => a.price - b.price);
         break;
-
       case "price-high":
         result.sort((a, b) => b.price - a.price);
         break;
-
       case "rating":
         result.sort((a, b) => b.rating - a.rating);
         break;
-
       case "featured":
       default:
         result.sort((a, b) => {
-          const dateA = a.createdAt
-            ? new Date(a.createdAt).getTime()
-            : 0;
-
-          const dateB = b.createdAt
-            ? new Date(b.createdAt).getTime()
-            : 0;
-
+          const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+          const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
           return dateB - dateA || b.id - a.id;
         });
         break;
@@ -417,11 +433,29 @@ const Shop: React.FC = () => {
     sort,
   ]);
 
-  // Reset filters
+  // Submit search from the Shop search field.
+  // Search across all products so active category filters don't block a match.
+  const handleSearchSubmit = (
+    event: React.FormEvent<HTMLFormElement>
+  ) => {
+    event.preventDefault();
+
+    const query = search.trim();
+
+    if (!query) return;
+
+    const matchingProduct = findMatchingProduct(query);
+
+    if (matchingProduct) {
+      navigate(`/product/${matchingProduct.id}`);
+    }
+  };
+
   const clearFilters = () => {
     setSearch("");
     setSelectedCategoryId(null);
     setSelectedSubCategoryId(null);
+    setSearchParams({});
   };
 
   // Open add-to-cart quantity modal
@@ -488,9 +522,7 @@ const Shop: React.FC = () => {
       }
 
       setCart((currentCart) => {
-        const existing = currentCart.find(
-          (item) => item.id === product.id
-        );
+        const existing = currentCart.find((item) => item.id === product.id);
 
         if (existing) {
           return currentCart.map((item) =>
@@ -506,10 +538,7 @@ const Shop: React.FC = () => {
           );
         }
 
-        return [
-          ...currentCart,
-          { ...product, quantity: selectedQuantity },
-        ];
+        return [...currentCart, { ...product, quantity: selectedQuantity }];
       });
 
       setSelectedProduct(null);
@@ -520,9 +549,7 @@ const Shop: React.FC = () => {
     } catch (err) {
       console.error("Add to cart error:", err);
       setCartError(
-        err instanceof Error
-          ? err.message
-          : "Unable to add product to cart."
+        err instanceof Error ? err.message : "Unable to add product to cart."
       );
     } finally {
       setAddingToCart(false);
@@ -543,11 +570,7 @@ const Shop: React.FC = () => {
       },
     ];
 
-    sessionStorage.setItem(
-      "checkoutItems",
-      JSON.stringify(checkoutItems)
-    );
-
+    sessionStorage.setItem("checkoutItems", JSON.stringify(checkoutItems));
     navigate("/checkout");
   };
 
@@ -566,31 +589,23 @@ const Shop: React.FC = () => {
     setCart((currentCart) =>
       currentCart
         .map((item) =>
-          item.id === id
-            ? { ...item, quantity: item.quantity - 1 }
-            : item
+          item.id === id ? { ...item, quantity: item.quantity - 1 } : item
         )
         .filter((item) => item.quantity > 0)
     );
   };
 
   const removeFromCart = (id: number) => {
-    setCart((currentCart) =>
-      currentCart.filter((item) => item.id !== id)
-    );
+    setCart((currentCart) => currentCart.filter((item) => item.id !== id));
   };
 
-  const cartCount = cart.reduce(
-    (total, item) => total + item.quantity,
-    0
-  );
+  const cartCount = cart.reduce((total, item) => total + item.quantity, 0);
 
   const cartTotal = cart.reduce(
     (total, item) => total + item.price * item.quantity,
     0
   );
 
-  // Checkout all items
   const checkoutCart = () => {
     if (cart.length === 0) return;
 
@@ -602,11 +617,7 @@ const Shop: React.FC = () => {
       imageUrl: item.image,
     }));
 
-    sessionStorage.setItem(
-      "checkoutItems",
-      JSON.stringify(checkoutItems)
-    );
-
+    sessionStorage.setItem("checkoutItems", JSON.stringify(checkoutItems));
     setCartOpen(false);
     navigate("/checkout");
   };
@@ -653,7 +664,8 @@ const Shop: React.FC = () => {
         .shop-page button:focus-visible,
         .shop-page a:focus-visible,
         .shop-page input:focus-visible,
-        .shop-page select:focus-visible {
+        .shop-page select:focus-visible,
+        .shop-page article[role="link"]:focus-visible {
           outline: 3px solid rgba(123, 150, 92, .5);
           outline-offset: 3px;
         }
@@ -670,133 +682,6 @@ const Shop: React.FC = () => {
         }
       `}</style>
 
-      {/* Shop hero */}
-      <section className="relative isolate overflow-hidden bg-gradient-to-br from-[#edf2e6] via-[#f7f7ed] to-[#f5ead6]">
-        <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[#c9d8b5]/40 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-28 left-[-70px] h-72 w-72 rounded-full bg-[#e8d5a7]/35 blur-3xl" />
-
-        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-6 py-14 sm:py-20 lg:grid-cols-[1.05fr_.95fr] lg:px-8 lg:py-24">
-          <div className="shop-reveal relative z-10">
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#d8e1cc] bg-white/75 px-4 py-2 text-sm font-semibold text-[#61794a] shadow-sm backdrop-blur">
-              <Leaf size={16} />
-              Naturally delicious. Thoughtfully made.
-            </div>
-
-            <h1 className="max-w-2xl text-4xl font-extrabold leading-[1.12] tracking-tight text-[#24301f] sm:text-5xl lg:text-6xl">
-              A little crunch.
-              <span className="mt-2 block text-[#7b965c]">
-                A lot of goodness.
-              </span>
-            </h1>
-
-            <p className="mt-6 max-w-xl text-base leading-8 text-[#697363] sm:text-lg">
-              Discover your favourite makhana snacks, carefully selected
-              for your everyday cravings. Good snacks, happy moments.
-            </p>
-
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <button
-                type="button"
-                onClick={() =>
-                  document.getElementById("products")?.scrollIntoView({
-                    behavior: "smooth",
-                  })
-                }
-                className="group inline-flex items-center justify-center gap-3 rounded-full bg-[#7b965c] px-7 py-4 font-bold text-white shadow-lg shadow-[#7b965c]/20 transition duration-300 hover:-translate-y-1 hover:bg-[#657d4d] hover:shadow-xl"
-              >
-                Explore collection
-                <ArrowRight
-                  size={18}
-                  className="transition-transform duration-300 group-hover:translate-x-1"
-                />
-              </button>
-
-              <div className="inline-flex items-center justify-center gap-2 rounded-full border border-[#dfe5d6] bg-white/70 px-6 py-4 text-sm font-semibold text-[#526247] backdrop-blur">
-                <ShieldCheck size={18} />
-                Easy and secure checkout
-              </div>
-            </div>
-
-            <div className="mt-9 flex flex-wrap gap-x-7 gap-y-3 text-sm font-medium text-[#697363]">
-              <span className="flex items-center gap-2">
-                <CheckCircle2 size={17} className="text-[#7b965c]" />
-                Everyday snacking
-              </span>
-              <span className="flex items-center gap-2">
-                <CheckCircle2 size={17} className="text-[#7b965c]" />
-                Convenient delivery
-              </span>
-            </div>
-          </div>
-
-          <div className="relative mx-auto w-full max-w-lg shop-reveal lg:pl-4">
-            <div className="absolute inset-6 rounded-[3rem] bg-[#dce6cf] blur-2xl" />
-
-            <div className="relative overflow-hidden rounded-[2rem] border border-white/70 bg-white/65 p-3 shadow-2xl shadow-[#526247]/10 backdrop-blur-sm sm:rounded-[2.5rem] sm:p-5">
-              <div className="relative flex min-h-[300px] flex-col justify-between overflow-hidden rounded-[1.6rem] bg-gradient-to-br from-[#dce7cc] via-[#f5f1df] to-[#e9d6ac] p-6 sm:min-h-[380px] sm:p-8">
-                <div className="absolute -right-10 -top-10 h-44 w-44 rounded-full border border-white/40" />
-                <div className="absolute -right-2 top-0 h-32 w-32 rounded-full border border-white/40" />
-                <div className="absolute -bottom-16 -left-12 h-48 w-48 rounded-full bg-white/25 blur-xl" />
-
-                <div className="relative z-10 flex items-start justify-between gap-3">
-                  <div className="rounded-full bg-white/75 px-4 py-2 text-xs font-bold uppercase tracking-[.18em] text-[#657d4d] shadow-sm">
-                    Farm2Feast
-                  </div>
-                  <div className="shop-float rounded-2xl bg-white/75 p-3 text-[#7b965c] shadow-sm">
-                    <Sparkles size={24} />
-                  </div>
-                </div>
-
-                <div className="relative z-10 py-8 text-center">
-                  <div className="shop-float mx-auto mb-5 flex h-36 w-36 items-center justify-center rounded-full border border-white/70 bg-white/55 shadow-xl backdrop-blur sm:h-48 sm:w-48">
-                    <div className="flex h-[82%] w-[82%] items-center justify-center rounded-full bg-gradient-to-br from-[#fff8e7] to-[#e8d7a8] shadow-inner">
-                      <span className="text-7xl drop-shadow-sm sm:text-8xl">
-                        🌾
-                      </span>
-                    </div>
-                  </div>
-
-                  <h2 className="text-2xl font-extrabold text-[#35452b] sm:text-3xl">
-                    Snack happy.
-                  </h2>
-                  <p className="mt-2 text-sm text-[#69785c] sm:text-base">
-                    Find your next favourite crunch.
-                  </p>
-                </div>
-
-                <div className="relative z-10 flex items-center justify-between gap-3">
-                  <div className="rounded-2xl bg-white/80 px-4 py-3 shadow-sm backdrop-blur">
-                    <p className="text-xs font-medium text-[#7b8178]">
-                      Your next snack
-                    </p>
-                    <p className="mt-1 font-bold text-[#35452b]">
-                      Awaits you
-                    </p>
-                  </div>
-                  <div className="shop-float rounded-2xl bg-[#7b965c] p-4 text-white shadow-lg">
-                    <ShoppingBag size={25} />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="shop-float absolute -left-2 top-12 hidden items-center gap-3 rounded-2xl border border-white bg-white/90 p-4 shadow-xl backdrop-blur sm:flex lg:-left-8">
-              <div className="rounded-xl bg-[#edf3e7] p-2 text-[#7b965c]">
-                <Leaf size={21} />
-              </div>
-              <div>
-                <p className="text-sm font-bold text-[#35452b]">
-                  Feel-good snacking
-                </p>
-                <p className="text-xs text-[#7b8178]">
-                  Made for everyday moments
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* Products */}
       <section
         id="products"
@@ -810,15 +695,14 @@ const Shop: React.FC = () => {
             </div>
 
             <h2 className="text-3xl font-extrabold tracking-tight text-[#24301f] sm:text-4xl lg:text-5xl">
-              Shop your favourite
               <span className="block text-[#7b965c]">
-                crunch.
+                Shop your favourite crunch.
               </span>
             </h2>
 
             <p className="mt-4 max-w-xl leading-7 text-[#7b8178]">
-              Discover delicious picks for your pantry, your breaks, and
-              every little craving in between.
+              Discover delicious picks for your pantry, your breaks, and every
+              little craving in between.
             </p>
           </div>
 
@@ -839,14 +723,14 @@ const Shop: React.FC = () => {
 
         {/* Search and sorting */}
         <div className="shop-reveal mb-6 rounded-3xl border border-[#e6e8e1] bg-white p-3 shadow-sm sm:p-4">
-          <div className="flex flex-col gap-3 lg:flex-row">
+          <form onSubmit={handleSearchSubmit} className="flex flex-col gap-3 lg:flex-row">
             <div className="group relative flex-1">
               <Search
                 size={20}
                 className="absolute left-4 top-1/2 -translate-y-1/2 text-[#92998b] transition-colors group-focus-within:text-[#7b965c]"
               />
               <input
-                type="text"
+                type="search"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Search products, flavours, categories..."
@@ -857,7 +741,10 @@ const Shop: React.FC = () => {
               {search && (
                 <button
                   type="button"
-                  onClick={() => setSearch("")}
+                  onClick={() => {
+                    setSearch("");
+                    setSearchParams({});
+                  }}
                   aria-label="Clear search"
                   className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-[#7b8178] transition hover:bg-[#e9eee3] hover:text-[#35452b]"
                 >
@@ -865,6 +752,15 @@ const Shop: React.FC = () => {
                 </button>
               )}
             </div>
+
+            <button
+              type="submit"
+              disabled={!search.trim() || loading}
+              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#7b965c] px-6 py-4 text-sm font-bold text-white transition hover:bg-[#657d4d] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Search size={17} />
+              Search product
+            </button>
 
             <div className="relative lg:w-64">
               <SlidersHorizontal
@@ -887,7 +783,7 @@ const Shop: React.FC = () => {
                 className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#7b8178]"
               />
             </div>
-          </div>
+          </form>
         </div>
 
         {/* Dynamic category filters */}
@@ -1139,6 +1035,7 @@ const Shop: React.FC = () => {
                   key={product.id}
                   product={product}
                   index={index}
+                  onOpen={() => navigate(`/product/${product.id}`)}
                   onAdd={() => openCartChecklist(product)}
                   onBuyNow={() => buyNow(product)}
                 />
@@ -1174,7 +1071,7 @@ const Shop: React.FC = () => {
       </section>
 
       {/* Benefits section */}
-      <section className="relative overflow-hidden border-y border-[#e5e8e1] bg-white">
+      {/* <section className="relative overflow-hidden border-y border-[#e5e8e1] bg-white">
         <div className="pointer-events-none absolute -left-24 top-0 h-64 w-64 rounded-full bg-[#edf3e7] blur-3xl" />
 
         <div className="relative mx-auto max-w-7xl px-6 py-14 sm:py-16 lg:px-8">
@@ -1217,7 +1114,7 @@ const Shop: React.FC = () => {
             />
           </div>
         </div>
-      </section>
+      </section> */}
 
       {/* Add-to-cart quantity modal */}
       {selectedProduct && (
@@ -1494,9 +1391,7 @@ const Shop: React.FC = () => {
 
                         <p className="mt-2 text-sm font-bold text-[#35452b]">
                           ₹
-                          {(
-                            item.price * item.quantity
-                          ).toLocaleString("en-IN")}
+                          {(item.price * item.quantity).toLocaleString("en-IN")}
                         </p>
 
                         <div className="mt-3 flex items-center justify-between gap-2">
@@ -1607,6 +1502,7 @@ const Shop: React.FC = () => {
 interface ProductCardProps {
   product: Product;
   index: number;
+  onOpen: () => void;
   onAdd: () => void;
   onBuyNow: () => void;
 }
@@ -1614,6 +1510,7 @@ interface ProductCardProps {
 const ProductCard: React.FC<ProductCardProps> = ({
   product,
   index,
+  onOpen,
   onAdd,
   onBuyNow,
 }) => {
@@ -1622,131 +1519,146 @@ const ProductCard: React.FC<ProductCardProps> = ({
 
   return (
     <article
-      className="shop-product-card group relative flex h-full flex-col overflow-hidden rounded-[1.7rem] border border-[#e5e8df] bg-white shadow-sm transition duration-300 hover:-translate-y-2 hover:border-[#c9d8b8] hover:shadow-xl hover:shadow-[#35452b]/10"
+      role="link"
+      tabIndex={0}
+      aria-label={`View details for ${product.name}`}
+      onClick={onOpen}
+      onKeyDown={(event) => {
+        if (
+          event.target === event.currentTarget &&
+          (event.key === "Enter" || event.key === " ")
+        ) {
+          event.preventDefault();
+          onOpen();
+        }
+      }}
+      className="shop-product-card group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-[#e5e8df] bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#c9d8b8] hover:shadow-lg hover:shadow-[#35452b]/10"
       style={{
         animationDelay: `${Math.min(index % 8, 7) * 75}ms`,
       }}
     >
-      {/* Product image */}
-      <div className="relative aspect-square max-h-[170px] overflow-hidden bg-[#f0f2eb]">
+      {/* Compact product image */}
+      <div className="relative h-28 overflow-hidden bg-[#f0f2eb] sm:h-32 lg:h-36">
         {product.image ? (
           <img
             src={product.image}
             alt={product.name}
             loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         ) : (
-          <div className="flex h-full flex-col items-center justify-center gap-2 text-[#9a9f94]">
-            <Package size={38} />
-            <span className="text-sm">No image available</span>
+          <div className="flex h-full flex-col items-center justify-center gap-1 text-[#9a9f94]">
+            <Package size={28} />
+            <span className="text-xs">No image</span>
           </div>
         )}
 
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/15 via-transparent to-white/10 opacity-60 transition-opacity duration-300 group-hover:opacity-100" />
-
-        <span className="absolute left-3 top-3 rounded-full border border-white/60 bg-white/90 px-3 py-1.5 text-xs font-bold text-[#657d4d] shadow-sm backdrop-blur">
+        <span className="absolute left-2 top-2 max-w-[75%] truncate rounded-full border border-white/60 bg-white/90 px-2.5 py-1 text-[10px] font-bold text-[#657d4d] shadow-sm backdrop-blur">
           {product.category}
         </span>
 
         {isOutOfStock ? (
-          <div className="absolute inset-0 flex items-center justify-center bg-[#24301f]/45 backdrop-blur-[2px]">
-            <span className="rounded-full bg-white px-5 py-2.5 text-sm font-bold text-red-600 shadow-lg">
+          <div className="absolute inset-0 flex items-center justify-center bg-[#24301f]/45">
+            <span className="rounded-full bg-white px-3 py-1.5 text-xs font-bold text-red-600 shadow">
               Out of stock
             </span>
           </div>
         ) : isLowStock ? (
-          <span className="absolute bottom-3 left-3 rounded-full bg-[#a94438] px-3 py-1.5 text-xs font-bold text-white shadow-md">
+          <span className="absolute bottom-2 left-2 rounded-full bg-[#a94438] px-2 py-1 text-[10px] font-bold text-white">
             Only {product.stock} left
           </span>
         ) : (
-          <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-[#526247] shadow-sm backdrop-blur">
-            <CheckCircle2 size={13} className="text-[#7b965c]" />
+          <span className="absolute bottom-2 left-2 rounded-full bg-white/90 px-2 py-1 text-[10px] font-semibold text-[#526247] shadow-sm">
             In stock
           </span>
         )}
-
-        <div className="absolute right-3 top-3 flex h-10 w-10 translate-y-1 items-center justify-center rounded-full bg-white/90 text-[#7b965c] opacity-0 shadow-sm backdrop-blur transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-          <Heart size={18} />
-        </div>
       </div>
 
-      {/* Product information */}
-      <div className="flex flex-1 flex-col p-3">
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#fff7dd] px-2.5 py-1.5 text-xs font-bold text-[#85691f]">
-            <Star size={13} className="fill-current text-amber-400" />
+      {/* Compact product information */}
+      <div className="flex flex-1 flex-col p-2.5 sm:p-3">
+        {/* Rating */}
+        <div className="mb-1.5 flex items-center justify-between gap-1">
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#fff7dd] px-2 py-1 text-[10px] font-bold text-[#85691f]">
+            <Star size={11} className="fill-current text-amber-400" />
             {product.rating.toFixed(1)}
-          </div>
+          </span>
 
-          <span className="text-xs text-[#9a9f94]">
+          <span className="truncate text-[10px] text-[#9a9f94]">
             {product.reviews > 0
               ? `${product.reviews} reviews`
               : "Customer favourite"}
           </span>
         </div>
 
-        <h3 className="line-clamp-1 text-lg font-extrabold text-[#24301f] transition-colors duration-300 group-hover:text-[#657d4d]">
+        {/* Product name */}
+        <h3 className="line-clamp-2 min-h-[2.5rem] text-sm font-extrabold leading-5 text-[#24301f] transition-colors group-hover:text-[#657d4d]">
           {product.name}
         </h3>
 
+        {/* Subcategory */}
         {product.subCategory && (
-          <span className="mt-1 text-xs font-semibold text-[#7b965c]">
+          <p className="mt-0.5 truncate text-[10px] font-semibold text-[#7b965c]">
             {product.subCategory}
-          </span>
+          </p>
         )}
 
-        <p className="mt-2 line-clamp-2 min-h-[2.75rem] text-sm leading-[1.4rem] text-[#7b8178]">
+        {/* Short description */}
+        <p className="mt-1 line-clamp-1 text-xs leading-4 text-[#7b8178]">
           {product.description ||
             "A delicious pick for your everyday snack time."}
         </p>
 
-        <div className="mt-4 flex items-end justify-between gap-3 border-t border-[#edf0e8] pt-4">
-          <div>
-            <p className="text-xs text-[#9a9f94]">Price</p>
-            <p className="mt-1 text-2xl font-extrabold tracking-tight text-[#35452b]">
+        {/* Price and stock */}
+        <div className="mt-2 flex items-center justify-between gap-1 border-t border-[#edf0e8] pt-2">
+          <div className="min-w-0">
+            <p className="text-[10px] text-[#9a9f94]">Price</p>
+            <p className="truncate text-lg font-extrabold leading-6 text-[#35452b]">
               ₹{product.price.toLocaleString("en-IN")}
-            </p>
-            <p className="mt-1 text-xs text-[#9a9f94]">
-              {product.weight}
             </p>
           </div>
 
-          <span className="pb-1 text-right text-xs text-[#8a9182]">
+          <span className="text-right text-[10px] text-[#8a9182]">
             {product.stock > 0
               ? `${product.stock} available`
               : "Unavailable"}
           </span>
         </div>
 
-        <div className="mt-auto pt-5">
+        {/* Compact action buttons */}
+        <div className="mt-auto flex gap-1.5 pt-2.5">
           <button
             type="button"
-            onClick={onAdd}
+            onClick={(event) => {
+              event.stopPropagation();
+              onAdd();
+            }}
             disabled={isOutOfStock}
-            className="group/add flex w-full items-center justify-center gap-2 rounded-xl bg-[#7b965c] px-4 py-3 font-bold text-white shadow-sm transition duration-300 hover:-translate-y-0.5 hover:bg-[#657d4d] hover:shadow-lg disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500 disabled:shadow-none"
+            className="flex min-w-0 flex-1 items-center justify-center gap-1 rounded-lg bg-[#7b965c] px-2 py-2 text-xs font-bold text-white transition hover:bg-[#657d4d] disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500"
           >
-            <ShoppingBag
-              size={18}
-              className="transition-transform duration-300 group-hover/add:-rotate-6 group-hover/add:scale-110"
-            />
-            {isOutOfStock ? "Out of stock" : "Add to cart"}
+            <ShoppingBag size={14} />
+            <span className="truncate">
+              {isOutOfStock ? "Unavailable" : "Add"}
+            </span>
           </button>
 
           <button
             type="button"
-            onClick={onBuyNow}
+            onClick={(event) => {
+              event.stopPropagation();
+              onBuyNow();
+            }}
             disabled={isOutOfStock}
-            className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-xl border border-[#dce4d2] bg-white px-4 py-3 font-semibold text-[#657d4d] transition duration-300 hover:border-[#7b965c] hover:bg-[#f2f6ed] disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex min-w-0 flex-1 items-center justify-center gap-1 rounded-lg border border-[#dce4d2] bg-white px-2 py-2 text-xs font-semibold text-[#657d4d] transition hover:border-[#7b965c] hover:bg-[#f2f6ed] disabled:cursor-not-allowed disabled:opacity-40"
           >
-            Buy now
-            <ArrowRight size={16} />
+            <span>Buy now</span>
+            <ArrowRight size={13} />
           </button>
         </div>
       </div>
     </article>
   );
 };
+
 
 interface FeatureProps {
   icon: React.ReactNode;
@@ -1771,9 +1683,7 @@ const Feature: React.FC<FeatureProps> = ({
 
     <h3 className="font-extrabold text-[#35452b]">{title}</h3>
 
-    <p className="mt-2 text-sm leading-6 text-[#7b8178]">
-      {text}
-    </p>
+    <p className="mt-2 text-sm leading-6 text-[#7b8178]">{text}</p>
   </div>
 );
 

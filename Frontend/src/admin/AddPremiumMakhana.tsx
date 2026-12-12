@@ -280,7 +280,7 @@ export default function AddPremiumMakhana() {
                       value={name}
                       onChange={(event) => setName(event.target.value)}
                       placeholder="e.g. Premium Himalayan Peri Peri Makhana"
-                      className="w-full rounded-xl border border-gray-200 py-3 pl-10 pr-4 text-sm outline-none transition focus:border-green-700 focus:ring-2 focus:ring-green-100"
+                      className="w-full rounded-xl border border-gray-200 bg-white py-3 pl-10 pr-4 text-sm text-gray-900 placeholder:text-gray-400 outline-none transition focus:border-green-700 focus:bg-white focus:text-gray-900 focus:ring-2 focus:ring-green-100"
                     />
                   </div>
                 </div>
@@ -311,7 +311,7 @@ export default function AddPremiumMakhana() {
                         value={price}
                         onChange={(event) => setPrice(event.target.value)}
                         placeholder="299"
-                        className="w-full rounded-xl border border-gray-200 py-3 pl-10 pr-4 text-sm outline-none transition focus:border-green-700 focus:ring-2 focus:ring-green-100"
+                        className="w-full rounded-xl border border-gray-200 bg-white py-3 pl-10 pr-4 text-sm text-gray-900 placeholder:text-gray-400 outline-none transition focus:border-green-700 focus:bg-white focus:text-gray-900 focus:ring-2 focus:ring-green-100"
                       />
                     </div>
                   </div>
@@ -339,7 +339,7 @@ export default function AddPremiumMakhana() {
                         required
                         value={rating}
                         onChange={(event) => setRating(event.target.value)}
-                        className="w-full rounded-xl border border-gray-200 py-3 pl-10 pr-4 text-sm outline-none transition focus:border-green-700 focus:ring-2 focus:ring-green-100"
+                        className="w-full rounded-xl border border-gray-200 bg-white py-3 pl-10 pr-4 text-sm text-gray-900 placeholder:text-gray-400 outline-none transition focus:border-green-700 focus:bg-white focus:text-gray-900 focus:ring-2 focus:ring-green-100"
                       />
                     </div>
 
@@ -350,7 +350,7 @@ export default function AddPremiumMakhana() {
                 </div>
 
                 {/* Category */}
-                <div className="mb-5">
+                <div className="w-full appearance-none rounded-xl border border-gray-200 bg-white py-3 pl-10 pr-4 text-sm font-medium text-gray-900 outline-none transition focus:border-green-700 focus:bg-white focus:ring-2 focus:ring-green-100">
                   <label
                     htmlFor="category"
                     className="mb-2 block text-sm font-semibold text-gray-700"
@@ -371,19 +371,19 @@ export default function AddPremiumMakhana() {
                       onChange={(event) => setCategory(event.target.value)}
                       className="w-full appearance-none rounded-xl border border-gray-200 bg-white py-3 pl-10 pr-4 text-sm outline-none transition focus:border-green-700 focus:ring-2 focus:ring-green-100"
                     >
-                      <option value="Premium Makhana">
+                      <option className="bg-white text-gray-900" value="Premium Makhana">
                         Premium Makhana
                       </option>
-                      <option value="Flavoured Makhana">
+                      <option className="bg-white text-gray-900" value="Flavoured Makhana">
                         Flavoured Makhana
                       </option>
-                      <option value="Organic Makhana">
+                      <option className="bg-white text-gray-900" value="Organic Makhana">
                         Organic Makhana
                       </option>
-                      <option value="Premium Combo">
+                      <option className="bg-white text-gray-900" value="Premium Combo">
                         Premium Combo
                       </option>
-                      <option value="Gift Pack">
+                      <option className="bg-white text-gray-900" value="Gift Pack">
                         Gift Pack
                       </option>
                     </select>
@@ -411,11 +411,9 @@ export default function AddPremiumMakhana() {
                       rows={5}
                       maxLength={2000}
                       value={description}
-                      onChange={(event) =>
-                        setDescription(event.target.value)
-                      }
+                      onChange={(event) => setDescription(event.target.value)}
                       placeholder="Describe the taste, quality, ingredients and special features of your premium makhana..."
-                      className="w-full resize-y rounded-xl border border-gray-200 py-3 pl-10 pr-4 text-sm outline-none transition focus:border-green-700 focus:ring-2 focus:ring-green-100"
+                      className="w-full resize-y rounded-xl border border-gray-200 bg-white py-3 pl-10 pr-4 text-sm font-medium text-gray-900 placeholder:text-gray-400 caret-green-800 outline-none transition focus:border-green-700 focus:bg-white focus:ring-2 focus:ring-green-100"
                     />
                   </div>
 

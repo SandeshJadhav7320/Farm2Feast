@@ -51,8 +51,21 @@ interface OrderItem {
 interface Order {
   id: number;
   deliveryName: string;
-  phoneNumber: string;
-  deliveryAddress: string;
+
+  // Supports either property name from the backend.
+  mobileNumber?: string;
+  phoneNumber?: string;
+
+  buildingNumber?: string;
+  area?: string;
+  landmark?: string;
+  pinCode?: string;
+  city?: string;
+  state?: string;
+
+  // Legacy combined address fallback.
+  deliveryAddress?: string;
+
   totalAmount: number;
   status: OrderStatus;
   paymentMethod: string;
@@ -88,9 +101,7 @@ async function apiRequest<T>(
 
   if (!response.ok) {
     const message = await response.text();
-    throw new Error(
-      message || `Request failed with status ${response.status}`,
-    );
+    throw new Error(message || `Request failed with status ${response.status}`);
   }
 
   return response.json() as Promise<T>;
@@ -133,30 +144,22 @@ function statusClasses(status: string): string {
     case "DELIVERED":
     case "PAID":
       return "bg-green-100 text-green-800";
-
     case "CANCELLED":
     case "FAILED":
       return "bg-red-100 text-red-800";
-
     case "SHIPPED":
       return "bg-blue-100 text-blue-800";
-
     case "PROCESSING":
       return "bg-purple-100 text-purple-800";
-
     case "CONFIRMED":
       return "bg-teal-100 text-teal-800";
-
     case "PENDING_PAYMENT":
     case "PENDING":
       return "bg-amber-100 text-amber-800";
-
     case "PLACED":
       return "bg-orange-100 text-orange-800";
-
     case "REFUNDED":
       return "bg-gray-100 text-gray-700";
-
     default:
       return "bg-stone-100 text-stone-700";
   }
@@ -172,6 +175,32 @@ function CustomSelectArrow() {
       className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-stone-500"
     />
   );
+}
+
+// Helper functions for delivery information.
+function getPhone(order: Order): string {
+  return order.mobileNumber || order.phoneNumber || "—";
+}
+
+function getAddressParts(order: Order) {
+  return [
+    { label: "Building number", value: order.buildingNumber },
+    { label: "Area", value: order.area },
+    { label: "Landmark", value: order.landmark },
+    { label: "Pincode", value: order.pinCode },
+    { label: "City", value: order.city },
+    { label: "State", value: order.state },
+  ].filter((item) => item.value?.trim());
+}
+
+function getAddressText(order: Order): string {
+  const parts = getAddressParts(order);
+
+  if (parts.length) {
+    return parts.map((part) => part.value).join(", ");
+  }
+
+  return order.deliveryAddress || "";
 }
 
 export default function OrdersManagement() {
@@ -216,17 +245,24 @@ export default function OrdersManagement() {
       const matchesStatus =
         statusFilter === "ALL" || order.status === statusFilter;
 
-      const matchesSearch =
-        !query ||
-        String(order.id).includes(query) ||
-        (order.deliveryName || "").toLowerCase().includes(query) ||
-        (order.phoneNumber || "").toLowerCase().includes(query) ||
-        (order.deliveryAddress || "").toLowerCase().includes(query) ||
-        (order.items ?? []).some((item) =>
-          (item.productName || "").toLowerCase().includes(query),
-        );
+      const searchableText = [
+        order.id,
+        order.deliveryName,
+        getPhone(order),
+        order.buildingNumber,
+        order.area,
+        order.landmark,
+        order.pinCode,
+        order.city,
+        order.state,
+        order.deliveryAddress,
+        ...(order.items ?? []).map((item) => item.productName),
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
 
-      return matchesStatus && matchesSearch;
+      return matchesStatus && (!query || searchableText.includes(query));
     });
   }, [orders, search, statusFilter]);
 
@@ -254,10 +290,7 @@ export default function OrdersManagement() {
     );
   }
 
-  async function handleStatusChange(
-    order: Order,
-    newStatus: string,
-  ) {
+  async function handleStatusChange(order: Order, newStatus: string) {
     if (newStatus === order.status || updatingId !== null) return;
 
     if (order.status === "CANCELLED" && newStatus !== "CANCELLED") {
@@ -278,9 +311,7 @@ export default function OrdersManagement() {
     );
 
     setSelectedOrder((current) =>
-      current?.id === order.id
-        ? { ...current, status: newStatus }
-        : current,
+      current?.id === order.id ? { ...current, status: newStatus } : current,
     );
 
     try {
@@ -293,7 +324,6 @@ export default function OrdersManagement() {
       );
 
       syncOrder(updatedOrder);
-
       setNotice(
         `Order #${order.id} updated to ${readableStatus(updatedOrder.status)}.`,
       );
@@ -307,9 +337,7 @@ export default function OrdersManagement() {
       );
 
       setError(
-        err instanceof Error
-          ? err.message
-          : "Could not update the order status.",
+        err instanceof Error ? err.message : "Could not update order status.",
       );
     } finally {
       setUpdatingId(null);
@@ -320,17 +348,11 @@ export default function OrdersManagement() {
     order: Order,
     newPaymentStatus: string,
   ) {
-    if (
-      newPaymentStatus === order.paymentStatus ||
-      updatingId !== null
-    ) {
+    if (newPaymentStatus === order.paymentStatus || updatingId !== null) {
       return;
     }
 
-    if (
-      newPaymentStatus === "PAID" &&
-      order.status === "CANCELLED"
-    ) {
+    if (newPaymentStatus === "PAID" && order.status === "CANCELLED") {
       setError("Cancelled orders cannot be marked as paid.");
       return;
     }
@@ -360,14 +382,11 @@ export default function OrdersManagement() {
         `/api/admin/orders/${order.id}/payment-status`,
         {
           method: "PATCH",
-          body: JSON.stringify({
-            paymentStatus: newPaymentStatus,
-          }),
+          body: JSON.stringify({ paymentStatus: newPaymentStatus }),
         },
       );
 
       syncOrder(updatedOrder);
-
       setNotice(
         `Order #${order.id} payment updated to ${readableStatus(updatedOrder.paymentStatus)}.`,
       );
@@ -381,9 +400,7 @@ export default function OrdersManagement() {
       );
 
       setError(
-        err instanceof Error
-          ? err.message
-          : "Could not update payment status.",
+        err instanceof Error ? err.message : "Could not update payment status.",
       );
     } finally {
       setUpdatingId(null);
@@ -396,9 +413,7 @@ export default function OrdersManagement() {
     const tracking = trackingNumber.trim();
 
     if (!deliveryCompany || !tracking) {
-      setError(
-        "Please select a delivery company and enter a tracking number.",
-      );
+      setError("Please select a delivery company and enter a tracking number.");
       return;
     }
 
@@ -455,6 +470,7 @@ export default function OrdersManagement() {
   return (
     <div className="min-h-screen bg-stone-50 px-4 py-6 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
+
         {/* Header */}
         <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
@@ -462,7 +478,6 @@ export default function OrdersManagement() {
               to="/admin/dashboard"
               className="mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#e5e9df] bg-white text-gray-600 shadow-sm transition hover:bg-[#f4f7ef] hover:text-green-700"
               aria-label="Back to admin dashboard"
-              title="Back to admin dashboard"
             >
               <ArrowLeft size={19} />
             </Link>
@@ -489,71 +504,38 @@ export default function OrdersManagement() {
             disabled={loading}
             className="inline-flex items-center justify-center gap-2 rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm font-semibold text-stone-700 shadow-sm transition hover:bg-stone-100 disabled:opacity-60"
           >
-            <RefreshCw
-              size={16}
-              className={loading ? "animate-spin" : ""}
-            />
+            <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
             Refresh orders
           </button>
         </div>
 
         {/* Summary cards */}
         <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <SummaryCard
-            label="All orders"
-            value={counts.total}
-            icon={<Package size={20} />}
-          />
-
-          <SummaryCard
-            label="Placed"
-            value={counts.placed}
-            icon={<ShoppingBag size={20} />}
-          />
-
-          <SummaryCard
-            label="In progress"
-            value={counts.processing}
-            icon={<ArrowDownUp size={20} />}
-          />
-
-          <SummaryCard
-            label="Delivered"
-            value={counts.delivered}
-            icon={<Truck size={20} />}
-          />
+          <SummaryCard label="All orders" value={counts.total} icon={<Package size={20} />} />
+          <SummaryCard label="Placed" value={counts.placed} icon={<ShoppingBag size={20} />} />
+          <SummaryCard label="In progress" value={counts.processing} icon={<ArrowDownUp size={20} />} />
+          <SummaryCard label="Delivered" value={counts.delivered} icon={<Truck size={20} />} />
         </div>
 
-        {/* Error message */}
+        {/* Error */}
         {error && (
           <div className="mb-4 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
             <AlertCircle size={19} className="mt-0.5 shrink-0" />
-
             <div className="flex-1">
               <p className="font-semibold">Something went wrong</p>
               <p className="mt-1 break-words">{error}</p>
             </div>
-
-            <button
-              type="button"
-              onClick={() => setError("")}
-              aria-label="Dismiss error"
-            >
+            <button type="button" onClick={() => setError("")} aria-label="Dismiss error">
               <X size={17} />
             </button>
           </div>
         )}
 
-        {/* Success message */}
+        {/* Success */}
         {notice && (
           <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-800">
             <span>{notice}</span>
-
-            <button
-              type="button"
-              onClick={() => setNotice("")}
-              aria-label="Dismiss message"
-            >
+            <button type="button" onClick={() => setNotice("")} aria-label="Dismiss message">
               <X size={17} />
             </button>
           </div>
@@ -562,11 +544,7 @@ export default function OrdersManagement() {
         {/* Filters */}
         <div className="mb-5 flex flex-col gap-3 rounded-2xl border border-stone-200 bg-white p-4 sm:flex-row sm:items-center">
           <div className="relative flex-1">
-            <Search
-              size={18}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400"
-            />
-
+            <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" />
             <input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
@@ -578,31 +556,23 @@ export default function OrdersManagement() {
           <div className="relative sm:w-56">
             <select
               value={statusFilter}
-              onChange={(event) =>
-                setStatusFilter(event.target.value as StatusFilter)
-              }
+              onChange={(event) => setStatusFilter(event.target.value as StatusFilter)}
               className={selectClass}
             >
               <option value="ALL">All statuses</option>
-
               {ORDER_STATUSES.map((status) => (
                 <option key={status} value={status}>
                   {readableStatus(status)}
                 </option>
               ))}
-
               {[...new Set(orders.map((order) => order.status))]
-                .filter(
-                  (status) =>
-                    !ORDER_STATUSES.includes(status as never),
-                )
+                .filter((status) => !ORDER_STATUSES.includes(status as never))
                 .map((status) => (
                   <option key={status} value={status}>
                     {readableStatus(status)}
                   </option>
                 ))}
             </select>
-
             <CustomSelectArrow />
           </div>
         </div>
@@ -610,22 +580,15 @@ export default function OrdersManagement() {
         {/* Orders table */}
         <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
           <div className="flex items-center justify-between border-b border-stone-100 px-5 py-4">
-            <h2 className="font-semibold text-stone-900">
-              Customer orders
-            </h2>
-
+            <h2 className="font-semibold text-stone-900">Customer orders</h2>
             <span className="text-sm text-stone-500">
-              {filteredOrders.length} result
-              {filteredOrders.length === 1 ? "" : "s"}
+              {filteredOrders.length} result{filteredOrders.length === 1 ? "" : "s"}
             </span>
           </div>
 
           {loading ? (
             <div className="flex min-h-64 flex-col items-center justify-center gap-3 text-stone-500">
-              <LoaderCircle
-                size={30}
-                className="animate-spin text-green-700"
-              />
+              <LoaderCircle size={30} className="animate-spin text-green-700" />
               <p className="text-sm">Loading orders...</p>
             </div>
           ) : filteredOrders.length === 0 ? (
@@ -633,22 +596,18 @@ export default function OrdersManagement() {
               <div className="mb-3 rounded-full bg-stone-100 p-4">
                 <Package size={28} className="text-stone-400" />
               </div>
-
-              <p className="font-semibold text-stone-800">
-                No orders found
-              </p>
-
+              <p className="font-semibold text-stone-800">No orders found</p>
               <p className="mt-1 text-sm text-stone-500">
                 Try changing your search or status filter.
               </p>
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[1050px] text-left text-sm">
+              <table className="w-full min-w-[1250px] text-left text-sm">
                 <thead className="bg-stone-50 text-xs uppercase tracking-wide text-stone-500">
                   <tr>
                     <th className="px-5 py-4 font-semibold">Order</th>
-                    <th className="px-5 py-4 font-semibold">Customer</th>
+                    <th className="px-5 py-4 font-semibold">Customer & delivery address</th>
                     <th className="px-5 py-4 font-semibold">Items</th>
                     <th className="px-5 py-4 font-semibold">Total</th>
                     <th className="px-5 py-4 font-semibold">Payment</th>
@@ -660,45 +619,48 @@ export default function OrdersManagement() {
 
                 <tbody className="divide-y divide-stone-100">
                   {filteredOrders.map((order) => (
-                    <tr
-                      key={order.id}
-                      className="align-top transition hover:bg-stone-50/70"
-                    >
+                    <tr key={order.id} className="align-top transition hover:bg-stone-50/70">
                       <td className="px-5 py-5">
-                        <p className="font-bold text-stone-900">
-                          #{order.id}
-                        </p>
-
+                        <p className="font-bold text-stone-900">#{order.id}</p>
                         <p className="mt-1 whitespace-nowrap text-xs text-stone-500">
                           {formatDate(order.createdAt)}
                         </p>
                       </td>
 
-                      <td className="max-w-56 px-5 py-5">
+                      {/* Customer and all delivery fields */}
+                      <td className="max-w-72 px-5 py-5">
                         <p className="font-semibold text-stone-900">
-                          {order.deliveryName}
+                          {order.deliveryName || "—"}
+                        </p>
+                        <p className="mt-1 text-sm font-medium text-green-700">
+                          {getPhone(order)}
                         </p>
 
-                        <p className="mt-1 text-stone-600">
-                          {order.phoneNumber}
-                        </p>
-
-                        <p className="mt-1 line-clamp-2 text-xs leading-5 text-stone-500">
-                          {order.deliveryAddress}
-                        </p>
+                        {getAddressParts(order).length > 0 ? (
+                          <div className="mt-3 space-y-1 text-xs leading-5 text-stone-600">
+                            {getAddressParts(order).map((part) => (
+                              <p key={part.label}>
+                                <span className="font-semibold text-stone-700">
+                                  {part.label}:
+                                </span>{" "}
+                                {part.value}
+                              </p>
+                            ))}
+                          </div>
+                        ) : (
+                          <p className="mt-2 text-xs leading-5 text-stone-500">
+                            {order.deliveryAddress || "Address not available"}
+                          </p>
+                        )}
                       </td>
 
                       <td className="px-5 py-5">
                         <p className="font-medium text-stone-800">
                           {order.items?.length ?? 0} product type(s)
                         </p>
-
                         <p className="mt-1 max-w-48 text-xs leading-5 text-stone-500">
                           {(order.items ?? [])
-                            .map(
-                              (item) =>
-                                `${item.productName} × ${item.quantity}`,
-                            )
+                            .map((item) => `${item.productName} × ${item.quantity}`)
                             .join(", ")}
                         </p>
                       </td>
@@ -717,55 +679,38 @@ export default function OrdersManagement() {
                           <select
                             aria-label={`Payment status for order ${order.id}`}
                             value={order.paymentStatus}
-                            disabled={
-                              updatingId !== null ||
-                              order.status === "CANCELLED"
-                            }
+                            disabled={updatingId !== null || order.status === "CANCELLED"}
                             onChange={(event) =>
-                              void handlePaymentStatusChange(
-                                order,
-                                event.target.value,
-                              )
+                              void handlePaymentStatusChange(order, event.target.value)
                             }
                             className={selectClass}
                           >
-                            {!PAYMENT_STATUSES.includes(
-                              order.paymentStatus as never,
-                            ) && (
+                            {!PAYMENT_STATUSES.includes(order.paymentStatus as never) && (
                               <option value={order.paymentStatus}>
                                 {readableStatus(order.paymentStatus)}
                               </option>
                             )}
-
                             {PAYMENT_STATUSES.map((status) => (
                               <option key={status} value={status}>
                                 {readableStatus(status)}
                               </option>
                             ))}
                           </select>
-
                           {updatingId === order.id ? (
-                            <LoaderCircle
-                              size={15}
-                              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-green-700"
-                            />
+                            <LoaderCircle size={15} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-green-700" />
                           ) : (
                             <CustomSelectArrow />
                           )}
                         </div>
 
-                        <span
-                          className={`mt-2 inline-flex rounded-full px-2.5 py-1 text-[10px] font-bold ${statusClasses(order.paymentStatus)}`}
-                        >
+                        <span className={`mt-2 inline-flex rounded-full px-2.5 py-1 text-[10px] font-bold ${statusClasses(order.paymentStatus)}`}>
                           {readableStatus(order.paymentStatus)}
                         </span>
                       </td>
 
                       {/* Current order status */}
                       <td className="px-5 py-5">
-                        <span
-                          className={`inline-flex whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold ${statusClasses(order.status)}`}
-                        >
+                        <span className={`inline-flex whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold ${statusClasses(order.status)}`}>
                           {readableStatus(order.status)}
                         </span>
                       </td>
@@ -776,62 +721,35 @@ export default function OrdersManagement() {
                           <select
                             aria-label={`Update status for order ${order.id}`}
                             value={order.status}
-                            disabled={
-                              updatingId !== null ||
-                              order.status === "CANCELLED"
-                            }
+                            disabled={updatingId !== null || order.status === "CANCELLED"}
                             onChange={(event) =>
-                              requestStatusChange(
-                                order,
-                                event.target.value,
-                              )
+                              requestStatusChange(order, event.target.value)
                             }
                             className={selectClass}
                           >
-                            {!ORDER_STATUSES.includes(
-                              order.status as never,
-                            ) && (
+                            {!ORDER_STATUSES.includes(order.status as never) && (
                               <option value={order.status}>
                                 {readableStatus(order.status)}
                               </option>
                             )}
-
                             {ORDER_STATUSES.map((status) => (
-                              <option
-                                key={status}
-                                value={status}
-                                disabled={
-                                  order.status === "CANCELLED" &&
-                                  status !== "CANCELLED"
-                                }
-                              >
+                              <option key={status} value={status}>
                                 {readableStatus(status)}
                               </option>
                             ))}
                           </select>
-
                           {updatingId === order.id ? (
-                            <LoaderCircle
-                              size={15}
-                              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-green-700"
-                            />
+                            <LoaderCircle size={15} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-green-700" />
                           ) : (
                             <CustomSelectArrow />
                           )}
                         </div>
                       </td>
 
-                      {/* Details */}
                       <td className="px-5 py-5">
                         <button
                           type="button"
-                          onClick={() => {
-                            const latestOrder = orders.find(
-                              (item) => item.id === order.id,
-                            );
-
-                            setSelectedOrder(latestOrder ?? order);
-                          }}
+                          onClick={() => setSelectedOrder(order)}
                           className="whitespace-nowrap rounded-lg border border-stone-200 px-3 py-2 text-xs font-semibold text-stone-700 transition hover:border-green-300 hover:bg-green-50 hover:text-green-800"
                         >
                           View order
@@ -846,8 +764,7 @@ export default function OrdersManagement() {
         </div>
 
         <p className="mt-4 text-xs leading-5 text-stone-500">
-          Status changes are saved to the backend. Cancelled orders cannot be
-          reopened using the current backend service.
+          Status changes are saved to the backend. Cancelled orders cannot be reopened using the current backend service.
         </p>
       </div>
 
@@ -862,18 +779,13 @@ export default function OrdersManagement() {
           >
             <div className="mb-5 flex items-center justify-between">
               <div>
-                <h2
-                  id="ship-order-title"
-                  className="text-xl font-bold text-stone-900"
-                >
+                <h2 id="ship-order-title" className="text-xl font-bold text-stone-900">
                   Ship Order #{shippingOrder.id}
                 </h2>
-
                 <p className="mt-1 text-sm text-stone-500">
                   Enter the delivery and tracking details.
                 </p>
               </div>
-
               <button
                 type="button"
                 disabled={shippingSubmitting}
@@ -893,23 +805,17 @@ export default function OrdersManagement() {
               className="space-y-5"
             >
               <div>
-                <label
-                  htmlFor="delivery-company"
-                  className="mb-2 block text-sm font-semibold text-stone-700"
-                >
+                <label htmlFor="delivery-company" className="mb-2 block text-sm font-semibold text-stone-700">
                   Delivery company
                 </label>
-
                 <div className="relative">
                   <select
                     id="delivery-company"
                     value={deliveryCompany}
-                    onChange={(event) =>
-                      setDeliveryCompany(event.target.value)
-                    }
+                    onChange={(event) => setDeliveryCompany(event.target.value)}
                     required
                     disabled={shippingSubmitting}
-                    className="w-full cursor-pointer appearance-none rounded-xl border border-stone-300 bg-stone-50 px-4 py-3 pr-10 text-sm font-semibold text-stone-800 shadow-sm outline-none transition hover:border-green-500 focus:border-green-600 focus:bg-white focus:ring-2 focus:ring-green-100 disabled:cursor-not-allowed disabled:bg-stone-100"
+                    className="w-full cursor-pointer appearance-none rounded-xl border border-stone-300 bg-stone-50 px-4 py-3 pr-10 text-sm font-semibold text-stone-800 shadow-sm outline-none focus:border-green-600 focus:bg-white focus:ring-2 focus:ring-green-100"
                   >
                     <option value="Delhivery">Delhivery</option>
                     <option value="Blue Dart">Blue Dart</option>
@@ -919,31 +825,24 @@ export default function OrdersManagement() {
                     <option value="XpressBees">XpressBees</option>
                     <option value="Other">Other</option>
                   </select>
-
                   <CustomSelectArrow />
                 </div>
               </div>
 
               <div>
-                <label
-                  htmlFor="tracking-number"
-                  className="mb-2 block text-sm font-semibold text-stone-700"
-                >
+                <label htmlFor="tracking-number" className="mb-2 block text-sm font-semibold text-stone-700">
                   Tracking number
                 </label>
-
                 <input
                   id="tracking-number"
                   type="text"
                   value={trackingNumber}
-                  onChange={(event) =>
-                    setTrackingNumber(event.target.value)
-                  }
+                  onChange={(event) => setTrackingNumber(event.target.value)}
                   placeholder="e.g. DLV123456789"
                   required
                   maxLength={100}
                   disabled={shippingSubmitting}
-                  className="w-full rounded-xl border border-stone-200 bg-stone-50 px-4 py-3 text-sm outline-none transition focus:border-green-600 focus:bg-white focus:ring-2 focus:ring-green-100"
+                  className="w-full rounded-xl border border-stone-200 bg-stone-50 px-4 py-3 text-sm outline-none focus:border-green-600 focus:bg-white focus:ring-2 focus:ring-green-100"
                 />
               </div>
 
@@ -952,27 +851,17 @@ export default function OrdersManagement() {
                   type="button"
                   disabled={shippingSubmitting}
                   onClick={() => setShippingOrder(null)}
-                  className="rounded-xl border border-stone-200 px-4 py-3 text-sm font-semibold text-stone-700 hover:bg-stone-50 disabled:opacity-50"
+                  className="rounded-xl border border-stone-200 px-4 py-3 text-sm font-semibold text-stone-700 hover:bg-stone-50"
                 >
                   Cancel
                 </button>
-
                 <button
                   type="submit"
-                  disabled={
-                    shippingSubmitting ||
-                    !deliveryCompany ||
-                    !trackingNumber.trim()
-                  }
+                  disabled={shippingSubmitting || !deliveryCompany || !trackingNumber.trim()}
                   className="inline-flex items-center gap-2 rounded-xl bg-green-700 px-5 py-3 text-sm font-semibold text-white hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {shippingSubmitting && (
-                    <LoaderCircle size={16} className="animate-spin" />
-                  )}
-
-                  {shippingSubmitting
-                    ? "Submitting..."
-                    : "Submit Shipment"}
+                  {shippingSubmitting && <LoaderCircle size={16} className="animate-spin" />}
+                  {shippingSubmitting ? "Submitting..." : "Submit Shipment"}
                 </button>
               </div>
             </form>
@@ -999,15 +888,10 @@ export default function OrdersManagement() {
             <div className="sticky top-0 flex items-start justify-between border-b border-stone-100 bg-white p-5">
               <div>
                 <p className="text-sm text-stone-500">Order details</p>
-
-                <h2
-                  id="order-dialog-title"
-                  className="mt-1 text-xl font-bold text-stone-900"
-                >
+                <h2 id="order-dialog-title" className="mt-1 text-xl font-bold text-stone-900">
                   Order #{selectedOrder.id}
                 </h2>
               </div>
-
               <button
                 type="button"
                 onClick={() => setSelectedOrder(null)}
@@ -1019,99 +903,84 @@ export default function OrdersManagement() {
             </div>
 
             <div className="space-y-6 p-5">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Detail
-                  label="Customer"
-                  value={selectedOrder.deliveryName}
-                />
-
-                <Detail
-                  label="Phone"
-                  value={selectedOrder.phoneNumber}
-                />
-
-                <Detail
-                  label="Order date"
-                  value={formatDate(selectedOrder.createdAt)}
-                />
-
-                <Detail
-                  label="Delivery address"
-                  value={selectedOrder.deliveryAddress}
-                />
-
-                <Detail
-                  label="Payment method"
-                  value={readableStatus(
-                    selectedOrder.paymentMethod || "—",
-                  )}
-                />
-
-                <div>
-                  <p className="text-xs font-medium uppercase tracking-wide text-stone-500">
-                    Payment status
-                  </p>
-
-                  <div className="relative mt-2">
-                    <select
-                      value={selectedOrder.paymentStatus}
-                      disabled={
-                        updatingId !== null ||
-                        selectedOrder.status === "CANCELLED"
-                      }
-                      onChange={(event) =>
-                        void handlePaymentStatusChange(
-                          selectedOrder,
-                          event.target.value,
-                        )
-                      }
-                      className="w-full cursor-pointer appearance-none rounded-lg border border-stone-300 bg-stone-50 p-3 pr-10 text-sm font-semibold text-stone-800 shadow-sm outline-none transition hover:border-green-500 focus:border-green-600 focus:bg-white focus:ring-2 focus:ring-green-100 disabled:cursor-not-allowed disabled:bg-stone-100"
-                    >
-                      {!PAYMENT_STATUSES.includes(
-                        selectedOrder.paymentStatus as never,
-                      ) && (
-                        <option value={selectedOrder.paymentStatus}>
-                          {readableStatus(selectedOrder.paymentStatus)}
-                        </option>
-                      )}
-
-                      {PAYMENT_STATUSES.map((status) => (
-                        <option key={status} value={status}>
-                          {readableStatus(status)}
-                        </option>
-                      ))}
-                    </select>
-
-                    <CustomSelectArrow />
-                  </div>
-
-                  <span
-                    className={`mt-2 inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${statusClasses(selectedOrder.paymentStatus)}`}
-                  >
-                    {readableStatus(selectedOrder.paymentStatus)}
-                  </span>
+              {/* Customer information */}
+              <div>
+                <h3 className="mb-3 font-semibold text-stone-900">
+                  Customer information
+                </h3>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Detail label="Customer name" value={selectedOrder.deliveryName} />
+                  <Detail label="Phone number" value={getPhone(selectedOrder)} />
+                  <Detail label="Order date" value={formatDate(selectedOrder.createdAt)} />
+                  <Detail label="Payment method" value={readableStatus(selectedOrder.paymentMethod || "—")} />
                 </div>
               </div>
 
+              {/* Separate delivery address fields */}
+              <div className="rounded-xl border border-green-200 bg-green-50/60 p-4">
+                <h3 className="mb-4 font-semibold text-green-900">
+                  Delivery address
+                </h3>
+
+                {getAddressParts(selectedOrder).length > 0 ? (
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    {getAddressParts(selectedOrder).map((part) => (
+                      <Detail
+                        key={part.label}
+                        label={part.label}
+                        value={part.value || "—"}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-sm text-stone-700">
+                    {selectedOrder.deliveryAddress || "Delivery address not available"}
+                  </p>
+                )}
+              </div>
+
+              {/* Payment status */}
+              <div>
+                <p className="text-xs font-medium uppercase tracking-wide text-stone-500">
+                  Payment status
+                </p>
+                <div className="relative mt-2">
+                  <select
+                    value={selectedOrder.paymentStatus}
+                    disabled={updatingId !== null || selectedOrder.status === "CANCELLED"}
+                    onChange={(event) =>
+                      void handlePaymentStatusChange(selectedOrder, event.target.value)
+                    }
+                    className={selectClass}
+                  >
+                    {!PAYMENT_STATUSES.includes(selectedOrder.paymentStatus as never) && (
+                      <option value={selectedOrder.paymentStatus}>
+                        {readableStatus(selectedOrder.paymentStatus)}
+                      </option>
+                    )}
+                    {PAYMENT_STATUSES.map((status) => (
+                      <option key={status} value={status}>
+                        {readableStatus(status)}
+                      </option>
+                    ))}
+                  </select>
+                  <CustomSelectArrow />
+                </div>
+                <span className={`mt-2 inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${statusClasses(selectedOrder.paymentStatus)}`}>
+                  {readableStatus(selectedOrder.paymentStatus)}
+                </span>
+              </div>
+
               {/* Shipping information */}
-              {(selectedOrder.deliveryCompany ||
-                selectedOrder.trackingNumber) && (
+              {(selectedOrder.deliveryCompany || selectedOrder.trackingNumber) && (
                 <div className="rounded-xl border border-blue-200 bg-blue-50 p-4">
                   <h3 className="mb-3 flex items-center gap-2 font-semibold text-blue-900">
                     <Truck size={18} />
                     Shipping information
                   </h3>
-
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <Detail
-                      label="Delivery company"
-                      value={selectedOrder.deliveryCompany || "—"}
-                    />
-
-                    <Detail
-                      label="Tracking number"
-                      value={selectedOrder.trackingNumber || "—"}
-                    />
+                    <Detail label="Delivery company" value={selectedOrder.deliveryCompany || "—"} />
+                    <Detail label="Tracking number" value={selectedOrder.trackingNumber || "—"} />
                   </div>
                 </div>
               )}
@@ -1121,7 +990,6 @@ export default function OrdersManagement() {
                 <h3 className="mb-3 font-semibold text-stone-900">
                   Ordered products
                 </h3>
-
                 <div className="divide-y divide-stone-100 rounded-xl border border-stone-200">
                   {(selectedOrder.items ?? []).map((item, index) => (
                     <div
@@ -1136,10 +1004,7 @@ export default function OrdersManagement() {
                         />
                       ) : (
                         <div className="flex h-14 w-14 items-center justify-center rounded-lg bg-stone-100">
-                          <Package
-                            size={22}
-                            className="text-stone-400"
-                          />
+                          <Package size={22} className="text-stone-400" />
                         </div>
                       )}
 
@@ -1147,10 +1012,8 @@ export default function OrdersManagement() {
                         <p className="truncate font-medium text-stone-900">
                           {item.productName}
                         </p>
-
                         <p className="mt-1 text-xs text-stone-500">
-                          {formatCurrency(item.unitPrice)} ×{" "}
-                          {item.quantity}
+                          {formatCurrency(item.unitPrice)} × {item.quantity}
                         </p>
                       </div>
 
@@ -1162,10 +1025,7 @@ export default function OrdersManagement() {
                 </div>
 
                 <div className="mt-4 flex items-center justify-between rounded-xl bg-green-50 p-4">
-                  <span className="font-semibold text-stone-700">
-                    Order total
-                  </span>
-
+                  <span className="font-semibold text-stone-700">Order total</span>
                   <span className="text-xl font-bold text-green-800">
                     {formatCurrency(selectedOrder.totalAmount)}
                   </span>
@@ -1180,45 +1040,27 @@ export default function OrdersManagement() {
                 >
                   Update order status
                 </label>
-
                 <div className="relative">
                   <select
                     id="modal-order-status"
                     value={selectedOrder.status}
-                    disabled={
-                      updatingId !== null ||
-                      selectedOrder.status === "CANCELLED"
-                    }
+                    disabled={updatingId !== null || selectedOrder.status === "CANCELLED"}
                     onChange={(event) =>
-                      requestStatusChange(
-                        selectedOrder,
-                        event.target.value,
-                      )
+                      requestStatusChange(selectedOrder, event.target.value)
                     }
-                    className="w-full cursor-pointer appearance-none rounded-xl border border-stone-300 bg-stone-50 p-3 pr-10 text-sm font-semibold text-stone-800 shadow-sm outline-none transition hover:border-green-500 focus:border-green-600 focus:bg-white focus:ring-2 focus:ring-green-100 disabled:cursor-not-allowed disabled:bg-stone-100"
+                    className={selectClass}
                   >
-                    {!ORDER_STATUSES.includes(
-                      selectedOrder.status as never,
-                    ) && (
+                    {!ORDER_STATUSES.includes(selectedOrder.status as never) && (
                       <option value={selectedOrder.status}>
                         {readableStatus(selectedOrder.status)}
                       </option>
                     )}
-
                     {ORDER_STATUSES.map((status) => (
-                      <option
-                        key={status}
-                        value={status}
-                        disabled={
-                          selectedOrder.status === "CANCELLED" &&
-                          status !== "CANCELLED"
-                        }
-                      >
+                      <option key={status} value={status}>
                         {readableStatus(status)}
                       </option>
                     ))}
                   </select>
-
                   <CustomSelectArrow />
                 </div>
 
@@ -1250,15 +1092,9 @@ function SummaryCard({
     <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5">
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm text-stone-500">{label}</p>
-
-        <span className="rounded-xl bg-green-50 p-2 text-green-700">
-          {icon}
-        </span>
+        <span className="rounded-xl bg-green-50 p-2 text-green-700">{icon}</span>
       </div>
-
-      <p className="mt-3 text-2xl font-bold text-stone-900">
-        {value}
-      </p>
+      <p className="mt-3 text-2xl font-bold text-stone-900">{value}</p>
     </div>
   );
 }
@@ -1275,7 +1111,6 @@ function Detail({
       <p className="text-xs font-medium uppercase tracking-wide text-stone-500">
         {label}
       </p>
-
       <p className="mt-1 break-words text-sm font-medium text-stone-900">
         {value || "—"}
       </p>

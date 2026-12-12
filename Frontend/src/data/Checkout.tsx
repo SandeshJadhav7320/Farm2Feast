@@ -51,6 +51,7 @@ const Checkout: React.FC = () => {
   const [deliveryName, setDeliveryName] = useState("");
   const [mobileNumber, setMobileNumber] = useState("");
 
+  // Separate delivery address fields
   const [houseNumber, setHouseNumber] = useState("");
   const [streetAddress, setStreetAddress] = useState("");
   const [landmark, setLandmark] = useState("");
@@ -143,7 +144,9 @@ const Checkout: React.FC = () => {
     }
 
     if (!/^[6-9][0-9]{9}$/.test(mobileNumber.trim())) {
-      setError("Please enter a valid 10-digit Indian mobile number.");
+      setError(
+        "Please enter a valid 10-digit Indian mobile number."
+      );
       return;
     }
 
@@ -172,20 +175,17 @@ const Checkout: React.FC = () => {
       return;
     }
 
-    // Combine house number and street into fullAddress
-    // because the backend DTO expects fullAddress.
-    const fullAddress =
-      `${houseNumber.trim()}, ${streetAddress.trim()}`;
-
+    // Request body matches the updated CreateOrderRequest DTO.
     const requestBody = {
       deliveryName: deliveryName.trim(),
       mobileNumber: mobileNumber.trim(),
-      fullAddress,
+      buildingNumber: houseNumber.trim(),
+      area: streetAddress.trim(),
       landmark: landmark.trim(),
       pinCode: pinCode.trim(),
       city: city.trim(),
       state: state.trim(),
-      paymentMethod,
+      paymentMethod: paymentMethod,
       items: checkoutItems.map((item) => ({
         productId: Number(item.productId),
         quantity: Number(item.quantity),
@@ -229,6 +229,7 @@ const Checkout: React.FC = () => {
 
         try {
           const errorData = JSON.parse(responseText);
+
           errorMessage =
             errorData.message ||
             errorData.error ||
@@ -327,14 +328,19 @@ const Checkout: React.FC = () => {
               <div className="mt-6 grid gap-4 sm:grid-cols-2">
                 <div className="rounded-2xl border border-[#e8ebe4] p-5">
                   <Truck className="text-[#6d8c55]" size={24} />
-                  <h2 className="mt-3 font-bold">Delivery details</h2>
+
+                  <h2 className="mt-3 font-bold">
+                    Delivery details
+                  </h2>
 
                   <p className="mt-2 text-sm leading-6 text-gray-500">
                     {deliveryName}
                     <br />
                     +91 {mobileNumber}
                     <br />
-                    {houseNumber}, {streetAddress}
+                    {houseNumber}
+                    <br />
+                    {streetAddress}
                     <br />
                     {landmark && `${landmark}, `}
                     {city}, {state}
@@ -345,7 +351,10 @@ const Checkout: React.FC = () => {
 
                 <div className="rounded-xl border border-[#e8ebe4] p-5">
                   <CreditCard className="text-[#6d8c55]" size={24} />
-                  <h2 className="mt-2 font-bold">Payment method</h2>
+
+                  <h2 className="mt-2 font-bold">
+                    Payment method
+                  </h2>
 
                   <p className="mt-2 text-sm text-gray-500">
                     {paymentMethod === "COD"
@@ -593,7 +602,7 @@ const Checkout: React.FC = () => {
                   </p>
                 </div>
 
-                {/* House / Flat number */}
+                {/* Building number */}
                 <div>
                   <label htmlFor="houseNumber" className={labelClass}>
                     House / Flat / Building Number{" "}
@@ -608,15 +617,15 @@ const Checkout: React.FC = () => {
                     placeholder="e.g. Flat 203, Building A, House No. 25"
                     autoComplete="address-line1"
                     required
-                    maxLength={255}
+                    maxLength={100}
                     className={inputClass}
                   />
                 </div>
 
-                {/* Street / Area */}
+                {/* Area */}
                 <div>
                   <label htmlFor="streetAddress" className={labelClass}>
-                    Street / Area / Locality{" "}
+                    Area / Street / Locality{" "}
                     <span className="text-red-500">*</span>
                   </label>
 
@@ -628,7 +637,7 @@ const Checkout: React.FC = () => {
                     placeholder="Enter your street, area or locality"
                     autoComplete="address-line2"
                     required
-                    maxLength={255}
+                    maxLength={150}
                     className={inputClass}
                   />
                 </div>
@@ -636,7 +645,10 @@ const Checkout: React.FC = () => {
                 {/* Landmark */}
                 <div>
                   <label htmlFor="landmark" className={labelClass}>
-                    Landmark <span className="text-gray-400 font-normal">(Optional)</span>
+                    Landmark{" "}
+                    <span className="text-gray-400 font-normal">
+                      (Optional)
+                    </span>
                   </label>
 
                   <input

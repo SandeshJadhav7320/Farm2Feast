@@ -171,7 +171,7 @@ const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
               <h2 className="font-display text-3xl font-extrabold leading-tight text-[#24452e] sm:text-4xl lg:text-5xl">
                 Grow Your Business
                 <span className="mt-1 block bg-gradient-to-r from-[#527c4d] via-[#a47b32] to-[#527c4d] bg-clip-text text-transparent">
-                  With Mithila Makhana.
+                  With Narayan Makhana.
                 </span>
               </h2>
 

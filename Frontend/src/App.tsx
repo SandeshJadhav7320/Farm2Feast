@@ -23,6 +23,7 @@ import Cart from "@/data/Cart";
 import Shop from "@/data/Shop";
 import MyOrders from "@/data/MyOrders";
 import Checkout from "@/data/Checkout";
+import ProductDetails from "./data/ProductDetails";
 
 
 // Admin pages
@@ -116,10 +117,19 @@ export default function App() {
         />
 
         <Route
-          path="/cart"
+          path="/shop"
           element={
             <PublicLayout>
-              <Cart />
+              <Shop />
+            </PublicLayout>
+          }
+        />
+
+        <Route
+          path="/product/:id"
+          element={
+            <PublicLayout>
+              <ProductDetails />
             </PublicLayout>
           }
         />

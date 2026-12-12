@@ -68,8 +68,8 @@ const features = [
   },
   {
     icon: Sparkles,
-    title: "From the Land of Mithila",
-    description: "Inspired by Mithila's makhana-growing heritage and the people behind this special ingredient.",
+    title: "From the Land of Purnea, Bihar",
+    description: "Proudly rooted in Purnea, Bihar, bringing you authentic makhana inspired by the rich agricultural heritage of the region.",
     color: "from-[#d8ad58] to-[#bd8138]",
     glow: "rgba(216,173,88,0.35)",
     hoverGradient: "hover:from-[#86512c] hover:via-[#704326] hover:to-[#52301e]",
@@ -160,7 +160,7 @@ export default function Features() {
             Goodness That , Makes You Smile.
           </h2>
           <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-[#71806e] sm:text-base sm:leading-8">
-            Discover the goodness of Mithila makhana, thoughtfully sourced
+            Discover the goodness of Narayan makhana, thoughtfully sourced
             and made for delicious everyday moments.
           </p>
         </motion.div>

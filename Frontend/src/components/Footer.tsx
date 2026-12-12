@@ -294,7 +294,7 @@ export default function Footer() {
       <div className="relative border-t border-[#244333]/10 bg-[#e5eddf]/65 backdrop-blur-md">
           <div className="mx-auto flex max-w-7xl flex-col items-center justify-center gap-3 px-6 py-5 text-center text-xs text-[#7b8b7d] lg:px-8">
 
-            <p className="text-center">
+            <p className="text-center text-black">
               © {new Date().getFullYear()} Narayan Makhana. All Rights Reserved. Designed & Developed by{" "}
               <a
                 href="https://wordlanetech.com/"

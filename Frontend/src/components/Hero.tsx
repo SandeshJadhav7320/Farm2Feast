@@ -7,9 +7,13 @@ import {
   ShoppingBag,
   Sparkles,
   ShieldCheck,
+  Search,
 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 import { motion } from "framer-motion";
+
+import { FormEvent, useState } from "react";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 35 },
@@ -28,6 +32,19 @@ const stagger = {
 };
 
 export default function Hero() {
+ const [searchTerm, setSearchTerm] = useState("");
+  const navigate = useNavigate();
+
+  const handleSearch = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    const search = searchTerm.trim();
+
+    if (!search) return;
+
+    navigate(`/shop?search=${encodeURIComponent(search)}`);
+  };
+
   return (
     <section
       id="home"
@@ -80,9 +97,41 @@ export default function Hero() {
         />
       ))}
 
+      {/* TOP SEARCH BAR */}
+
+      <div className="relative z-30 mx-auto max-w-7xl px-5 pt-5 sm:px-8 lg:px-10 lg:pt-6">
+        <form
+          onSubmit={handleSearch}
+          className="mx-auto flex w-full max-w-2xl items-center gap-2 rounded-full border border-[#6B9F45]/30 bg-white/85 p-1.5 shadow-[0_8px_30px_rgba(23,77,43,0.10)] backdrop-blur-xl transition-all focus-within:border-[#6B9F45] focus-within:shadow-[0_8px_35px_rgba(23,77,43,0.16)]"
+        >
+          <Search className="ml-3 h-5 w-5 shrink-0 text-[#6B9F45]" />
+
+          <input
+            type="search"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="Search Makhana, flavours, products..."
+            className="min-w-0 flex-1 bg-transparent py-2.5 text-sm text-[#174D2B] outline-none placeholder:text-[#91A18F] sm:text-base"
+          />
+
+          <button
+            type="submit"
+            disabled={!searchTerm.trim()}
+            className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#174D2B] px-5 py-2.5 text-xs font-bold text-white shadow-md transition-all hover:bg-[#27643A] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 sm:px-7 sm:text-sm"
+          >
+            <Search className="h-4 w-4" />
+            Search
+          </button>
+        </form>
+
+        <p className="mt-2 text-center text-[10px] font-medium text-[#71816F] sm:text-xs">
+          Search your favourite Makhana flavours and products
+        </p>
+      </div>
+
       {/* MAIN CONTENT */}
 
-      <div className="relative z-10 mx-auto grid min-h-[calc(100svh-76px)] max-w-7xl items-center gap-8 px-5 pb-20 pt-16 sm:px-8 lg:grid-cols-2 lg:gap-2 lg:px-10 lg:pt-10">
+      <div className="relative z-10 mx-auto grid min-h-[calc(100svh-76px)] max-w-7xl items-center gap-8 px-5 pb-20 pt-10 sm:px-8 lg:grid-cols-2 lg:gap-2 lg:px-10 lg:pt-6">
 
         {/* LEFT CONTENT */}
 
@@ -150,7 +199,7 @@ export default function Hero() {
           </motion.p>
 
           {/* CTA BUTTONS */}
-       
+
           <motion.div
             variants={fadeUp}
             className="flex w-full flex-nowrap items-center justify-center gap-2 sm:gap-3 lg:justify-start"
@@ -187,28 +236,16 @@ export default function Hero() {
             </motion.a>
           </motion.div>
 
-
-
           {/* QUALITY BADGES */}
 
           <motion.div
             variants={fadeUp}
             className="flex flex-wrap justify-center gap-x-6 gap-y-4 border-t border-[#174D2B]/10 pt-7 lg:justify-start"
           >
-
             {[
-              {
-                icon: Flame,
-                label: "Baked, not fried",
-              },
-              {
-                icon: Wheat,
-                label: "High protein",
-              },
-              {
-                icon: Leaf,
-                label: "Gluten free",
-              },
+              { icon: Flame, label: "Baked, not fried" },
+              { icon: Wheat, label: "High protein" },
+              { icon: Leaf, label: "Gluten free" },
             ].map((item) => {
               const Icon = item.icon;
 
@@ -227,7 +264,6 @@ export default function Hero() {
                 </div>
               );
             })}
-
           </motion.div>
         </motion.div>
 
@@ -273,7 +309,6 @@ export default function Hero() {
             }}
             className="relative z-10 h-[275px] w-[275px] overflow-hidden rounded-full border-[7px] border-white/90 bg-[#174D2B] shadow-[0_25px_70px_rgba(23,77,43,0.24)] sm:h-[405px] sm:w-[405px] sm:border-[10px] lg:h-[440px] lg:w-[440px]"
           >
-
             <video
               className="h-full w-full object-cover"
               src="/videos/hero-makhana.mp4"
@@ -318,7 +353,6 @@ export default function Hero() {
             </span>
           </motion.div>
 
-
           {/* SMALL DECORATIVE BADGE */}
 
           <motion.div
@@ -331,41 +365,33 @@ export default function Hero() {
           >
             <Sparkles size={25} />
           </motion.div>
-
         </motion.div>
       </div>
 
       {/* BOTTOM TRUST STRIP */}
 
-      <div className="relative z-20 border-y border-[#174D2B]/10 bg-white/40 py-4 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-7 gap-y-3 px-5 text-xs font-semibold text-[#45664A] sm:gap-x-10 sm:text-sm">
+      <div className="relative z-20 border-y border-[#174D2B]/10 bg-transparent py-5">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 items-center justify-items-center gap-x-3 gap-y-5 px-4 text-xs font-semibold text-[#45664A] sm:flex sm:flex-wrap sm:justify-center sm:gap-x-8 sm:gap-y-4 sm:px-8 sm:text-sm lg:gap-x-12">
 
-          <span className="flex items-center gap-2">
-            <Leaf size={16} className="text-[#6B9F45]" />
+          <span className="flex items-center justify-center gap-2 whitespace-nowrap">
+            <Leaf size={17} className="shrink-0 text-[#6B9F45]" />
             100% Natural
           </span>
 
-          <span className="hidden text-[#B6C6A9] sm:inline">•</span>
-
-          <span className="flex items-center gap-2">
-            <Flame size={16} className="text-[#D89B35]" />
+          <span className="flex items-center justify-center gap-2 whitespace-nowrap">
+            <Flame size={17} className="shrink-0 text-[#D89B35]" />
             Baked, Not Fried
           </span>
 
-          <span className="hidden text-[#B6C6A9] sm:inline">•</span>
-
-          <span className="flex items-center gap-2">
-            <Wheat size={16} className="text-[#6B9F45]" />
+          <span className="flex items-center justify-center gap-2 whitespace-nowrap">
+            <Wheat size={17} className="shrink-0 text-[#6B9F45]" />
             High in Protein
           </span>
 
-          <span className="hidden text-[#B6C6A9] sm:inline">•</span>
-
-          <span className="flex items-center gap-2">
-            <ShieldCheck size={16} className="text-[#6B9F45]" />
+          <span className="flex items-center justify-center gap-2 whitespace-nowrap">
+            <ShieldCheck size={17} className="shrink-0 text-[#6B9F45]" />
             Quality Assured
           </span>
-
         </div>
       </div>
 

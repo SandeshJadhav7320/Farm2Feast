@@ -1,13 +1,11 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import {
   ShoppingCart,
   Star,
   ArrowRight,
   Leaf,
-  Pause,
-  Play,
 } from "lucide-react";
 
 import {
@@ -44,10 +42,7 @@ function RatingStars({ rating }: { rating: number }) {
   );
 
   return (
-    <div
-      className="flex items-center gap-1.5"
-      aria-label={`${safeRating.toFixed(1)} out of 5 stars`}
-    >
+    <div className="flex items-center gap-1.5">
       <div className="flex gap-0.5">
         {Array.from({ length: 5 }).map((_, index) => (
           <Star
@@ -85,6 +80,7 @@ function ProductCard({
       {/* PRODUCT IMAGE */}
 
       <div className="relative aspect-[4/3] shrink-0 overflow-hidden bg-[#e9efdf]">
+
         {image ? (
           <img
             src={image}
@@ -100,11 +96,10 @@ function ProductCard({
 
         <div className="absolute inset-0 bg-gradient-to-t from-[#183b25]/35 to-transparent" />
 
-        {/* CATEGORY */}
-
         <span className="absolute right-3 top-3 rounded-full border border-white/60 bg-[#f8f5e9]/90 px-3 py-1.5 text-[10px] font-bold text-[#31583a] shadow-sm backdrop-blur-md">
           {product.category}
         </span>
+
       </div>
 
       {/* PRODUCT DETAILS */}
@@ -126,6 +121,7 @@ function ProductCard({
         {/* PRICE */}
 
         <div className="mt-auto flex items-center justify-between gap-2 border-t border-[#edf0e7] pt-4">
+
           <div>
             <p className="text-[10px] font-medium text-[#849080]">
               Premium Collection
@@ -139,7 +135,9 @@ function ProductCard({
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#315d3c] text-white shadow-md transition-all duration-300 group-hover:scale-110 group-hover:bg-[#244b30]">
             <ShoppingCart className="h-4 w-4" />
           </span>
+
         </div>
+
       </div>
     </article>
   );
@@ -150,10 +148,13 @@ function ProductCard({
 // ==========================================
 
 export default function Products() {
-  const [active, setActive] = useState("All");
+
+  const [active, setActive] = useState("all");
 
   const [products, setProducts] = useState<PremiumProduct[]>([]);
+
   const [loading, setLoading] = useState(true);
+
   const [error, setError] = useState("");
 
   const [paused, setPaused] = useState(false);
@@ -165,10 +166,13 @@ export default function Products() {
   // ========================================
 
   useEffect(() => {
+
     const controller = new AbortController();
 
     const fetchProducts = async () => {
+
       try {
+
         setLoading(true);
         setError("");
 
@@ -184,10 +188,18 @@ export default function Products() {
 
         const productList = Array.isArray(data)
           ? data
-          : data.content ?? [];
+          : Array.isArray(data.content)
+            ? data.content
+            : Array.isArray(data.products)
+              ? data.products
+              : Array.isArray(data.data)
+                ? data.data
+                : [];
 
         setProducts(productList);
+
       } catch (err) {
+
         if (
           err instanceof Error &&
           err.name === "AbortError"
@@ -200,77 +212,130 @@ export default function Products() {
             ? err.message
             : "Something went wrong."
         );
+
       } finally {
+
         if (!controller.signal.aborted) {
           setLoading(false);
         }
+
       }
     };
 
     void fetchProducts();
 
     return () => controller.abort();
+
   }, []);
 
   // ========================================
-  // CATEGORIES
+  // NORMALIZE CATEGORY NAMES
   // ========================================
 
-  const categories = [
-    "All",
-    ...Array.from(
-      new Set(
-        products
-          .map((product) => product.category)
-          .filter(Boolean)
-      )
-    ),
-  ];
+  const normalizeCategory = (category: string) =>
+    String(category || "").trim().toLowerCase();
+
+  // ========================================
+  // GET UNIQUE CATEGORIES
+  // ========================================
+
+  const categories = useMemo(() => {
+
+    const categoryMap = new Map<string, string>();
+
+    products.forEach((product) => {
+
+      const original = String(product.category || "").trim();
+
+      const normalized = normalizeCategory(original);
+
+      if (normalized && !categoryMap.has(normalized)) {
+        categoryMap.set(normalized, original);
+      }
+
+    });
+
+    return [
+      { key: "all", label: "All" },
+      ...Array.from(categoryMap.entries()).map(
+        ([key, label]) => ({
+          key,
+          label,
+        })
+      ),
+    ];
+
+  }, [products]);
 
   // ========================================
   // FILTER PRODUCTS
   // ========================================
 
-  const filtered =
-    active === "All"
-      ? products
-      : products.filter(
-          (product) => product.category === active
-        );
+  const filtered = useMemo(() => {
+
+    if (active === "all") {
+      return products;
+    }
+
+    return products.filter(
+      (product) =>
+        normalizeCategory(product.category) === active
+    );
+
+  }, [products, active]);
 
   // ========================================
-  // CIRCULAR CAROUSEL SETTINGS
+  // CAROUSEL SETTINGS
   // ========================================
 
   const total = filtered.length;
 
-  // Space cards around the circular ring.
-  const angle = total > 0 ? 360 / total : 0;
+  // Circular carousel only when more than 3 products.
 
-  // Increase radius as product count increases.
-  const radius = Math.max(250, total * 43);
+  const shouldUseCarousel = total > 3;
 
-  // Only rotate when there is more than one product.
-  const shouldRotate = total > 1 && !reduceMotion;
+  // Calculate circular spacing.
+
+ const angle = total > 0 ? 360 / total : 0;
+
+// Maintain consistent spacing between rotating cards
+const cardWidth = 250;
+const cardGap = 35;
+
+const radius =
+  total > 2
+    ? Math.max(
+        300,
+        (cardWidth + cardGap) /
+          (2 * Math.sin(Math.PI / total))
+      )
+    : 0;
+
+  // Pause animation when hovered.
+
+  const shouldAnimate =
+    shouldUseCarousel && !reduceMotion;
+
+  // ========================================
+  // RENDER
+  // ========================================
 
   return (
+
     <section
       id="products"
       className="hero-products relative isolate overflow-hidden py-20 text-[#24452e] sm:py-28"
     >
+
       {/* ================================== */}
       {/* BACKGROUND */}
       {/* ================================== */}
 
       <div className="pointer-events-none absolute inset-0 -z-30 bg-gradient-to-br from-[#F5F6E8] via-[#E8F1DB] to-[#D7E9C9]" />
 
-      {/* ANIMATED GLOWS */}
-
       <div className="products-glow products-glow-one" />
       <div className="products-glow products-glow-two" />
       <div className="products-glow products-glow-three" />
-
-      {/* WHITE RADIAL LIGHT */}
 
       <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_0%,rgba(255,255,255,0.85),transparent_65%)]" />
 
@@ -292,9 +357,10 @@ export default function Products() {
         <Leaf />
       </div>
 
-      {/* GOLDEN PARTICLES */}
+      {/* FLOATING PARTICLES */}
 
       {Array.from({ length: 18 }).map((_, index) => (
+
         <span
           key={index}
           className="products-particle"
@@ -305,6 +371,7 @@ export default function Products() {
             animationDuration: `${6 + (index % 5)}s`,
           }}
         />
+
       ))}
 
       {/* ================================== */}
@@ -322,23 +389,33 @@ export default function Products() {
           transition={{ duration: 0.7 }}
           className="mx-auto mb-10 max-w-3xl text-center sm:mb-14"
         >
+
           <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#cbdcbd] bg-white/70 px-5 py-2 text-xs font-bold uppercase tracking-[0.2em] text-[#52734f] shadow-sm">
+
             <Leaf className="h-4 w-4 text-[#bd8b32]" />
+
             Our Collection
+
           </span>
 
-          <h2 className="font-display text-3xl font-extrabold leading-tight text-[#24452e] sm:text-4xl lg:text-5xl">
-            Premium Makhana,
-            <span className="block bg-gradient-to-r from-[#527c4d] via-[#a47b32] to-[#527c4d] bg-clip-text text-transparent">
-              Crafted with Care
+          <h2 className="w-full text-center font-display text-[clamp(22px,3.5vw,48px)] font-extrabold leading-tight text-[#24452e]">
+
+            <span className="bg-gradient-to-r from-[#527c4d] via-[#a47b32] to-[#527c4d] bg-clip-text text-transparent">
+
+              Premium Makhana, Crafted with Care
+
             </span>
+
           </h2>
 
           <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-[#71806e] sm:text-base sm:leading-8">
+
             From classic roasted to exciting new flavours —
             discover thoughtfully prepared snacks inspired
             by the rich makhana heritage of Mithila.
+
           </p>
+
         </motion.div>
 
         {/* ================================== */}
@@ -346,13 +423,17 @@ export default function Products() {
         {/* ================================== */}
 
         {loading && (
+
           <div className="py-20 text-center">
+
             <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-[#dce5d3] border-t-[#315d3c]" />
 
             <p className="mt-4 text-sm text-[#71806e]">
               Loading our premium collection...
             </p>
+
           </div>
+
         )}
 
         {/* ================================== */}
@@ -360,7 +441,9 @@ export default function Products() {
         {/* ================================== */}
 
         {!loading && error && (
+
           <div className="rounded-3xl border border-red-200 bg-white/80 px-6 py-12 text-center">
+
             <p className="font-semibold text-red-700">
               {error}
             </p>
@@ -372,7 +455,9 @@ export default function Products() {
             >
               Try Again
             </button>
+
           </div>
+
         )}
 
         {/* ================================== */}
@@ -380,18 +465,26 @@ export default function Products() {
         {/* ================================== */}
 
         {!loading && !error && (
+
           <>
+
             {/* CATEGORY FILTERS */}
 
-            <div className="mb-8 flex flex-wrap justify-center gap-2.5">
+            <div className="mb-10 flex flex-wrap justify-center gap-2.5">
+
               {categories.map((category) => {
-                const isActive = active === category;
+
+                const isActive = active === category.key;
 
                 return (
+
                   <button
-                    key={category}
+                    key={category.key}
                     type="button"
-                    onClick={() => setActive(category)}
+                    onClick={() => {
+                      setActive(category.key);
+                      setPaused(false);
+                    }}
                     aria-pressed={isActive}
                     className={`rounded-full border px-5 py-2.5 text-sm font-semibold transition-all duration-300 sm:px-7 ${
                       isActive
@@ -399,162 +492,186 @@ export default function Products() {
                         : "border-[#d5e0ce] bg-white/75 text-[#587052] hover:border-[#8eaa7d] hover:bg-[#e7efdf]"
                     }`}
                   >
-                    {category}
+                    {category.label}
                   </button>
+
                 );
+
               })}
-            </div>
 
-            {/* PRODUCT COUNT */}
-
-            <div className="mb-2 flex items-center justify-between">
-              <p className="text-sm font-medium text-[#71806e]">
-                Showing{" "}
-                <span className="font-bold text-[#315d3c]">
-                  {filtered.length}
-                </span>{" "}
-                products
-              </p>
-
-              {total > 1 && !reduceMotion && (
-                <button
-                  type="button"
-                  onClick={() => setPaused((value) => !value)}
-                  className="inline-flex items-center gap-2 rounded-full border border-[#cbdcbd] bg-white/75 px-3 py-2 text-xs font-semibold text-[#52734f] transition-colors hover:bg-white"
-                >
-                  {paused ? (
-                    <>
-                      <Play className="h-3.5 w-3.5" />
-                      Resume
-                    </>
-                  ) : (
-                    <>
-                      <Pause className="h-3.5 w-3.5" />
-                      Pause
-                    </>
-                  )}
-                </button>
-              )}
             </div>
 
             {/* ================================== */}
-            {/* 3D CIRCULAR ROTATING CAROUSEL */}
+            {/* PRODUCT DISPLAY */}
             {/* ================================== */}
 
             {total > 0 ? (
-              <div
-                className="relative mx-auto mt-4 w-full max-w-6xl"
-                onMouseEnter={() => setPaused(true)}
-                onMouseLeave={() => setPaused(false)}
-                onFocusCapture={() => setPaused(true)}
-                onBlurCapture={(event) => {
-                  if (
-                    !event.currentTarget.contains(event.relatedTarget)
-                  ) {
-                    setPaused(false);
-                  }
-                }}
-              >
-                {/* PERSPECTIVE STAGE */}
 
-                <div className="products-stage relative flex h-[420px] items-center justify-center sm:h-[500px] lg:h-[560px]">
+              <>
 
-                  {/* CENTER DECORATION */}
+                {/* ================================== */}
+                {/* 1 TO 3 PRODUCTS - NORMAL GRID */}
+                {/* ================================== */}
 
-                  <div className="pointer-events-none absolute left-1/2 top-1/2 flex h-28 w-28 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#c7d8bb]/70 bg-white/30 shadow-[0_0_80px_rgba(112,160,77,0.16)] backdrop-blur-sm sm:h-40 sm:w-40">
-                    <div className="flex h-20 w-20 items-center justify-center rounded-full border border-[#d8c28b]/70 bg-gradient-to-br from-[#f8f5e9] to-[#dce9d2] sm:h-28 sm:w-28">
-                      <Leaf className="h-10 w-10 text-[#63865a] sm:h-14 sm:w-14" />
-                    </div>
-                  </div>
-
-                  {/* ROTATING RING */}
+                {!shouldUseCarousel && (
 
                   <motion.div
-                    key={`${active}-${total}`}
-                    className="products-ring absolute left-1/2 top-1/2"
-                    style={{
-                      transformStyle: "preserve-3d",
-                      transform: "translate(-50%, -50%)",
-                    }}
-                    animate={
-                      shouldRotate
-                        ? {
-                            rotateY: 360,
-                          }
-                        : {
-                            rotateY: 0,
-                          }
-                    }
-                    transition={
-                      shouldRotate
-                        ? {
-                            duration: 40,
-                            ease: "linear",
-                            repeat: Infinity,
-                            repeatType: "loop",
-                          }
-                        : {
-                            duration: 0.5,
-                          }
-                    }
-                    onHoverStart={() => setPaused(true)}
-                    onHoverEnd={() => setPaused(false)}
-                    animate-on-hover={undefined}
+                    key={active}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5 }}
+                    className="mx-auto grid max-w-4xl grid-cols-1 justify-items-center gap-7 sm:grid-cols-2 lg:grid-cols-3"
                   >
-                    {filtered.map((product, index) => {
-                      const cardAngle = angle * index;
 
-                      return (
-                        <div
-                          key={product.id}
-                          className="products-ring-card absolute left-1/2 top-1/2"
-                          style={{
-                            transform: `translate(-50%, -50%) rotateY(${cardAngle}deg) translateZ(${radius}px)`,
-                            transformStyle: "preserve-3d",
-                            backfaceVisibility: "hidden",
-                          }}
-                        >
-                          <ProductCard product={product} />
-                        </div>
-                      );
-                    })}
+                    {filtered.map((product) => (
+
+                      <ProductCard
+                        key={product.id}
+                        product={product}
+                      />
+
+                    ))}
+
                   </motion.div>
-                </div>
 
-                {/* CAROUSEL INSTRUCTIONS */}
+                )}
 
-                <div className="mt-2 text-center">
-                  <p className="inline-flex items-center gap-2 rounded-full border border-[#d4dfcb] bg-white/60 px-5 py-2 text-xs font-medium text-[#71806e] backdrop-blur-sm">
-                    <span className="h-2 w-2 animate-pulse rounded-full bg-[#7a9b63]" />
-                    {reduceMotion
-                      ? "Browse our premium collection"
-                      : paused
-                        ? "Carousel paused — move away to resume"
-                        : "Discover our collection as it rotates"}
-                  </p>
-                </div>
-              </div>
+                {/* ================================== */}
+                {/* MORE THAN 3 - CIRCULAR CAROUSEL */}
+                {/* ================================== */}
+
+                {shouldUseCarousel && (
+
+                  <div
+                    key={active}
+                    className="relative mx-auto mt-4 w-full max-w-6xl"
+                    onMouseEnter={() => setPaused(true)}
+                    onMouseLeave={() => setPaused(false)}
+                    onFocusCapture={() => setPaused(true)}
+                    onBlurCapture={(event) => {
+                      if (
+                        !event.currentTarget.contains(
+                          event.relatedTarget as Node | null
+                        )
+                      ) {
+                        setPaused(false);
+                      }
+                    }}
+                  >
+
+                    {/* 3D STAGE */}
+
+                    <div className="products-stage relative flex h-[430px] items-center justify-center sm:h-[510px] lg:h-[570px]">
+
+                      {/* CENTER DECORATION */}
+
+                      <div className="pointer-events-none absolute left-1/2 top-1/2 flex h-28 w-28 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#c7d8bb]/70 bg-white/30 shadow-[0_0_80px_rgba(112,160,77,0.16)] backdrop-blur-sm sm:h-40 sm:w-40">
+
+                        <div className="flex h-20 w-20 items-center justify-center rounded-full border border-[#d8c28b]/70 bg-gradient-to-br from-[#f8f5e9] to-[#dce9d2] sm:h-28 sm:w-28">
+
+                          <Leaf className="h-10 w-10 text-[#63865a] sm:h-14 sm:w-14" />
+
+                        </div>
+
+                      </div>
+
+                      {/* ROTATING RING */}
+
+                      <div
+                        className="products-ring absolute left-1/2 top-1/2"
+                        style={{
+                          transformStyle: "preserve-3d",
+                          transform: "translate(-50%, -50%)",
+                          animation: shouldAnimate
+                            ? "productsRingRotate 40s linear infinite"
+                            : "none",
+                          animationPlayState: "running"
+                        }}
+                      >
+
+                        {filtered.map((product, index) => {
+
+                          const cardAngle = angle * index;
+
+                          return (
+
+                            <div
+                              key={product.id}
+                              className="products-ring-card absolute left-1/2 top-1/2"
+                              style={{
+                                transform: `translate(-50%, -50%) rotateY(${cardAngle}deg) translateZ(${radius}px)`,
+                                transformStyle: "preserve-3d",
+                                backfaceVisibility: "hidden",
+                              }}
+                            >
+
+                              <ProductCard
+                                product={product}
+                              />
+
+                            </div>
+
+                          );
+
+                        })}
+
+                      </div>
+
+                    </div>
+
+                    {/* CAROUSEL INSTRUCTIONS */}
+
+                    <div className="mt-2 text-center">
+
+                      <p className="inline-flex items-center gap-2 rounded-full border border-[#d4dfcb] bg-white/60 px-5 py-2 text-xs font-medium text-[#71806e] backdrop-blur-sm">
+
+                        <span className={`h-2 w-2 rounded-full bg-[#7a9b63] ${!paused && shouldAnimate ? "animate-pulse" : ""}`} />
+
+                        {reduceMotion
+                          ? "Browse our premium collection"
+                          : paused
+                            ? "Carousel paused — move away to resume"
+                            : "Discover our collection as it rotates"}
+
+                      </p>
+
+                    </div>
+
+                  </div>
+
+                )}
+
+              </>
+
             ) : (
+
               <div className="rounded-3xl border border-[#dce5d3] bg-white/70 px-6 py-16 text-center">
+
                 <Leaf className="mx-auto mb-4 h-10 w-10 text-[#78966c]" />
 
                 <p className="text-lg font-semibold text-[#315d3c]">
+
                   {products.length === 0
                     ? "Our premium collection is coming soon."
                     : "No products in this category yet."}
+
                 </p>
 
                 <button
                   type="button"
-                  onClick={() => setActive("All")}
+                  onClick={() => setActive("all")}
                   className="mt-4 text-sm font-semibold text-[#9a7027] underline underline-offset-4"
                 >
                   View all products
                 </button>
+
               </div>
+
             )}
 
-            {/* CTA */}
+            {/* ================================== */}
+            {/* CTA BUTTON */}
+            {/* ================================== */}
 
             <motion.div
               initial={reduceMotion ? false : { opacity: 0, y: 20 }}
@@ -563,26 +680,34 @@ export default function Products() {
               transition={{ duration: 0.6 }}
               className="mt-10 text-center sm:mt-14"
             >
+
               <a
                 href="#b2b"
                 className="group inline-flex items-center gap-3 rounded-full bg-gradient-to-r from-[#315d3c] to-[#47754b] px-7 py-4 text-sm font-bold text-white shadow-xl shadow-[#315d3c]/15 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-[#315d3c]/20 sm:px-9 sm:text-base"
               >
+
                 <Star className="h-4 w-4 fill-[#f0d28c] text-[#f0d28c]" />
 
                 Explore Our Collection
 
                 <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+
               </a>
+
             </motion.div>
+
           </>
+
         )}
+
       </div>
 
       {/* ================================== */}
-      {/* BACKGROUND CSS ANIMATIONS */}
+      {/* BACKGROUND ANIMATIONS */}
       {/* ================================== */}
 
       <style>{`
+
         .products-stage {
           perspective: 1200px;
           perspective-origin: 50% 50%;
@@ -609,6 +734,20 @@ export default function Products() {
             height: 390px;
           }
         }
+
+        /* CIRCULAR ROTATION */
+
+        @keyframes productsRingRotate {
+          from {
+            transform: translate(-50%, -50%) rotateY(0deg);
+          }
+
+          to {
+            transform: translate(-50%, -50%) rotateY(360deg);
+          }
+        }
+
+        /* BACKGROUND GLOWS */
 
         .products-glow {
           position: absolute;
@@ -644,6 +783,8 @@ export default function Products() {
           background: rgba(60, 125, 65, 0.15);
           animation-delay: 4s;
         }
+
+        /* BOTANICAL LEAVES */
 
         .products-leaf {
           position: absolute;
@@ -691,6 +832,8 @@ export default function Products() {
           animation: productsLeafFloat 10s ease-in-out infinite reverse;
         }
 
+        /* PARTICLES */
+
         .products-particle {
           position: absolute;
           z-index: -2;
@@ -703,6 +846,8 @@ export default function Products() {
           pointer-events: none;
           animation: productsParticleFloat 8s ease-in-out infinite;
         }
+
+        /* KEYFRAMES */
 
         @keyframes productsGlowMovement {
           0% {
@@ -740,7 +885,10 @@ export default function Products() {
           }
         }
 
+        /* MOBILE */
+
         @media (max-width: 640px) {
+
           .products-glow {
             filter: blur(65px);
           }
@@ -752,16 +900,29 @@ export default function Products() {
           .products-leaf-two {
             right: -20px;
           }
+
         }
 
+        /* REDUCED MOTION */
+
         @media (prefers-reduced-motion: reduce) {
+
           .products-glow,
           .products-leaf,
           .products-particle {
             animation: none !important;
           }
+
+          .products-ring {
+            animation: none !important;
+          }
+
         }
+
       `}</style>
+
     </section>
+
   );
+
 }
