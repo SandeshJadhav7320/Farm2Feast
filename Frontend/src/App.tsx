@@ -24,6 +24,7 @@ import Shop from "@/data/Shop";
 import MyOrders from "@/data/MyOrders";
 import Checkout from "@/data/Checkout";
 import ProductDetails from "./data/ProductDetails";
+import UserFeedback from "@/components/UserFeedback"; 
 
 
 // Admin pages
@@ -39,6 +40,7 @@ import AddPremiumMakhana from "@/admin/AddPremiumMakhana";
 import ManagePremiumMakhana from "@/admin/ManagePremiumMakhana";
 import AdminFeedback from "./admin/AdminFeedback";
 import WholesaleEnquiries from "./admin/WholesaleEnquiries";
+
 
 // Home page
 
@@ -65,6 +67,7 @@ function Home() {
         <Story />
         <Testimonials />
         <B2B />
+        {/* <UserFeedback/> */}
       </main>
 
       <Footer />
@@ -117,10 +120,10 @@ export default function App() {
         />
 
         <Route
-          path="/shop"
+          path="/cart"
           element={
             <PublicLayout>
-              <Shop />
+              <Cart />
             </PublicLayout>
           }
         />

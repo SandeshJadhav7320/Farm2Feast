@@ -319,27 +319,26 @@ export default function Story() {
 
             <div className="absolute inset-0 bg-gradient-to-t from-[#183b25]/85 via-[#183b25]/10 to-transparent" />
 
-            <motion.div
-              initial={reduceMotion ? false : { opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.4, duration: 0.7 }}
-              className="absolute bottom-5 left-5 right-5 z-10 text-white sm:bottom-7 sm:left-6"
-            >
-              <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/15 px-3 py-1.5 text-xs font-medium backdrop-blur-md">
-                <MapPin className="h-3.5 w-3.5 text-[#f0d28c]" />
-                Darbhanga, Bihar
-              </div>
+                       <motion.div
+                            initial={reduceMotion ? false : { opacity: 0, y: 20 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
+                            transition={{ delay: 0.4, duration: 0.7 }}
+                            className="absolute bottom-[12%] left-5 right-5 z-10 text-white sm:left-6"
+                          >
+                            <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/15 px-3 py-1.5 text-xs font-medium backdrop-blur-md">
+                              <MapPin className="h-3.5 w-3.5 text-[#f0d28c]" />
+                              Darbhanga, Bihar
+                            </div>
 
-              <p className="font-display text-2xl font-bold sm:text-3xl">
-                The Ponds of Kosi Simanchal Purnea
-              </p>
+                            <p className="font-display text-2xl font-bold sm:text-3xl">
+                              The Ponds of Kosi Simanchal Purnea
+                            </p>
 
-              <p className="mt-1.5 max-w-xs text-xs leading-5 text-white/80 sm:text-sm">
-                A heritage rooted in nature, tradition and generations of
-                farming.
-              </p>
-            </motion.div>
+                            <p className="mt-1.5 max-w-xs text-xs leading-5 text-white/80 sm:text-sm">
+                              A heritage rooted in nature, tradition and generations of farming.
+                            </p>
+                          </motion.div>
           </motion.div>
 
           {/* NEW FLOATING ANIMATED MAKHANA VIDEO */}

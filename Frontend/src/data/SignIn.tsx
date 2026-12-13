@@ -1,4 +1,3 @@
-
 import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
@@ -14,39 +13,24 @@ import {
 
 import { useState, type FormEvent } from "react";
 
-import {
-  motion,
-  useReducedMotion,
-} from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 
-const pondImage =
-  "https://images.pexels.com/photos/19224053/pexels-photo-19224053.jpeg?auto=compress&cs=tinysrgb&h=1200&w=1000";
-
-const particles = [
-  { left: "8%", top: "15%", delay: 0, duration: 8 },
-  { left: "18%", top: "75%", delay: 1, duration: 10 },
-  { left: "35%", top: "30%", delay: 2, duration: 9 },
-  { left: "52%", top: "85%", delay: 0.5, duration: 11 },
-  { left: "68%", top: "18%", delay: 1.5, duration: 8 },
-  { left: "82%", top: "60%", delay: 2.5, duration: 10 },
-  { left: "93%", top: "35%", delay: 1, duration: 9 },
-  { left: "42%", top: "55%", delay: 3, duration: 12 },
-];
+const VIDEO_PATH = "/videos/signin.mp4";
 
 const panelVariants = {
   hidden: {
     opacity: 0,
-    y: 35,
-    scale: 0.97,
+    y: 18,
+    scale: 0.99,
   },
   visible: {
     opacity: 1,
     y: 0,
     scale: 1,
     transition: {
-      duration: 0.8,
+      duration: 0.65,
       ease: "easeOut" as const,
-      staggerChildren: 0.12,
+      staggerChildren: 0.1,
     },
   },
 };
@@ -54,17 +38,26 @@ const panelVariants = {
 const itemVariants = {
   hidden: {
     opacity: 0,
-    y: 20,
+    y: 12,
   },
   visible: {
     opacity: 1,
     y: 0,
     transition: {
-      duration: 0.55,
+      duration: 0.45,
       ease: "easeOut" as const,
     },
   },
 };
+
+const floatingItems = [
+  { left: "8%", top: "15%", delay: 0, size: 9 },
+  { left: "20%", top: "78%", delay: 1, size: 7 },
+  { left: "40%", top: "12%", delay: 2, size: 8 },
+  { left: "65%", top: "85%", delay: 0.5, size: 10 },
+  { left: "85%", top: "20%", delay: 1.5, size: 7 },
+  { left: "92%", top: "65%", delay: 2.5, size: 9 },
+];
 
 export default function SignIn() {
   const navigate = useNavigate();
@@ -103,19 +96,15 @@ export default function SignIn() {
           },
           body: JSON.stringify({
             email: email.trim(),
-            password: password,
+            password,
           }),
         }
       );
 
       const data = await response.json();
 
-      console.log("Login response:", data);
-
       if (!response.ok) {
-        throw new Error(
-          data.message || "Invalid email or password."
-        );
+        throw new Error(data.message || "Invalid email or password.");
       }
 
       if (!data.token) {
@@ -130,10 +119,8 @@ export default function SignIn() {
         );
       }
 
-      // Store JWT token
       sessionStorage.setItem("token", data.token);
 
-      // Store user information
       const user = {
         id: data.id,
         name: data.name,
@@ -143,10 +130,6 @@ export default function SignIn() {
 
       sessionStorage.setItem("user", JSON.stringify(user));
 
-      console.log("JWT stored successfully.");
-      console.log("Logged in role:", data.role);
-
-      // Role-based redirect
       const role = String(data.role).toUpperCase();
 
       if (role === "ADMIN") {
@@ -154,6 +137,8 @@ export default function SignIn() {
       } else if (role === "USER") {
         navigate("/");
       } else {
+        sessionStorage.removeItem("token");
+        sessionStorage.removeItem("user");
         setError("Unknown user role.");
       }
     } catch (err) {
@@ -170,170 +155,124 @@ export default function SignIn() {
   };
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#030906] text-white">
+    <main className="relative min-h-screen overflow-hidden bg-[#f7f5eb] text-[#24382b]">
 
-      {/* ==========================================
-          ANIMATED BACKGROUND
-      ========================================== */}
+      {/* ANIMATED BACKGROUND */}
 
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-[#fffdf5] via-[#f1f5e9] to-[#e9efdc]" />
 
-        {/* Base gradient */}
-        <div className="absolute inset-0 bg-gradient-to-br from-[#06170e] via-[#030906] to-[#101509]" />
-
-        {/* Emerald floating glow */}
         <motion.div
           animate={
             shouldReduceMotion
               ? {}
               : {
-                  x: [0, 100, -40, 0],
-                  y: [0, 70, -50, 0],
-                  scale: [1, 1.2, 0.9, 1],
+                  x: [0, 70, -30, 0],
+                  y: [0, 40, -30, 0],
+                  scale: [1, 1.15, 0.9, 1],
                 }
           }
           transition={{
-            duration: 20,
+            duration: 22,
             repeat: Infinity,
             ease: "easeInOut",
           }}
-          className="absolute -left-40 -top-40 h-[550px] w-[550px] rounded-full bg-emerald-500/15 blur-[130px]"
+          className="absolute -left-40 -top-40 h-[450px] w-[450px] rounded-full bg-emerald-400/15 blur-[120px]"
         />
 
-        {/* Golden floating glow */}
         <motion.div
           animate={
             shouldReduceMotion
               ? {}
               : {
-                  x: [0, -90, 40, 0],
-                  y: [0, -60, 50, 0],
-                  scale: [1, 0.85, 1.15, 1],
+                  x: [0, -70, 30, 0],
+                  y: [0, -40, 30, 0],
+                  scale: [1, 1.15, 0.85, 1],
                 }
           }
           transition={{
-            duration: 24,
+            duration: 25,
             repeat: Infinity,
             ease: "easeInOut",
           }}
-          className="absolute -bottom-48 -right-32 h-[600px] w-[600px] rounded-full bg-amber-400/10 blur-[140px]"
+          className="absolute -bottom-40 -right-32 h-[500px] w-[500px] rounded-full bg-amber-300/20 blur-[130px]"
         />
 
-        {/* Center green glow */}
-        <motion.div
-          animate={
-            shouldReduceMotion
-              ? {}
-              : {
-                  opacity: [0.15, 0.35, 0.15],
-                  scale: [1, 1.25, 1],
-                }
-          }
-          transition={{
-            duration: 12,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-          className="absolute left-1/2 top-1/2 h-[400px] w-[400px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-green-400/10 blur-[120px]"
-        />
-
-        {/* Floating particles */}
-        {particles.map((particle, index) => (
+        {floatingItems.map((item, index) => (
           <motion.div
             key={index}
             animate={
               shouldReduceMotion
                 ? {}
                 : {
-                    y: [0, -35, 0],
-                    opacity: [0.15, 0.7, 0.15],
-                    scale: [0.7, 1.2, 0.7],
+                    y: [0, -25, 0],
+                    opacity: [0.2, 0.7, 0.2],
+                    rotate: [0, 180, 360],
                   }
             }
             transition={{
-              duration: particle.duration,
-              delay: particle.delay,
+              duration: 8 + index,
+              delay: item.delay,
               repeat: Infinity,
               ease: "easeInOut",
             }}
             style={{
-              left: particle.left,
-              top: particle.top,
+              left: item.left,
+              top: item.top,
+              width: item.size,
+              height: item.size,
             }}
-            className="absolute h-1.5 w-1.5 rounded-full bg-emerald-300 shadow-[0_0_15px_rgba(110,231,183,0.8)]"
+            className="absolute rounded-full bg-amber-500/40 shadow-[0_0_15px_rgba(217,160,50,0.3)]"
           />
         ))}
 
-        {/* Subtle grid texture */}
         <div
           className="absolute inset-0 opacity-[0.035]"
           style={{
             backgroundImage:
-              "linear-gradient(rgba(255,255,255,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.3) 1px, transparent 1px)",
-            backgroundSize: "55px 55px",
+              "radial-gradient(#385b35 1px, transparent 1px)",
+            backgroundSize: "25px 25px",
           }}
         />
-
-        {/* Moving light line */}
-        {!shouldReduceMotion && (
-          <motion.div
-            animate={{
-              x: ["-100%", "100%"],
-            }}
-            transition={{
-              duration: 12,
-              repeat: Infinity,
-              ease: "linear",
-            }}
-            className="absolute left-0 top-[25%] h-px w-1/2 bg-gradient-to-r from-transparent via-emerald-300/20 to-transparent"
-          />
-        )}
       </div>
 
-      {/* ==========================================
-          MAIN CONTENT
-      ========================================== */}
+      {/* MAIN CONTENT */}
 
-      <div className="relative mx-auto flex min-h-screen max-w-[1600px] items-center justify-center p-4 sm:p-8 lg:p-12">
+      <div className="relative mx-auto flex min-h-screen max-w-[1600px] items-center justify-center p-3 sm:p-5 lg:p-7">
 
         <motion.div
           initial={shouldReduceMotion ? false : "hidden"}
           animate="visible"
           variants={panelVariants}
-          className="grid w-full max-w-6xl overflow-hidden rounded-[2rem] border border-emerald-400/20 bg-[#07130d]/80 shadow-[0_30px_100px_rgba(0,0,0,0.65)] backdrop-blur-2xl lg:min-h-[720px] lg:grid-cols-2"
+          className="grid w-full max-w-6xl overflow-hidden rounded-[1.75rem] border border-white/80 bg-white/75 shadow-[0_25px_80px_rgba(43,69,39,0.16)] backdrop-blur-2xl lg:min-h-[590px] lg:grid-cols-[1.1fr_0.9fr]"
         >
 
-          {/* ==========================================
-              LEFT SIDE - IMAGE & BRANDING
-          ========================================== */}
+          {/* LEFT SIDE - VIDEO */}
 
-          <div className="relative hidden min-h-[720px] overflow-hidden lg:block">
+          <div className="relative flex min-h-[230px] overflow-hidden sm:min-h-[280px] lg:min-h-[590px]">
 
-            {/* Background image */}
-            <motion.img
-              initial={shouldReduceMotion ? false : { scale: 1.12 }}
-              animate={{ scale: 1 }}
-              transition={{
-                duration: shouldReduceMotion ? 0 : 2,
-                ease: "easeOut",
-              }}
-              src={pondImage}
-              alt="Beautiful natural pond in Mithila"
+            <video
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
               className="absolute inset-0 h-full w-full object-cover"
-            />
+            >
+              <source src={VIDEO_PATH} type="video/mp4" />
+              Your browser does not support video playback.
+            </video>
 
-            {/* Image overlays */}
-            <div className="absolute inset-0 bg-gradient-to-b from-[#030906]/75 via-[#030906]/40 to-[#030906]/95" />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#102c1c]/65 via-[#183c25]/30 to-[#102719]/90" />
 
-            <div className="absolute inset-0 bg-gradient-to-r from-emerald-950/40 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-emerald-950/30 to-transparent" />
 
-            {/* Animated image glow */}
             <motion.div
               animate={
                 shouldReduceMotion
                   ? {}
                   : {
-                      opacity: [0.15, 0.4, 0.15],
+                      opacity: [0.1, 0.3, 0.1],
                     }
               }
               transition={{
@@ -341,20 +280,17 @@ export default function SignIn() {
                 repeat: Infinity,
                 ease: "easeInOut",
               }}
-              className="absolute inset-0 bg-gradient-to-tr from-emerald-500/20 via-transparent to-amber-300/10"
+              className="absolute inset-0 bg-gradient-to-tr from-emerald-400/20 via-transparent to-amber-300/20"
             />
 
-            {/* Image content */}
-            <div className="relative z-10 flex h-full flex-col justify-between p-10 xl:p-14">
+            <div className="relative z-10 flex min-h-full w-full flex-col justify-between p-5 sm:p-7 lg:p-8 xl:p-10">
 
-              {/* Brand */}
+              {/* BRAND */}
+
               <motion.div variants={itemVariants}>
-                <Link
-                  to="/"
-                  className="group inline-flex w-fit items-center gap-3"
-                >
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-emerald-300/30 bg-emerald-400/10 text-emerald-300 backdrop-blur-xl transition-all duration-300 group-hover:rotate-6 group-hover:bg-emerald-400/20">
-                    <Leaf size={27} />
+                <Link to="/" className="group inline-flex items-center gap-3">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/30 bg-white/15 text-emerald-200 backdrop-blur-xl transition-all duration-300 group-hover:rotate-6 group-hover:bg-white/25">
+                    <Leaf size={25} />
                   </div>
 
                   <div>
@@ -362,73 +298,69 @@ export default function SignIn() {
                       Farm<span className="text-amber-400">2</span>Feast
                     </h2>
 
-                    <p className="text-[10px] uppercase tracking-[0.3em] text-emerald-200/70">
+                    <p className="text-[10px] uppercase tracking-[0.3em] text-emerald-100/80">
                       From Mithila, With Love
                     </p>
                   </div>
                 </Link>
               </motion.div>
 
-              {/* Main message */}
-              <motion.div
-                variants={itemVariants}
-                className="max-w-lg"
-              >
-                <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-emerald-300/20 bg-emerald-950/40 px-4 py-2 backdrop-blur-md">
+              {/* MAIN MESSAGE */}
+
+              <motion.div variants={itemVariants} className="my-5 max-w-lg">
+
+                <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-200/30 bg-emerald-950/35 px-3 py-1.5 backdrop-blur-md">
                   <Sparkles size={14} className="text-amber-400" />
 
-                  <span className="text-xs font-medium tracking-wider text-emerald-100">
+                  <span className="text-[11px] font-semibold tracking-wider text-emerald-50">
                     PURE. NATURAL. AUTHENTIC.
                   </span>
                 </div>
 
-                <h1 className="font-display text-5xl font-bold leading-[1.1] text-white xl:text-6xl">
-                  Welcome
+                <h1 className="font-display text-3xl font-bold leading-[1.12] text-white sm:text-4xl xl:text-5xl">
+                  Nature's Goodness,
                   <br />
-                  <span className="bg-gradient-to-r from-emerald-200 via-emerald-400 to-amber-300 bg-clip-text text-transparent">
-                    Back!
+                  <span className="bg-gradient-to-r from-emerald-200 via-lime-300 to-amber-300 bg-clip-text text-transparent">
+                    In Every Bite.
                   </span>
                 </h1>
 
-                <p className="mt-6 max-w-sm text-lg leading-relaxed text-gray-200/80">
-                  Good Food. Good Mood.
-                  <br />
-                  Sign in to continue your healthy snacking journey.
+                <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/85 sm:text-base">
+                  Experience the crunch of premium makhana and the goodness
+                  of nature's finest dry fruits. Healthy snacking starts here.
                 </p>
 
-                {/* Brand values */}
-                <div className="mt-10 flex flex-wrap gap-3">
+                <div className="mt-6 flex flex-wrap gap-2">
 
-                  <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-black/20 px-4 py-3 backdrop-blur-md transition-all duration-300 hover:border-emerald-300/40 hover:bg-emerald-500/10">
-                    <Leaf size={17} className="text-emerald-400" />
-
-                    <span className="text-xs font-medium text-gray-200">
-                      Pure Ingredients
+                  <div className="flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3 py-2.5 backdrop-blur-md">
+                    <Leaf size={16} className="text-lime-300" />
+                    <span className="text-xs font-medium text-white">
+                      100% Natural
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-black/20 px-4 py-3 backdrop-blur-md transition-all duration-300 hover:border-amber-300/40 hover:bg-amber-500/10">
-                    <ShieldCheck size={17} className="text-amber-400" />
-
-                    <span className="text-xs font-medium text-gray-200">
-                      Quality First
+                  <div className="flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3 py-2.5 backdrop-blur-md">
+                    <ShieldCheck size={16} className="text-amber-300" />
+                    <span className="text-xs font-medium text-white">
+                      Premium Quality
                     </span>
                   </div>
 
                 </div>
               </motion.div>
 
-              {/* Bottom text */}
+              {/* BOTTOM */}
+
               <motion.div
                 variants={itemVariants}
-                className="flex items-center justify-between border-t border-white/15 pt-6"
+                className="flex items-center justify-between border-t border-white/20 pt-4"
               >
-                <p className="text-xs tracking-wide text-gray-300">
+                <p className="text-xs tracking-wide text-white/80">
                   A taste of Mithila in every bite.
                 </p>
 
-                <div className="flex items-center gap-2 text-xs text-emerald-300">
-                  <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.8)]" />
+                <div className="flex items-center gap-2 text-xs text-emerald-200">
+                  <span className="h-2 w-2 rounded-full bg-lime-400 shadow-[0_0_10px_rgba(163,230,53,0.8)]" />
                   Naturally Good
                 </div>
               </motion.div>
@@ -436,48 +368,50 @@ export default function SignIn() {
             </div>
           </div>
 
-          {/* ==========================================
-              RIGHT SIDE - SIGN IN FORM
-          ========================================== */}
+          {/* RIGHT SIDE - SIGN IN FORM */}
 
-          <div className="relative flex items-center justify-center px-5 py-10 sm:px-10 lg:px-12 xl:px-16">
+          <div className="relative flex items-center justify-center px-5 py-6 sm:px-8 sm:py-8 lg:px-9 lg:py-6">
 
-            {/* Mobile background glow */}
-            <div className="pointer-events-none absolute right-0 top-0 h-64 w-64 rounded-full bg-emerald-500/10 blur-[100px] lg:hidden" />
+            <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-emerald-400/10 blur-[100px]" />
+
+            <div className="pointer-events-none absolute -bottom-20 -left-20 h-56 w-56 rounded-full bg-amber-300/15 blur-[100px]" />
 
             <motion.div
               variants={itemVariants}
-              className="relative w-full max-w-md"
+              className="relative w-full max-w-sm"
             >
 
-              {/* Back to Home */}
+              {/* BACK TO HOME */}
+
               <Link
                 to="/"
-                className="mb-10 inline-flex items-center gap-2 text-sm text-gray-400 transition-colors hover:text-emerald-300"
+                className="mb-5 inline-flex items-center gap-2 text-sm font-medium text-[#788675] transition-colors hover:text-emerald-700"
               >
-                <ArrowLeft size={17} />
+                <ArrowLeft size={16} />
                 Back to Home
               </Link>
 
-              {/* Mobile brand */}
-              <div className="mb-9 flex items-center gap-3 lg:hidden">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400">
-                  <Leaf size={24} />
+              {/* MOBILE BRAND */}
+
+              <div className="mb-5 flex items-center gap-3 lg:hidden">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+                  <Leaf size={22} />
                 </div>
 
                 <div>
-                  <h2 className="font-display text-xl font-bold text-white">
-                    Farm<span className="text-amber-400">2</span>Feast
+                  <h2 className="font-display text-xl font-bold text-[#24452e]">
+                    Farm<span className="text-amber-600">2</span>Feast
                   </h2>
 
-                  <p className="text-[10px] uppercase tracking-[0.25em] text-gray-500">
+                  <p className="text-[10px] uppercase tracking-[0.25em] text-[#87947e]">
                     From Mithila, With Love
                   </p>
                 </div>
               </div>
 
-              {/* Header */}
-              <div className="mb-8 text-center">
+              {/* HEADER */}
+
+              <div className="mb-5 text-center">
 
                 <motion.div
                   whileHover={
@@ -488,57 +422,56 @@ export default function SignIn() {
                           scale: 1.08,
                         }
                   }
-                  className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-emerald-400/20 bg-gradient-to-br from-emerald-500/20 to-emerald-950/40 text-emerald-300 shadow-lg shadow-emerald-950/30"
+                  className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-emerald-200 bg-gradient-to-br from-emerald-100 to-lime-50 text-emerald-700 shadow-lg shadow-emerald-900/10"
                 >
-                  <Lock size={28} />
+                  <Lock size={24} />
                 </motion.div>
 
-                <span className="text-xs font-semibold uppercase tracking-[0.25em] text-emerald-400">
+                <span className="text-[11px] font-bold uppercase tracking-[0.25em] text-emerald-700">
                   Your Account
                 </span>
 
-                <h2 className="mt-2 font-display text-4xl font-bold text-white">
+                <h2 className="mt-1 font-display text-3xl font-bold text-[#253d2c]">
                   Welcome Back
                 </h2>
 
-                <p className="mt-3 text-sm text-gray-400">
+                <p className="mt-2 text-sm text-[#899487]">
                   Sign in to your Farm2Feast account
                 </p>
+
               </div>
 
-              {/* Error Message */}
+              {/* ERROR */}
+
               {error && (
                 <motion.div
-                  initial={{ opacity: 0, y: -10 }}
+                  initial={{ opacity: 0, y: -8 }}
                   animate={{ opacity: 1, y: 0 }}
                   role="alert"
-                  className="mb-6 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3"
+                  className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5"
                 >
-                  <p className="text-sm text-red-300">
-                    {error}
-                  </p>
+                  <p className="text-sm text-red-600">{error}</p>
                 </motion.div>
               )}
 
-              {/* Form */}
-              <form
-                onSubmit={handleSubmit}
-                className="space-y-5"
-              >
+              {/* LOGIN FORM */}
 
-                {/* Email */}
+              <form onSubmit={handleSubmit} className="space-y-3.5">
+
+                {/* EMAIL */}
+
                 <div>
                   <label
                     htmlFor="email"
-                    className="mb-2 block text-sm font-medium text-gray-300"
+                    className="mb-1.5 block text-sm font-semibold text-[#465647]"
                   >
                     Email Address
                   </label>
 
                   <div className="group relative">
                     <Mail
-                      size={19}
-                      className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 transition-colors group-focus-within:text-emerald-400"
+                      size={18}
+                      className="absolute left-4 top-1/2 -translate-y-1/2 text-[#9aa796] transition-colors group-focus-within:text-emerald-600"
                     />
 
                     <input
@@ -549,24 +482,26 @@ export default function SignIn() {
                       placeholder="Enter your email"
                       autoComplete="email"
                       disabled={loading}
-                      className="w-full rounded-xl border border-white/10 bg-white/[0.04] py-4 pl-12 pr-4 text-sm text-white outline-none transition-all duration-300 placeholder:text-gray-600 hover:border-emerald-500/30 focus:border-emerald-400/60 focus:bg-emerald-500/[0.04] focus:ring-4 focus:ring-emerald-500/10 disabled:opacity-60"
+                      required
+                      className="w-full rounded-xl border border-[#dfe7d9] bg-white/80 py-3 pl-11 pr-4 text-sm text-[#304333] outline-none transition-all duration-300 placeholder:text-[#a6b0a2] hover:border-emerald-300 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10 disabled:opacity-60"
                     />
                   </div>
                 </div>
 
-                {/* Password */}
+                {/* PASSWORD */}
+
                 <div>
                   <label
                     htmlFor="password"
-                    className="mb-2 block text-sm font-medium text-gray-300"
+                    className="mb-1.5 block text-sm font-semibold text-[#465647]"
                   >
                     Password
                   </label>
 
                   <div className="group relative">
                     <Lock
-                      size={19}
-                      className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 transition-colors group-focus-within:text-emerald-400"
+                      size={18}
+                      className="absolute left-4 top-1/2 -translate-y-1/2 text-[#9aa796] transition-colors group-focus-within:text-emerald-600"
                     />
 
                     <input
@@ -577,38 +512,41 @@ export default function SignIn() {
                       placeholder="Enter your password"
                       autoComplete="current-password"
                       disabled={loading}
-                      className="w-full rounded-xl border border-white/10 bg-white/[0.04] py-4 pl-12 pr-12 text-sm text-white outline-none transition-all duration-300 placeholder:text-gray-600 hover:border-emerald-500/30 focus:border-emerald-400/60 focus:bg-emerald-500/[0.04] focus:ring-4 focus:ring-emerald-500/10 disabled:opacity-60"
+                      required
+                      className="w-full rounded-xl border border-[#dfe7d9] bg-white/80 py-3 pl-11 pr-12 text-sm text-[#304333] outline-none transition-all duration-300 placeholder:text-[#a6b0a2] hover:border-emerald-300 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10 disabled:opacity-60"
                     />
 
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
                       disabled={loading}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 transition-colors hover:text-emerald-400 disabled:opacity-50"
+                      className="absolute right-4 top-1/2 -translate-y-1/2 text-[#9aa796] transition-colors hover:text-emerald-700 disabled:opacity-50"
                       aria-label={
                         showPassword ? "Hide password" : "Show password"
                       }
                     >
                       {showPassword ? (
-                        <EyeOff size={19} />
+                        <EyeOff size={18} />
                       ) : (
-                        <Eye size={19} />
+                        <Eye size={18} />
                       )}
                     </button>
                   </div>
                 </div>
 
-                {/* Forgot Password */}
+                {/* FORGOT PASSWORD */}
+
                 <div className="flex justify-end">
                   <button
                     type="button"
-                    className="text-sm font-medium text-emerald-400 transition-colors hover:text-emerald-300"
+                    className="text-xs font-semibold text-emerald-700 transition-colors hover:text-emerald-900"
                   >
                     Forgot password?
                   </button>
                 </div>
 
-                {/* Submit Button */}
+                {/* SUBMIT BUTTON */}
+
                 <motion.button
                   type="submit"
                   disabled={loading}
@@ -627,10 +565,8 @@ export default function SignIn() {
                           scale: 0.98,
                         }
                   }
-                  className="group relative flex w-full items-center justify-center gap-3 overflow-hidden rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-500 py-4 font-semibold text-white shadow-lg shadow-emerald-950/40 transition-all duration-300 hover:from-emerald-500 hover:to-emerald-400 hover:shadow-xl hover:shadow-emerald-900/40 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="group relative flex w-full items-center justify-center gap-3 overflow-hidden rounded-xl bg-gradient-to-r from-[#247443] via-[#26834b] to-[#348b4d] py-3 font-semibold text-white shadow-lg shadow-emerald-900/20 transition-all duration-300 hover:shadow-xl hover:shadow-emerald-900/30 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-
-                  {/* Button shine */}
                   <motion.span
                     animate={
                       shouldReduceMotion
@@ -645,7 +581,7 @@ export default function SignIn() {
                       repeatDelay: 2,
                       ease: "easeInOut",
                     }}
-                    className="absolute inset-y-0 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/20 to-transparent"
+                    className="absolute inset-y-0 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent"
                   />
 
                   <span className="relative z-10">
@@ -654,47 +590,49 @@ export default function SignIn() {
 
                   {!loading && (
                     <ArrowRight
-                      size={19}
+                      size={18}
                       className="relative z-10 transition-transform duration-300 group-hover:translate-x-1"
                     />
                   )}
                 </motion.button>
               </form>
 
-              {/* Divider */}
-              <div className="my-8 flex items-center gap-4">
-                <div className="h-px flex-1 bg-white/10" />
+              {/* DIVIDER */}
 
-                <span className="text-xs uppercase tracking-widest text-gray-600">
+              <div className="my-5 flex items-center gap-3">
+                <div className="h-px flex-1 bg-[#e0e7dc]" />
+
+                <span className="text-[10px] font-semibold uppercase tracking-widest text-[#a0aa9b]">
                   Secure Access
                 </span>
 
-                <div className="h-px flex-1 bg-white/10" />
+                <div className="h-px flex-1 bg-[#e0e7dc]" />
               </div>
 
-              {/* Sign Up */}
-              <div className="text-center">
-                <p className="text-sm text-gray-400">
-                  Don't have an account?{" "}
+              {/* SIGN UP */}
 
+              <div className="text-center">
+                <p className="text-sm text-[#859182]">
+                  Don't have an account?{" "}
                   <Link
                     to="/signup"
-                    className="font-semibold text-emerald-400 transition-colors hover:text-emerald-300"
+                    className="font-bold text-emerald-700 transition-colors hover:text-emerald-900"
                   >
                     Create Account
                   </Link>
                 </p>
               </div>
 
-              {/* Security note */}
-              <div className="mt-10 flex items-center justify-center gap-2 text-xs text-gray-600">
-                <ShieldCheck size={15} className="text-emerald-500" />
+              {/* SECURITY NOTE */}
 
+              <div className="mt-5 flex items-center justify-center gap-2 text-[11px] text-[#9aa596]">
+                <ShieldCheck size={15} className="text-emerald-600" />
                 Your account is protected with secure sign-in.
               </div>
 
             </motion.div>
           </div>
+
         </motion.div>
       </div>
     </main>

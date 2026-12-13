@@ -16,6 +16,9 @@ import org.springframework.web.server.ResponseStatusException;
 import com.example.backend.Cart.repository.CartItemRepository;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.example.backend.categories.entity.SubCategory;
+import com.example.backend.categories.repository.SubCategoryRepository;
+
 import java.util.List;
 
 @Service
@@ -24,24 +27,46 @@ public class ProductService {
     private final ProductRepository productRepository;
     private final CloudinaryService cloudinaryService;
     private final CartItemRepository cartItemRepository;
+    private final SubCategoryRepository subCategoryRepository;
 
     public ProductService(
             ProductRepository productRepository,
             CloudinaryService cloudinaryService,
-         CartItemRepository cartItemRepository) {
+         CartItemRepository cartItemRepository,
+        SubCategoryRepository subCategoryRepository) {
 
         this.productRepository = productRepository;
         this.cloudinaryService = cloudinaryService;
         this.cartItemRepository = cartItemRepository;
+        this.subCategoryRepository = subCategoryRepository;
     }
 
-    public ProductResponse createProduct(
-            ProductRequest request) {
+        public ProductResponse createProduct(ProductRequest request) {
 
-        String imageUrl =
-                cloudinaryService.uploadImage(
-                        request.getImage()
+        // Find the selected subcategory
+        SubCategory subCategory = subCategoryRepository
+                .findById(request.getSubCategoryId())
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.BAD_REQUEST,
+                                "Subcategory not found"
+                        )
                 );
+
+        // Check whether the subcategory belongs to the selected category
+        if (request.getCategoryId() != null &&
+                !subCategory.getCategory().getId()
+                        .equals(request.getCategoryId())) {
+
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Subcategory does not belong to this category"
+                );
+        }
+
+        String imageUrl = cloudinaryService.uploadImage(
+                request.getImage()
+        );
 
         Product product = new Product(
                 request.getName(),
@@ -52,11 +77,14 @@ public class ProductService {
                 imageUrl
         );
 
-        Product savedProduct =
-                productRepository.save(product);
+        // IMPORTANT: Assign the subcategory
+        product.setSubCategory(subCategory);
+
+        // Save product with its subcategory
+        Product savedProduct = productRepository.save(product);
 
         return mapToResponse(savedProduct);
-    }
+        }
 
     public ProductPageResponse getAllProducts(
             Long cursor,
@@ -153,6 +181,32 @@ public class ProductService {
         product.setQuantity(request.getQuantity());
         product.setCategory(request.getCategory());
 
+        // Get and assign the selected subcategory
+        if (request.getSubCategoryId() != null) {
+
+        SubCategory subCategory = subCategoryRepository
+                .findById(request.getSubCategoryId())
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.BAD_REQUEST,
+                                "Subcategory not found"
+                        )
+                );
+
+        // Check whether the subcategory belongs to the selected category
+        if (request.getCategoryId() != null &&
+                !subCategory.getCategory().getId()
+                        .equals(request.getCategoryId())) {
+
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Subcategory does not belong to this category"
+                );
+        }
+
+        product.setSubCategory(subCategory);
+        }
+
         if (request.getImage() != null &&
                 !request.getImage().isEmpty()) {
 
@@ -185,21 +239,26 @@ public class ProductService {
         productRepository.save(product);
         }
 
-    private ProductResponse mapToResponse(
-            Product product) {
+  private ProductResponse mapToResponse(Product product) {
 
-        return new ProductResponse(
-                product.getId(),
-                product.getName(),
-                product.getDescription(),
-                product.getPrice(),
-                product.getQuantity(),
-                product.getCategory(),
-                product.getImageUrl(),
-                product.getCreatedAt(),
-                product.getUpdatedAt()
-        );
-    }
+    return new ProductResponse(
+            product.getId(),
+            product.getName(),
+            product.getDescription(),
+            product.getPrice(),
+            product.getQuantity(),
+            product.getCategory(),
+            product.getImageUrl(),
+            product.getCreatedAt(),
+            product.getUpdatedAt(),
+            product.getSubCategory() != null
+                    ? product.getSubCategory().getName()
+                    : null,
+            product.getSubCategory() != null
+                    ? product.getSubCategory().getId()
+                    : null
+    );
+}
 
         public long getTotalProductCount() {
                 return productRepository.countByActiveTrue();

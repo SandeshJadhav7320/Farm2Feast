@@ -234,9 +234,17 @@ export default function AdminDashboard() {
       <div className="sticky top-0 z-40 flex items-center justify-between border-b border-gray-200 bg-white px-4 py-4 lg:hidden">
         <Link
           to="/"
-          className="text-2xl font-black tracking-tight text-green-900"
+          className="flex items-center gap-3 text-2xl font-black tracking-tight text-green-900"
         >
-          Farm<span className="text-orange-500">2</span>Feast
+          <img
+            src="/videos/symbol.png"
+            alt="Farm2Feast Logo"
+            className="h-11 w-11 rounded-full object-cover"
+          />
+
+          <span>
+            Narayan<span className="text-orange-500">Makhana</span>
+          </span>
         </Link>
 
         <button
@@ -261,39 +269,47 @@ export default function AdminDashboard() {
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        {/* Logo */}
-        <div className="border-b border-gray-200 px-6 py-6">
-          <Link
-            to="/"
-            className="text-2xl font-black tracking-tight text-green-900"
-          >
-            Farm<span className="text-orange-500">2</span>Feast
-          </Link>
+      {/* Logo */}
+      <div className="border-b border-gray-200 px-4 py-3">
+        <Link
+          to="/"
+          className="flex items-center gap-2"
+        >
+          <img
+            src="/videos/symbol.png"
+            alt="Farm2Feast Logo"
+            className="h-10 w-10 shrink-0 rounded-full object-cover"
+          />
 
-          <p className="mt-1 text-xs font-medium uppercase tracking-wider text-gray-500">
-            Admin Panel
-          </p>
-        </div>
+          <span className="text-xl font-black tracking-tight text-green-900">
+            Farm<span className="text-orange-500">2</span>Feast
+          </span>
+        </Link>
+
+        <p className="mt-1 pl-12 text-[10px] font-medium uppercase tracking-wider text-gray-500">
+          Admin Panel
+        </p>
+      </div>
 
         {/* Admin Profile */}
-        <div className="border-b border-gray-200 px-5 py-5">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-green-100 text-green-800">
-              <UserRound size={22} />
+        <div className="border-b border-gray-200 px-4 py-3">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-800">
+              <UserRound size={18} />
             </div>
 
             <div className="min-w-0">
-              <p className="truncate font-semibold text-gray-900">
+              <p className="truncate text-sm font-semibold text-gray-900">
                 {adminName}
               </p>
 
-              <p className="truncate text-sm text-gray-500">
+              <p className="truncate text-xs text-gray-500">
                 {adminEmail}
               </p>
             </div>
           </div>
 
-          <div className="mt-3 inline-flex rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
+          <div className="mt-2 inline-flex rounded-full bg-green-100 px-2.5 py-0.5 text-[10px] font-semibold text-green-800">
             ADMIN
           </div>
         </div>
@@ -382,17 +398,7 @@ export default function AdminDashboard() {
           />
 
 
-          <div className="my-5 border-t border-gray-200" />
-
-          {/* Visit Store */}
-          <Link
-            to="/"
-            onClick={() => setSidebarOpen(false)}
-            className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-100"
-          >
-            <Store size={19} />
-            <span>Visit Store</span>
-          </Link>
+          
         </nav>
 
         {/* Logout */}
@@ -410,22 +416,24 @@ export default function AdminDashboard() {
       {/* Main Content */}
       <main className="lg:ml-72">
         {/* Top Header */}
-        <header className="hidden border-b border-gray-200 bg-white px-8 py-5 lg:block">
+        <header className="hidden border-b border-gray-200 bg-white px-6 py-3 lg:block">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-500">Welcome back,</p>
+              <p className="text-xs text-gray-500">
+                Welcome back,
+              </p>
 
-              <h1 className="text-2xl font-bold text-gray-900">
+              <h1 className="text-xl font-bold text-gray-900">
                 {adminName}
               </h1>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
               <Link
                 to="/"
-                className="flex items-center gap-2 rounded-xl bg-green-800 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-900"
+                className="flex items-center gap-2 rounded-lg bg-green-800 px-3 py-2 text-xs font-semibold text-white transition hover:bg-green-900"
               >
-                <Store size={17} />
+                <Store size={15} />
                 View Store
               </Link>
             </div>
@@ -445,7 +453,7 @@ export default function AdminDashboard() {
             </h2>
 
             <p className="mt-2 text-gray-500">
-              Manage your Farm2Feast store from one place.
+              Manage your Narayan store from one place.
             </p>
           </div>
 

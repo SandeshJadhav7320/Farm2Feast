@@ -13,6 +13,8 @@ import {
   useReducedMotion,
 } from "framer-motion";
 
+import { Link, useNavigate } from "react-router-dom";
+
 // ==========================================
 // PRODUCT TYPE
 // ==========================================
@@ -42,12 +44,12 @@ function RatingStars({ rating }: { rating: number }) {
   );
 
   return (
-    <div className="flex items-center gap-1.5">
-      <div className="flex gap-0.5">
+    <div className="flex items-center gap-1">
+      <div className="flex gap-px">
         {Array.from({ length: 5 }).map((_, index) => (
           <Star
             key={index}
-            className={`h-4 w-4 ${
+            className={`h-3 w-3 ${
               index < Math.round(safeRating)
                 ? "fill-[#d6a53d] text-[#d6a53d]"
                 : "text-[#d5d9ce]"
@@ -56,7 +58,7 @@ function RatingStars({ rating }: { rating: number }) {
         ))}
       </div>
 
-      <span className="text-xs font-semibold text-[#bd8b32]">
+      <span className="text-[10px] font-semibold text-[#bd8b32]">
         {safeRating.toFixed(1)}
       </span>
     </div>
@@ -64,7 +66,7 @@ function RatingStars({ rating }: { rating: number }) {
 }
 
 // ==========================================
-// PRODUCT CARD
+// COMPACT PRODUCT CARD
 // ==========================================
 
 function ProductCard({
@@ -75,11 +77,13 @@ function ProductCard({
   const image = product.imageUrl || product.image;
 
   return (
-    <article className="group relative flex h-full w-[220px] flex-col overflow-hidden rounded-[26px] border border-[#dce5d3] bg-white shadow-[0_15px_40px_rgba(43,75,48,0.13)] transition-all duration-500 hover:shadow-[0_22px_55px_rgba(43,75,48,0.22)] sm:w-[250px]">
+    <article className="group relative flex h-[360px] w-[210px] flex-col overflow-hidden rounded-2xl border border-[#dce5d3] bg-white shadow-[0_10px_28px_rgba(43,75,48,0.12)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_36px_rgba(43,75,48,0.2)] sm:w-[230px]">
 
-      {/* PRODUCT IMAGE */}
+      {/* ================================== */}
+      {/* PRODUCT IMAGE - 70% */}
+      {/* ================================== */}
 
-      <div className="relative aspect-[4/3] shrink-0 overflow-hidden bg-[#e9efdf]">
+      <div className="relative h-[70%] min-h-0 shrink-0 overflow-hidden bg-[#e9efdf]">
 
         {image ? (
           <img
@@ -90,55 +94,68 @@ function ProductCard({
           />
         ) : (
           <div className="flex h-full items-center justify-center">
-            <Leaf className="h-14 w-14 text-[#829080]" />
+            <Leaf className="h-10 w-10 text-[#829080]" />
           </div>
         )}
 
-        <div className="absolute inset-0 bg-gradient-to-t from-[#183b25]/35 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#183b25]/30 to-transparent" />
 
-        <span className="absolute right-3 top-3 rounded-full border border-white/60 bg-[#f8f5e9]/90 px-3 py-1.5 text-[10px] font-bold text-[#31583a] shadow-sm backdrop-blur-md">
+        {/* CATEGORY */}
+
+        <span className="absolute right-2 top-2 max-w-[75%] truncate rounded-full border border-white/60 bg-[#f8f5e9]/90 px-2.5 py-1 text-[9px] font-bold text-[#31583a] shadow-sm backdrop-blur-md">
           {product.category}
         </span>
 
       </div>
 
-      {/* PRODUCT DETAILS */}
+      {/* ================================== */}
+      {/* PRODUCT INFORMATION - 30% */}
+      {/* ================================== */}
 
-      <div className="flex flex-1 flex-col p-4 sm:p-5">
+      <div className="flex h-[30%] min-h-0 flex-col justify-between px-3 py-2">
 
-        <div className="mb-2">
+        {/* NAME AND RATING */}
+
+        <div className="flex items-center justify-between gap-1.5">
+
+          <h3 className="min-w-0 flex-1 truncate font-display text-sm font-bold leading-tight text-[#24452e] transition-colors group-hover:text-[#9a7027]">
+            {product.name}
+          </h3>
+
           <RatingStars rating={product.rating} />
+
         </div>
 
-        <h3 className="line-clamp-1 font-display text-lg font-bold text-[#24452e] transition-colors group-hover:text-[#9a7027]">
-          {product.name}
-        </h3>
+        {/* DESCRIPTION */}
 
-        <p className="mt-2 line-clamp-2 min-h-[40px] text-xs leading-5 text-[#829080]">
+        <p className="line-clamp-1 text-[10px] leading-4 text-[#829080]">
           {product.description}
         </p>
 
-        {/* PRICE */}
+        {/* PRICE AND CART */}
 
-        <div className="mt-auto flex items-center justify-between gap-2 border-t border-[#edf0e7] pt-4">
+        <div className="flex items-center justify-between gap-2 border-t border-[#edf0e7] pt-1.5">
 
-          <div>
-            <p className="text-[10px] font-medium text-[#849080]">
-              Premium Collection
-            </p>
+          <div className="flex min-w-0 items-baseline gap-1.5">
 
-            <span className="font-display text-xl font-extrabold text-[#315d3c]">
+            <span className="font-display text-base font-extrabold leading-none text-[#315d3c]">
               ₹{Number(product.price).toLocaleString("en-IN")}
             </span>
+
+            <span className="truncate text-[9px] font-medium text-[#849080]">
+              Premium
+            </span>
+
           </div>
 
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#315d3c] text-white shadow-md transition-all duration-300 group-hover:scale-110 group-hover:bg-[#244b30]">
-            <ShoppingCart className="h-4 w-4" />
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#315d3c] text-white shadow-sm transition-all duration-300 group-hover:scale-110 group-hover:bg-[#244b30]">
+            <ShoppingCart className="h-3.5 w-3.5" />
           </span>
 
         </div>
 
       </div>
+
     </article>
   );
 }
@@ -146,7 +163,31 @@ function ProductCard({
 // ==========================================
 // MAIN PRODUCTS SECTION
 // ==========================================
+const headingVariants = {
+  hidden: {},
+  visible: {
+    transition: {
+      staggerChildren: 0.22,
+    },
+  },
+};
 
+const headingWordVariants = {
+  hidden: {
+    opacity: 0,
+    y: 25,
+    filter: "blur(6px)",
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+    filter: "blur(0px)",
+    transition: {
+      duration: 0.55,
+      ease: "easeOut" as const,
+    },
+  },
+};
 export default function Products() {
 
   const [active, setActive] = useState("all");
@@ -160,6 +201,8 @@ export default function Products() {
   const [paused, setPaused] = useState(false);
 
   const reduceMotion = useReducedMotion();
+
+  const navigate = useNavigate();
 
   // ========================================
   // FETCH PRODUCTS
@@ -290,28 +333,23 @@ export default function Products() {
 
   const total = filtered.length;
 
-  // Circular carousel only when more than 3 products.
-
   const shouldUseCarousel = total > 3;
 
-  // Calculate circular spacing.
+  const angle = total > 0 ? 360 / total : 0;
 
- const angle = total > 0 ? 360 / total : 0;
+  // Reduced card dimensions
 
-// Maintain consistent spacing between rotating cards
-const cardWidth = 250;
-const cardGap = 35;
+  const cardWidth = 230;
+  const cardGap = 25;
 
-const radius =
-  total > 2
-    ? Math.max(
-        300,
-        (cardWidth + cardGap) /
-          (2 * Math.sin(Math.PI / total))
-      )
-    : 0;
-
-  // Pause animation when hovered.
+  const radius =
+    total > 2
+      ? Math.max(
+          300,
+          (cardWidth + cardGap) /
+            (2 * Math.sin(Math.PI / total))
+        )
+      : 0;
 
   const shouldAnimate =
     shouldUseCarousel && !reduceMotion;
@@ -382,41 +420,48 @@ const radius =
 
         {/* HEADING */}
 
-        <motion.div
-          initial={reduceMotion ? false : { opacity: 0, y: 25 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.7 }}
-          className="mx-auto mb-10 max-w-3xl text-center sm:mb-14"
-        >
+        
+<motion.div
+  initial={reduceMotion ? false : { opacity: 0, y: 25 }}
+  whileInView={{ opacity: 1, y: 0 }}
+  viewport={{ once: true, amount: 0.3 }}
+  transition={{ duration: 0.7 }}
+  className="mx-auto mb-10 w-full min-w-0 max-w-3xl text-center sm:mb-14"
+>
+  <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#cbdcbd] bg-white/70 px-5 py-2 text-xs font-bold uppercase tracking-[0.2em] text-[#52734f] shadow-sm">
+    <Leaf className="h-4 w-4 text-[#bd8b32]" />
+    Our Collection
+  </span>
 
-          <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#cbdcbd] bg-white/70 px-5 py-2 text-xs font-bold uppercase tracking-[0.2em] text-[#52734f] shadow-sm">
+      
+    <motion.h2
+      variants={headingVariants}
+      initial={reduceMotion ? false : "hidden"}
+      whileInView="visible"
+      viewport={{ once: true, amount: 0.7 }}
+      className="w-full whitespace-nowrap text-center font-display text-[clamp(14px,3.5vw,48px)] font-extrabold leading-tight"
+    >
+      {["Premium", "Makhana,", "Crafted", "with", "Care"].map(
+        (word, index) => (
+          <motion.span
+            key={index}
+            variants={headingWordVariants}
+            className="mr-[0.22em] inline-block bg-gradient-to-r from-[#527c4d] via-[#a47b32] to-[#527c4d] bg-clip-text text-transparent last:mr-0"
+          >
+            {word}
+          </motion.span>
+        )
+      )}
+    </motion.h2>
 
-            <Leaf className="h-4 w-4 text-[#bd8b32]" />
 
-            Our Collection
+  <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-[#71806e] sm:text-base sm:leading-8">
+    From classic roasted to exciting new flavours —
+    discover thoughtfully prepared snacks inspired
+    by the rich makhana heritage of Mithila.
+  </p>
+</motion.div>
 
-          </span>
-
-          <h2 className="w-full text-center font-display text-[clamp(22px,3.5vw,48px)] font-extrabold leading-tight text-[#24452e]">
-
-            <span className="bg-gradient-to-r from-[#527c4d] via-[#a47b32] to-[#527c4d] bg-clip-text text-transparent">
-
-              Premium Makhana, Crafted with Care
-
-            </span>
-
-          </h2>
-
-          <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-[#71806e] sm:text-base sm:leading-8">
-
-            From classic roasted to exciting new flavours —
-            discover thoughtfully prepared snacks inspired
-            by the rich makhana heritage of Mithila.
-
-          </p>
-
-        </motion.div>
 
         {/* ================================== */}
         {/* LOADING */}
@@ -561,17 +606,17 @@ const radius =
 
                     {/* 3D STAGE */}
 
-                    <div className="products-stage relative flex h-[430px] items-center justify-center sm:h-[510px] lg:h-[570px]">
+                    <div className="products-stage relative flex h-[400px] items-center justify-center sm:h-[440px] lg:h-[480px]">
 
                       {/* CENTER DECORATION */}
+    
+                      <div className="pointer-events-none absolute left-1/2 top-1/2 flex h-48 w-48 -translate-x-1/2 -translate-y-1/2 items-center justify-center sm:h-64 sm:w-64">
 
-                      <div className="pointer-events-none absolute left-1/2 top-1/2 flex h-28 w-28 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#c7d8bb]/70 bg-white/30 shadow-[0_0_80px_rgba(112,160,77,0.16)] backdrop-blur-sm sm:h-40 sm:w-40">
-
-                        <div className="flex h-20 w-20 items-center justify-center rounded-full border border-[#d8c28b]/70 bg-gradient-to-br from-[#f8f5e9] to-[#dce9d2] sm:h-28 sm:w-28">
-
-                          <Leaf className="h-10 w-10 text-[#63865a] sm:h-14 sm:w-14" />
-
-                        </div>
+                        <img
+                          src="/videos/symbol.png"
+                          alt="Narayan Makhana symbol"
+                          className="h-full w-full rounded-full object-cover object-center drop-shadow-[0_8px_18px_rgba(49,93,60,0.18)]"
+                        />
 
                       </div>
 
@@ -585,7 +630,7 @@ const radius =
                           animation: shouldAnimate
                             ? "productsRingRotate 40s linear infinite"
                             : "none",
-                          animationPlayState: "running"
+                          animationPlayState: "running",
                         }}
                       >
 
@@ -619,23 +664,7 @@ const radius =
 
                     </div>
 
-                    {/* CAROUSEL INSTRUCTIONS */}
-
-                    <div className="mt-2 text-center">
-
-                      <p className="inline-flex items-center gap-2 rounded-full border border-[#d4dfcb] bg-white/60 px-5 py-2 text-xs font-medium text-[#71806e] backdrop-blur-sm">
-
-                        <span className={`h-2 w-2 rounded-full bg-[#7a9b63] ${!paused && shouldAnimate ? "animate-pulse" : ""}`} />
-
-                        {reduceMotion
-                          ? "Browse our premium collection"
-                          : paused
-                            ? "Carousel paused — move away to resume"
-                            : "Discover our collection as it rotates"}
-
-                      </p>
-
-                    </div>
+              
 
                   </div>
 
@@ -680,21 +709,18 @@ const radius =
               transition={{ duration: 0.6 }}
               className="mt-10 text-center sm:mt-14"
             >
-
-              <a
-                href="#b2b"
+              <Link
+                to="/shop"
                 className="group inline-flex items-center gap-3 rounded-full bg-gradient-to-r from-[#315d3c] to-[#47754b] px-7 py-4 text-sm font-bold text-white shadow-xl shadow-[#315d3c]/15 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-[#315d3c]/20 sm:px-9 sm:text-base"
               >
-
                 <Star className="h-4 w-4 fill-[#f0d28c] text-[#f0d28c]" />
 
                 Explore Our Collection
 
                 <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-
-              </a>
-
+              </Link>
             </motion.div>
+
 
           </>
 
@@ -721,17 +747,19 @@ const radius =
           transform-style: preserve-3d;
         }
 
+        /* UPDATED SMALLER CAROUSEL CARD */
+
         .products-ring-card {
-          width: 220px;
-          height: 350px;
+          width: 210px;
+          height: 360px;
           transform-style: preserve-3d;
           backface-visibility: hidden;
         }
 
         @media (min-width: 640px) {
           .products-ring-card {
-            width: 250px;
-            height: 390px;
+            width: 230px;
+            height: 360px;
           }
         }
 

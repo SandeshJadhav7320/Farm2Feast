@@ -370,30 +370,113 @@ export default function Hero() {
 
       {/* BOTTOM TRUST STRIP */}
 
-      <div className="relative z-20 border-y border-[#174D2B]/10 bg-transparent py-5">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 items-center justify-items-center gap-x-3 gap-y-5 px-4 text-xs font-semibold text-[#45664A] sm:flex sm:flex-wrap sm:justify-center sm:gap-x-8 sm:gap-y-4 sm:px-8 sm:text-sm lg:gap-x-12">
+      
+{/* BOTTOM TRUST STRIP - ONE BY ONE SCROLL REVEAL + UNIQUE HOVER COLORS */}
+<motion.div
+  initial="hidden"
+  whileInView="visible"
+  viewport={{ once: true, amount: 0.35 }}
+  variants={{
+    hidden: {},
+    visible: {
+      transition: {
+        staggerChildren: 0.3,
+      },
+    },
+  }}
+  className="relative z-20 border-y border-[#174D2B]/10 bg-transparent py-6"
+>
+  <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-7 px-6 sm:gap-8 lg:gap-10">
 
-          <span className="flex items-center justify-center gap-2 whitespace-nowrap">
-            <Leaf size={17} className="shrink-0 text-[#6B9F45]" />
-            100% Natural
-          </span>
+    {[
+      {
+        icon: Leaf,
+        label: "100% Natural",
+        color: "text-[#6B9F45]",
+        hoverBg: "hover:bg-[#6B9F45]",
+        hoverBorder: "hover:border-[#6B9F45]",
+        hoverShadow: "hover:shadow-[0_10px_25px_rgba(107,159,69,0.35)]",
+      },
+      {
+        icon: Flame,
+        label: "Baked, Not Fried",
+        color: "text-[#D89B35]",
+        hoverBg: "hover:bg-[#D89B35]",
+        hoverBorder: "hover:border-[#D89B35]",
+        hoverShadow: "hover:shadow-[0_10px_25px_rgba(216,155,53,0.35)]",
+      },
+      {
+        icon: Wheat,
+        label: "High in Protein",
+        color: "text-[#3B82A0]",
+        hoverBg: "hover:bg-[#3B82A0]",
+        hoverBorder: "hover:border-[#3B82A0]",
+        hoverShadow: "hover:shadow-[0_10px_25px_rgba(59,130,160,0.35)]",
+      },
+      {
+        icon: ShieldCheck,
+        label: "Quality Assured",
+        color: "text-[#9B6BC5]",
+        hoverBg: "hover:bg-[#9B6BC5]",
+        hoverBorder: "hover:border-[#9B6BC5]",
+        hoverShadow: "hover:shadow-[0_10px_25px_rgba(155,107,197,0.35)]",
+      },
+    ].map((item) => {
+      const Icon = item.icon;
 
-          <span className="flex items-center justify-center gap-2 whitespace-nowrap">
-            <Flame size={17} className="shrink-0 text-[#D89B35]" />
-            Baked, Not Fried
-          </span>
+      return (
+        <motion.div
+          key={item.label}
+          variants={{
+            hidden: {
+              opacity: 0,
+              y: 35,
+              scale: 0.9,
+            },
+            visible: {
+              opacity: 1,
+              y: 0,
+              scale: 1,
+              transition: {
+                duration: 0.6,
+                ease: "easeOut",
+              },
+            },
+          }}
+          whileHover={{
+            y: -5,
+            scale: 1.05,
+          }}
+          whileTap={{ scale: 0.96 }}
+          className={`
+            group inline-flex cursor-pointer items-center justify-center
+            gap-2.5 rounded-full border border-[#174D2B]/20
+            bg-white/85 px-5 py-3 text-xs font-bold text-[#174D2B]
+            shadow-[0_5px_18px_rgba(23,77,43,0.08)]
+            backdrop-blur-lg
+            transition-all duration-300
+            hover:text-white
+            ${item.hoverBg}
+            ${item.hoverBorder}
+            ${item.hoverShadow}
+            sm:px-6 sm:py-3.5 sm:text-sm
+          `}
+        >
+          <Icon
+            size={19}
+            className={`${item.color} transition-colors duration-300 group-hover:text-white`}
+          />
 
-          <span className="flex items-center justify-center gap-2 whitespace-nowrap">
-            <Wheat size={17} className="shrink-0 text-[#6B9F45]" />
-            High in Protein
+          <span className="whitespace-nowrap">
+            {item.label}
           </span>
+        </motion.div>
+      );
+    })}
 
-          <span className="flex items-center justify-center gap-2 whitespace-nowrap">
-            <ShieldCheck size={17} className="shrink-0 text-[#6B9F45]" />
-            Quality Assured
-          </span>
-        </div>
-      </div>
+  </div>
+</motion.div>
+
 
       {/* SCROLL INDICATOR */}
 

@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import type { MouseEvent } from "react";
 
@@ -176,25 +177,24 @@ export default function Navbar() {
             </a>
 
             <span className="h-4 w-px bg-[#174D2B]/15" />
-     
-              {isLoggedIn ? (
-                <button
-                  onClick={handleLogout}
-                  className="flex items-center gap-2 transition-colors hover:text-red-600"
-                >
-                  <LogOut className="h-3.5 w-3.5" />
-                  Logout
-                </button>
-              ) : (
-                <Link
-                  to="/signin"
-                  className="flex items-center gap-2 transition-colors hover:text-[#6B9F45]"
-                >
-                  <UserRound className="h-3.5 w-3.5" />
-                  Login / Sign Up
-                </Link>
-              )}
 
+            {isLoggedIn ? (
+              <button
+                onClick={handleLogout}
+                className="flex items-center gap-2 transition-colors hover:text-red-600"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                Logout
+              </button>
+            ) : (
+              <Link
+                to="/signin"
+                className="flex items-center gap-2 transition-colors hover:text-[#6B9F45]"
+              >
+                <UserRound className="h-3.5 w-3.5" />
+                Login / Sign Up
+              </Link>
+            )}
           </div>
         </div>
       </div>
@@ -214,7 +214,7 @@ export default function Navbar() {
             : "border-[#174D2B]/10 bg-gradient-to-r from-[#F5F6E8]/95 via-[#E8F1DB]/95 to-[#D7E9C9]/95 backdrop-blur-xl"
         }`}
       >
-        {/* Soft Hero-style light glow */}
+        {/* SOFT HERO-STYLE LIGHT GLOW */}
 
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="absolute -left-20 -top-28 h-64 w-64 rounded-full bg-[#8DBB6B]/20 blur-[75px]" />
@@ -223,37 +223,40 @@ export default function Navbar() {
         </div>
 
         <nav className="relative mx-auto flex h-[76px] max-w-7xl items-center justify-between px-5 sm:px-6 lg:h-[86px]">
+
           {/* LOGO */}
 
-          <Link
-            to="/"
-            onClick={() => setOpen(false)}
-            className="group flex shrink-0 items-center gap-3"
-          >
-            <motion.div
-              whileHover={{ rotate: -8, scale: 1.08 }}
-              transition={{ type: "spring", stiffness: 300 }}
-              className="relative flex h-11 w-11 items-center justify-center rounded-full border border-[#D5AC43]/70 bg-gradient-to-br from-[#F8E9B9] to-white shadow-[0_5px_15px_rgba(23,77,43,0.12)] sm:h-12 sm:w-12"
-            >
-              <span className="font-serif text-base font-extrabold text-[#174D2B] sm:text-lg">
-                F2F
-              </span>
+          
+{/* LOGO */}
 
-              <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#6B9F45]">
-                <Leaf className="h-2.5 w-2.5 text-white" />
-              </span>
-            </motion.div>
+<Link
+  to="/"
+  onClick={() => setOpen(false)}
+  className="group flex shrink-0 items-center gap-3"
+>
+  <motion.div
+    whileHover={{ rotate: -5, scale: 1.06 }}
+    transition={{ type: "spring", stiffness: 300 }}
+    className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full border-2 border-[#D5AC43]/70 bg-[#F8E9B9] shadow-[0_5px_15px_rgba(23,77,43,0.12)] sm:h-14 sm:w-14"
+  >
+    <img
+      src="/videos/symbol.png"
+      alt="Narayan Makhana logo"
+      className="h-full w-full rounded-full object-cover"
+    />
+  </motion.div>
 
-            <div className="leading-tight">
-              <span className="block font-serif text-lg font-bold tracking-tight text-[#174D2B] transition-colors group-hover:text-[#6B9F45] sm:text-xl">
-                Narayan Makhana
-              </span>
+  <div className="leading-tight">
+    <span className="block font-serif text-lg font-bold tracking-tight text-[#174D2B] transition-colors group-hover:text-[#6B9F45] sm:text-xl">
+      Narayan Makhana
+    </span>
 
-              <span className="mt-1 block text-[8px] font-semibold uppercase tracking-[0.23em] text-[#A17B27] sm:text-[9px]">
-                Premium Mithila Makhana
-              </span>
-            </div>
-          </Link>
+    <span className="mt-1 block text-[8px] font-semibold uppercase tracking-[0.23em] text-[#A17B27] sm:text-[9px]">
+      Premium Mithila Makhana
+    </span>
+  </div>
+</Link>
+
 
           {/* DESKTOP NAVIGATION */}
 
@@ -316,15 +319,14 @@ export default function Navbar() {
               </Link>
             )}
 
-              <Link
-                to="/shop"
-                className="group relative flex items-center gap-2 overflow-hidden rounded-full bg-[#174D2B] px-5 py-3 text-sm font-bold text-white shadow-[0_5px_15px_rgba(23,77,43,0.16)] transition-all duration-300 hover:-translate-y-1 hover:bg-[#27643A] hover:shadow-[0_8px_20px_rgba(23,77,43,0.22)]"
-              >
-                <ShoppingBag className="relative z-10 h-4 w-4" />
-                <span className="relative z-10">Shop Now</span>
-                <ArrowRight className="relative z-10 h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-              </Link>
-            
+            <Link
+              to="/shop"
+              className="group relative flex items-center gap-2 overflow-hidden rounded-full bg-[#174D2B] px-5 py-3 text-sm font-bold text-white shadow-[0_5px_15px_rgba(23,77,43,0.16)] transition-all duration-300 hover:-translate-y-1 hover:bg-[#27643A] hover:shadow-[0_8px_20px_rgba(23,77,43,0.22)]"
+            >
+              <ShoppingBag className="relative z-10 h-4 w-4" />
+              <span className="relative z-10">Shop Now</span>
+              <ArrowRight className="relative z-10 h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+            </Link>
           </div>
 
           {/* MOBILE CART + MENU */}
@@ -384,6 +386,7 @@ export default function Navbar() {
               className="relative overflow-hidden border-t border-[#174D2B]/10 bg-gradient-to-br from-[#F5F6E8] via-[#E8F1DB] to-[#D7E9C9] lg:hidden"
             >
               <div className="mx-auto max-w-7xl px-5 pb-6 pt-4 sm:px-6">
+
                 {/* MOBILE BRAND MESSAGE */}
 
                 <div className="mb-4 flex items-center gap-2 rounded-xl border border-white/70 bg-white/50 p-3 shadow-sm backdrop-blur-md">
@@ -444,24 +447,24 @@ export default function Navbar() {
 
                 {/* MOBILE LOGIN / LOGOUT */}
 
-                  {isLoggedIn ? (
-                    <button
-                      onClick={handleLogout}
-                      className="flex items-center gap-2 transition-colors hover:text-red-600"
-                    >
-                      <LogOut className="h-3.5 w-3.5" />
-                      Logout
-                    </button>
-                  ) : (
-                    <Link
-                      to="/signin"
-                      className="flex items-center gap-2 transition-colors hover:text-[#6B9F45]"
-                    >
-                      <UserRound className="h-3.5 w-3.5" />
-                      Login / Sign Up
-                    </Link>
-                  )}
-                
+                {isLoggedIn ? (
+                  <button
+                    onClick={handleLogout}
+                    className="mt-2 flex w-full items-center gap-2 rounded-xl px-4 py-3.5 text-sm font-semibold text-[#174D2B] transition-colors hover:bg-white/50 hover:text-red-600"
+                  >
+                    <LogOut className="h-4 w-4" />
+                    Logout
+                  </button>
+                ) : (
+                  <Link
+                    to="/signin"
+                    onClick={() => setOpen(false)}
+                    className="mt-2 flex items-center gap-2 rounded-xl px-4 py-3.5 text-sm font-semibold text-[#174D2B] transition-colors hover:bg-white/50 hover:text-[#6B9F45]"
+                  >
+                    <UserRound className="h-4 w-4" />
+                    Login / Sign Up
+                  </Link>
+                )}
 
                 {/* MOBILE SHOP BUTTON */}
 

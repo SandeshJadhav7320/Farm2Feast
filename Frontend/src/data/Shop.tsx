@@ -361,77 +361,103 @@ const Shop: React.FC = () => {
   }, [adminCategories, selectedCategoryId]);
 
   // Search, category filtering, subcategory filtering and sorting
-  const filteredProducts = useMemo(() => {
-    let result = [...products];
 
-    if (selectedCategoryId !== null) {
-      result = result.filter(
-        (product) =>
-          product.category.toLowerCase() ===
-          selectedCategoryName.toLowerCase()
-      );
-    }
+const filteredProducts = useMemo(() => {
+  let result = [...products];
 
-    if (selectedSubCategoryId !== null) {
-      const selectedSubCategory = subCategories.find(
-        (subcategory) => subcategory.id === selectedSubCategoryId
-      );
+  // 1. Filter by main category
+  if (selectedCategoryId !== null) {
+    result = result.filter(
+      (product) =>
+        product.category.trim().toLowerCase() ===
+        selectedCategoryName.trim().toLowerCase()
+    );
+  }
 
+  // 2. Filter by subcategory
+  if (selectedSubCategoryId !== null) {
+    const selectedSubCategory = subCategories.find(
+      (subcategory) =>
+        Number(subcategory.id) === Number(selectedSubCategoryId)
+    );
+
+    if (selectedSubCategory) {
       result = result.filter((product) => {
-        if (product.subCategoryId != null) {
-          return product.subCategoryId === selectedSubCategoryId;
+        const productSubCategoryId = product.subCategoryId;
+
+        // Match using subcategory ID
+        if (productSubCategoryId != null) {
+          return (
+            Number(productSubCategoryId) ===
+            Number(selectedSubCategoryId)
+          );
         }
 
+        // Fallback: match using subcategory name
         return (
-          !!selectedSubCategory &&
-          product.subCategory?.toLowerCase() ===
-            selectedSubCategory.name.toLowerCase()
+          product.subCategory?.trim().toLowerCase() ===
+          selectedSubCategory.name.trim().toLowerCase()
         );
       });
+    } else {
+      result = [];
     }
+  }
 
-    if (search.trim()) {
-      const query = search.trim().toLowerCase();
+  // 3. Search products
+  if (search.trim()) {
+    const query = search.trim().toLowerCase();
 
-      result = result.filter(
-        (product) =>
-          product.name.toLowerCase().includes(query) ||
-          product.description.toLowerCase().includes(query) ||
-          product.category.toLowerCase().includes(query) ||
-          (product.subCategory || "").toLowerCase().includes(query)
-      );
-    }
+    result = result.filter(
+      (product) =>
+        product.name.toLowerCase().includes(query) ||
+        product.description.toLowerCase().includes(query) ||
+        product.category.toLowerCase().includes(query) ||
+        (product.subCategory || "").toLowerCase().includes(query)
+    );
+  }
 
-    switch (sort) {
-      case "price-low":
-        result.sort((a, b) => a.price - b.price);
-        break;
-      case "price-high":
-        result.sort((a, b) => b.price - a.price);
-        break;
-      case "rating":
-        result.sort((a, b) => b.rating - a.rating);
-        break;
-      case "featured":
-      default:
-        result.sort((a, b) => {
-          const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
-          const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
-          return dateB - dateA || b.id - a.id;
-        });
-        break;
-    }
+  // 4. Sort products
+  switch (sort) {
+    case "price-low":
+      result.sort((a, b) => a.price - b.price);
+      break;
 
-    return result;
-  }, [
-    products,
-    selectedCategoryId,
-    selectedCategoryName,
-    selectedSubCategoryId,
-    subCategories,
-    search,
-    sort,
-  ]);
+    case "price-high":
+      result.sort((a, b) => b.price - a.price);
+      break;
+
+    case "rating":
+      result.sort((a, b) => b.rating - a.rating);
+      break;
+
+    case "featured":
+    default:
+      result.sort((a, b) => {
+        const dateA = a.createdAt
+          ? new Date(a.createdAt).getTime()
+          : 0;
+
+        const dateB = b.createdAt
+          ? new Date(b.createdAt).getTime()
+          : 0;
+
+        return dateB - dateA || b.id - a.id;
+      });
+      break;
+  }
+
+  return result;
+}, [
+  products,
+  selectedCategoryId,
+  selectedCategoryName,
+  selectedSubCategoryId,
+  subCategories,
+  search,
+  sort,
+]);
+
 
   // Submit search from the Shop search field.
   // Search across all products so active category filters don't block a match.

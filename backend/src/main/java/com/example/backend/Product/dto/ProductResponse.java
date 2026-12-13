@@ -14,8 +14,8 @@ public class ProductResponse {
     private String imageUrl;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
-    private Long subCategoryId;
     private String subCategory;
+    private Long subCategoryId;
 
     public ProductResponse(
             Long id,
@@ -26,7 +26,9 @@ public class ProductResponse {
             String category,
             String imageUrl,
             LocalDateTime createdAt,
-            LocalDateTime updatedAt) {
+            LocalDateTime updatedAt,
+            String subCategory,
+            Long subCategoryId) {
 
         this.id = id;
         this.name = name;
@@ -37,6 +39,8 @@ public class ProductResponse {
         this.imageUrl = imageUrl;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+        this.subCategory=subCategory;
+        this.subCategoryId=subCategoryId;
     }
 
     public Long getId() {

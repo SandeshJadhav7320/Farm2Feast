@@ -35,6 +35,9 @@ public class ProductRequest {
 
     private MultipartFile image;
 
+    
+    private Long categoryId;
+
     private Long subCategoryId;
 
     public ProductRequest() {}
@@ -94,4 +97,13 @@ public class ProductRequest {
     public void setSubCategoryId(Long subCategoryId) {
         this.subCategoryId = subCategoryId;
     }
+
+    public Long getCategoryId() {
+        return categoryId;
+    }
+
+    public void setCategoryId(Long categoryId) {
+        this.categoryId = categoryId;
+    }
+
 }
