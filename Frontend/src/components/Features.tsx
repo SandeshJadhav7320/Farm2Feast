@@ -15,7 +15,7 @@ const features = [
     icon: Flame,
     title: "Baked, Not Fried",
     description:
-      "Enjoy the naturally satisfying crunch of makhana without deep frying. Our carefully baked snacking approach keeps every bite light and delicious. A simple way to enjoy a crunchy treat during your everyday moments.",
+      "Enjoy the naturally satisfying crunch of makhana without deep frying. Our carefully baked snacking approach keeps every bite light and delicious.",
     color: "from-[#e5a04b] to-[#c87836]",
     glow: "rgba(229,160,75,0.35)",
     hoverGradient:
@@ -31,7 +31,7 @@ const features = [
     icon: Sparkles,
     title: "From the Land of Purnea, Bihar",
     description:
-      "Rooted in Purnea, Bihar, the heartland of makhana cultivation. Our brand celebrates the region's agricultural heritage and its connection to this special crop. Every pack represents our pride in bringing Bihar's makhana to more people.",
+      "Rooted in Purnea, Bihar, the heartland of makhana cultivation. Our brand celebrates the region's agricultural heritage and its connection to this special crop.",
     color: "from-[#d8ad58] to-[#bd8138]",
     glow: "rgba(216,173,88,0.35)",
     hoverGradient:
@@ -47,7 +47,7 @@ const features = [
     icon: Leaf,
     title: "Gluten-Free Goodness",
     description:
-      "Makhana is naturally gluten-free, making it a versatile choice for different food preferences. Enjoy its light, crunchy texture whenever you need a satisfying snack. Bring a little natural goodness to your everyday routine.",
+      "Makhana is naturally gluten-free, making it a versatile choice for different food preferences. Enjoy its light, crunchy texture whenever you need a satisfying snack.",
     color: "from-[#82a978] to-[#477b50]",
     glow: "rgba(130,169,120,0.35)",
     hoverGradient:
@@ -63,7 +63,7 @@ const features = [
     icon: HeartPulse,
     title: "Made for Everyday Snacking",
     description:
-      "From busy workdays to relaxed evenings, makhana makes a convenient snack for different occasions. Share a bowl with family or enjoy a crunchy break on your own. A versatile choice that fits naturally into everyday life.",
+      "From busy workdays to relaxed evenings, makhana makes a convenient snack for different occasions. Share a bowl with family or enjoy a crunchy break on your own.",
     color: "from-[#c88d86] to-[#a96765]",
     glow: "rgba(200,141,134,0.35)",
     hoverGradient:
@@ -79,7 +79,7 @@ const features = [
     icon: Wheat,
     title: "Naturally Nutritious",
     description:
-      "Makhana naturally contains plant-based protein and important minerals. Its light texture and satisfying crunch make it a welcome addition to a balanced snacking routine. Enjoy a simple snack inspired by nature.",
+      "Makhana naturally contains plant-based protein and important minerals. Its light texture and satisfying crunch make it a welcome addition to a balanced snacking routine.",
     color: "from-[#d9b65f] to-[#ad8437]",
     glow: "rgba(217,182,95,0.35)",
     hoverGradient:
@@ -95,7 +95,7 @@ const features = [
     icon: ShieldCheck,
     title: "Quality You Can Trust",
     description:
-      "We believe great snacking begins with attention to quality. From sourcing to careful checks and thoughtful packaging, every step matters to us. Our aim is to deliver makhana you can enjoy with confidence.",
+      "We believe great snacking begins with attention to quality. From sourcing to careful checks and thoughtful packaging, every step matters to us.",
     color: "from-[#6ca99a] to-[#39796a]",
     glow: "rgba(108,169,154,0.35)",
     hoverGradient:
