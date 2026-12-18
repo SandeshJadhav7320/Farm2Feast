@@ -1,5 +1,5 @@
 
-name: Farm2Feast CI
+name: Full Stack CI Pipeline
 
 on:
   push:
@@ -11,49 +11,71 @@ on:
       - main
 
 jobs:
-
   frontend-build:
-    name: Build React Frontend
+    name: React Build
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Source Code
+      - name: Checkout Code
         uses: actions/checkout@v4
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
-          cache: npm
-          cache-dependency-path: Frontend/package-lock.json
+          node-version: 22
 
       - name: Install Dependencies
-        working-directory: Frontend
+        working-directory: frontend
         run: npm ci
 
-      - name: Build Frontend
-        working-directory: Frontend
+      - name: Build React Application
+        working-directory: frontend
         run: npm run build
 
   backend-build:
-    name: Build Spring Boot Backend
-    runs-on: ubuntu-latest
+  name: Build Spring Boot Backend
+  runs-on: ubuntu-latest
 
-    steps:
-      - name: Checkout Source Code
-        uses: actions/checkout@v4
+  services:
+    mysql:
+      image: mysql:8.0
+      env:
+        MYSQL_ROOT_PASSWORD: root
+        MYSQL_DATABASE: farm2feast_local
+        MYSQL_USER: farmuser
+        MYSQL_PASSWORD: farmtest123
+      ports:
+        - 3306:3306
+      options: >-
+        --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+        --health-interval=10s
+        --health-timeout=5s
+        --health-retries=10
 
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-          cache: maven
+  steps:
+    - uses: actions/checkout@v4
 
-      - name: Give Maven Wrapper Permission
-        working-directory: backend
-        run: chmod +x mvnw
+    - uses: actions/setup-java@v4
+      with:
+        distribution: temurin
+        java-version: 17
+        cache: maven
 
-      - name: Build and Test Backend
-        working-directory: backend
-        run: ./mvnw clean verify
+    - name: Give Maven Wrapper Permission
+      working-directory: backend
+      run: chmod +x mvnw
+
+    - name: Build and Test Backend
+      working-directory: backend
+      env:
+        DB_URL: jdbc:mysql://127.0.0.1:3306/farm2feast_local
+        DB_USERNAME: farmuser
+        DB_PASSWORD: farmtest123
+        DDL_AUTO: update
+        SHOW_SQL: false
+        JWT_SECRET: ci-test-secret-ci-test-secret-ci-test-secret
+        JWT_EXPIRATION: 3600000
+        CLOUDINARY_CLOUD_NAME: test-cloud
+        CLOUDINARY_API_KEY: test-api-key
+        CLOUDINARY_API_SECRET: test-api-secret
+      run: ./mvnw clean verify
