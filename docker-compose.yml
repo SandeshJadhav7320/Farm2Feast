@@ -1,0 +1,56 @@
+
+services:
+  mysql:
+    image: mysql:8.0
+    env_file:
+      - ./backend/.env.mysql
+    volumes:
+      - farm2feast-mysql-data:/var/lib/mysql
+    ports:
+      - "3307:3306"
+    networks:
+      - farm2feast-network
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$${MYSQL_ROOT_PASSWORD}\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  backend:
+    build:
+      context: ./backend
+    image: farm2feast-backend
+    env_file:
+      - ./backend/.env
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/farm2feast_local
+      DB_USERNAME: farmuser
+    ports:
+      - "8080:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - farm2feast-network
+
+  frontend:
+    build:
+      context: ./Frontend
+      args:
+        VITE_API_URL: http://localhost:8080
+    image: farm2feast-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - farm2feast-network
+
+volumes:
+  farm2feast-mysql-data:
+    external: true
+
+networks:
+  farm2feast-network:
+    external: true
