@@ -1,5 +1,5 @@
 
-name: Full Stack CI Pipeline
+name: Farm2Feast CI
 
 on:
   push:
@@ -11,33 +11,36 @@ on:
       - main
 
 jobs:
+
   frontend-build:
-    name: React Build
+    name: Build React Frontend
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Code
+      - name: Checkout Source Code
         uses: actions/checkout@v4
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 20
+          cache: npm
+          cache-dependency-path: Frontend/package-lock.json
 
       - name: Install Dependencies
-        working-directory: frontend
+        working-directory: Frontend
         run: npm ci
 
-      - name: Build React Application
-        working-directory: frontend
+      - name: Build Frontend
+        working-directory: Frontend
         run: npm run build
 
   backend-build:
-    name: Spring Boot Build
+    name: Build Spring Boot Backend
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Code
+      - name: Checkout Source Code
         uses: actions/checkout@v4
 
       - name: Setup Java
@@ -47,6 +50,10 @@ jobs:
           java-version: 17
           cache: maven
 
-      - name: Build Spring Boot Application
+      - name: Give Maven Wrapper Permission
         working-directory: backend
-        run: mvn clean verify
+        run: chmod +x mvnw
+
+      - name: Build and Test Backend
+        working-directory: backend
+        run: ./mvnw clean verify
