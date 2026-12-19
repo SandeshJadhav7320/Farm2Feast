@@ -83,3 +83,46 @@ jobs:
           CLOUDINARY_API_KEY: test-api-key
           CLOUDINARY_API_SECRET: test-api-secret
         run: ./mvnw clean verify
+
+  docker-publish:
+    name: Build and Push Docker Images
+    runs-on: ubuntu-latest
+
+    needs:
+      - frontend-build
+      - backend-build
+
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and Push Backend Image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          push: true
+          tags: |
+            sandesh7320/farm2feast-backend:latest
+            sandesh7320/farm2feast-backend:${{ github.sha }}
+
+      - name: Build and Push Frontend Image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./Frontend
+          push: true
+          tags: |
+            sandesh7320/farm2feast-frontend:latest
+            sandesh7320/farm2feast-frontend:${{ github.sha }}
+
+  

@@ -11,62 +11,31 @@ services:
     networks:
       - farm2feast-network
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$${MYSQL_ROOT_PASSWORD}\" --silent"]
+      test:
+        - CMD-SHELL
+        - 'mysqladmin ping -h 127.0.0.1 -u root -p"$${MYSQL_ROOT_PASSWORD}" --silent'
       interval: 10s
       timeout: 5s
       retries: 10
       start_period: 30s
 
-  
-  backend-build:
-    name: Build Spring Boot Backend
-    runs-on: ubuntu-latest
-
-    services:
+  backend:
+    image: sandesh7320/farm2feast-backend:latest
+    env_file:
+      - ./backend/.env
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/farm2feast_local
+      DB_USERNAME: farmuser
+    ports:
+      - "8080:8080"
+    depends_on:
       mysql:
-        image: mysql:8.0
-        env:
-          MYSQL_ROOT_PASSWORD: root
-          MYSQL_DATABASE: farm2feast_local
-          MYSQL_USER: farmuser
-          MYSQL_PASSWORD: farmtest123
-        ports:
-          - 3306:3306
-        options: >-
-          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
-          --health-interval=10s
-          --health-timeout=5s
-          --health-retries=10
-
-    steps:
-      - name: Checkout Source Code
-        uses: actions/checkout@v4
-
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-          cache: maven
-
-      - name: Give Maven Wrapper Permission
-        working-directory: backend
-        run: chmod +x mvnw
-
-      - name: Build and Test Backend
-        working-directory: backend
-        env:
-          DB_URL: jdbc:mysql://127.0.0.1:3306/farm2feast_local
-          DB_USERNAME: farmuser
-          DB_PASSWORD: farmtest123
-        run: ./mvnw clean verify
+        condition: service_healthy
+    networks:
+      - farm2feast-network
 
   frontend:
-    build:
-      context: ./Frontend
-      args:
-        VITE_API_URL: http://localhost:8080
-    image: farm2feast-frontend
+    image: sandesh7320/farm2feast-frontend:latest
     ports:
       - "3000:80"
     depends_on:
