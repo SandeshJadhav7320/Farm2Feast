@@ -1,13 +1,11 @@
-
-FROM eclipse-temurin:17-jdk
+FROM maven:3.9.16-eclipse-temurin-17
 
 WORKDIR /app
 
-COPY .mvn .mvn
-COPY mvnw pom.xml ./
+COPY pom.xml ./
 COPY src ./src
 
-RUN chmod +x mvnw && ./mvnw -DskipTests package
+RUN mvn -DskipTests package
 
 EXPOSE 8080
 
